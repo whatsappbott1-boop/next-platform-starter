@@ -1,0 +1,19 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>CS1701;CS1702;CS0649;CS0169;CS0414;MSB3277;NU1701;CS0436</NoWarn>
+    <Game>$(MSBuildThisFileDirectory)../unity/Assets/PawnShopEmpire</Game>
+    <Managed>$(UNITY_REF)/Managed</Managed>
+    <Pk>$(UNITY_REF)/pk</Pk>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../.build/$(MSBuildProjectName)/obj/</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)../.build/$(MSBuildProjectName)/bin/</BaseOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(Managed)/UnityEngine/UnityEngine*.dll" Private="false" />
+    <Reference Include="$(Pk)/com.unity.nuget.newtonsoft-json-3.2.2/package/Runtime/Newtonsoft.Json.dll" Private="false" />
+  </ItemGroup>
+</Project>

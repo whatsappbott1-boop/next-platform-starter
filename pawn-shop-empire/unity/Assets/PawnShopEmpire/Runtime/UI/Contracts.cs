@@ -1,0 +1,79 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using PawnShopEmpire.Core;
+using UnityEngine;
+
+namespace PawnShopEmpire.UI
+{
+    /// <summary>The 3D shop as the interface sees it. Callbacks always arrive on the main thread and exactly once.</summary>
+    public interface IWorld
+    {
+        void ShowStreet();
+        void SetCamera(string id);
+        /// <summary>Rebuilds shelves, storage and upgrade set pieces from the ledger.</summary>
+        void Refresh();
+        void Enter(Encounter e, Action arrived);
+        void React(Encounter e, Reply reply);
+        void Think(Encounter e);
+        void Leave(Encounter e, Action gone);
+        void BeginInspection(OwnedItem item);
+        void EndInspection();
+        void OrbitInspection(Vector2 delta);
+        void ZoomInspection(float factor);
+        /// <summary>Position of a check's hotspot, 0..1 from the top left of the screen. False when it faces away.</summary>
+        bool Hotspot(string check, out Vector2 at);
+        /// <summary>What was tapped: "item:uid", "customer", "storage", "bench", "office" or null.</summary>
+        string Pick(Vector2 at);
+    }
+
+    public sealed class StoreEntry { public string Id; public string Price; }
+    public enum BuyOutcome { Completed, Pending, Cancelled, Failed }
+    public sealed class PurchaseRecord { public string ProductId; public string Store; public string OrderId; public long At; }
+
+    /// <summary>Everything outside the game rules and the 3D shop: device, ads, store, account.</summary>
+    public interface IPlatform
+    {
+        Texture2D Image(string path);
+        void Play(string sound);
+        void Music(string track);
+        void Buzz();
+        void After(float seconds, Action action);
+        void Save();
+        void ApplySettings();
+        void OpenUrl(string url);
+        string Version { get; }
+
+        bool RewardedReady { get; }
+        /// <summary>Calls back with the ad network's nonce when the reward was earned, or null when it was not.</summary>
+        void ShowRewarded(string placement, Action<string> earned);
+        void ShowInterstitial(Action closed);
+        bool AdPrivacyOptionsRequired { get; }
+        void ShowAdPrivacyOptions();
+        /// <summary>Runs after the player has answered the privacy screen: ad consent form, then SDK start-up.</summary>
+        void StartServices();
+
+        bool StoreReady { get; }
+        string Price(string iapId);
+        void Buy(string iapId, Action<BuyOutcome> done);
+        void Restore(Action<bool> done);
+
+        string PlayerId { get; }
+        bool Online { get; }
+        int PendingOperations { get; }
+        Task<List<PurchaseRecord>> PurchaseHistory();
+        Task<string> CreateTransferCode();
+        Task<bool> RedeemTransferCode(string code);
+        Task<bool> ExportData();
+        Task<bool> DeleteAccount();
+    }
+
+    /// <summary>Device preferences. Kept apart from the save so that restoring a cloud save never changes the language.</summary>
+    public sealed class PlayerSettings
+    {
+        public string Language; public bool Music = true; public bool Sound = true; public bool Vibration = true;
+        /// <summary>auto, low or high.</summary>
+        public string Quality = "auto";
+        public bool HighFrameRate = true; public bool PrivacyAnswered; public bool Analytics;
+    }
+}

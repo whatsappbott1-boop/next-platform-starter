@@ -1,0 +1,490 @@
+# key | English | Deutsch | Türkçe      One line per text. Build the game's JSON files with: python3 localization/build.py
+ui.ok|OK|OK|Tamam
+ui.cancel|Cancel|Abbrechen|İptal
+ui.continue|Continue|Weiter|Devam
+ui.back|Back|Zurück|Geri
+language.en|English|English|English
+language.de|Deutsch|Deutsch|Deutsch
+language.tr|Türkçe|Türkçe|Türkçe
+menu.play|Open the shop|Laden öffnen|Dükkânı aç
+menu.continue|Continue · Day {0}|Weiter · Tag {0}|Devam et · {0}. gün
+nav.stock|Stock|Lager|Stok
+nav.upgrades|Upgrades|Ausbau|Geliştir
+nav.missions|Missions|Aufträge|Görevler
+nav.achievements|Awards|Erfolge|Başarılar
+nav.store|Store|Shop|Mağaza
+nav.settings|Settings|Optionen|Ayarlar
+hud.day|Day {0}|Tag {0}|{0}. gün
+hud.next_customer|Next customer ({0} left)|Nächste Kundschaft (noch {0})|Sıradaki müşteri ({0} kaldı)
+hud.arriving|Someone is coming in…|Jemand kommt herein …|Biri içeri giriyor…
+hud.end_day|Close for the day|Feierabend machen|Günü kapat
+hud.extra_customer|One more customer|Noch eine Kundschaft|Bir müşteri daha
+camera.counter|Counter|Tresen|Tezgâh
+camera.display_left|Left cabinets|Linke Vitrinen|Sol vitrinler
+camera.display_right|Right cabinets|Rechte Vitrinen|Sağ vitrinler
+camera.bench|Workbench|Werkbank|Çalışma tezgâhı
+camera.office|Office|Büro|Ofis
+camera.storage|Storage|Lagerraum|Depo
+camera.overview|Whole shop|Ganzer Laden|Tüm dükkân
+rarity.common|Common|Gewöhnlich|Sıradan
+rarity.uncommon|Uncommon|Ungewöhnlich|Az bulunur
+rarity.rare|Rare|Selten|Nadir
+rarity.epic|Epic|Episch|Destansı
+rarity.legendary|Legendary|Legendär|Efsanevi
+category.electronics|Electronics|Elektronik|Elektronik
+category.jewelry|Jewelry|Schmuck|Mücevher
+category.collectibles|Collectibles|Sammlerstücke|Koleksiyon
+category.antiques|Antiques|Antiquitäten|Antika
+category.music|Music|Musik|Müzik
+product.phone_basic|Everyday smartphone|Alltags-Smartphone|Standart akıllı telefon
+product.earbuds|Wireless earbuds|Kabellose Ohrhörer|Kablosuz kulaklık
+product.headphones_studio|Studio headphones|Studiokopfhörer|Stüdyo kulaklığı
+product.tablet_slate|Tablet|Tablet|Tablet
+product.laptop_office|Office laptop|Büro-Laptop|Ofis dizüstü
+product.handheld_console|Handheld console|Handheld-Konsole|El konsolu
+product.camera_digital|Digital camera|Digitalkamera|Dijital kamera
+product.phone_flagship|Flagship smartphone|Spitzen-Smartphone|Üst düzey telefon
+product.laptop_gaming|Gaming laptop|Gaming-Laptop|Oyun dizüstü
+product.ring_gold_band|Gold ring|Goldring|Altın yüzük
+product.necklace_chain|Gold chain|Goldkette|Altın zincir
+product.watch_field|Field watch|Felduhr|Saha saati
+product.necklace_pearl|Pearl necklace|Perlenkette|İnci kolye
+product.watch_diver|Diver's watch|Taucheruhr|Dalgıç saati
+product.ring_diamond|Diamond ring|Diamantring|Pırlanta yüzük
+product.ring_signet|Signet ring|Siegelring|Mühür yüzük
+product.watch_dress_gold|Gold dress watch|Goldene Armbanduhr|Altın kol saati
+product.trading_card|Trading card|Sammelkarte|Koleksiyon kartı
+product.toy_robot|Tin robot|Blechroboter|Teneke robot
+product.coin_silver_dollar|Silver dollar|Silberdollar|Gümüş dolar
+product.model_car|Model car|Modellauto|Model araba
+product.medal_service|Service medal|Dienstmedaille|Hizmet madalyası
+product.coin_gold_sovereign|Gold sovereign|Goldsovereign|Altın sovereign
+product.coin_ancient|Ancient coin|Antike Münze|Antik sikke
+product.candlestick_brass|Brass candlestick|Messingleuchter|Pirinç şamdan
+product.oil_lamp|Oil lamp|Öllampe|Gaz lambası
+product.typewriter|Typewriter|Schreibmaschine|Daktilo
+product.camera_rangefinder|Vintage camera|Alte Messsucherkamera|Eski telemetreli kamera
+product.compass_brass|Brass compass|Messingkompass|Pirinç pusula
+product.mantel_clock|Mantel clock|Kaminuhr|Şömine saati
+product.vase_porcelain|Porcelain vase|Porzellanvase|Porselen vazo
+product.gramophone|Gramophone|Grammophon|Gramofon
+product.harmonica|Harmonica|Mundharmonika|Mızıka
+product.guitar_acoustic|Acoustic guitar|Akustikgitarre|Akustik gitar
+product.trumpet|Trumpet|Trompete|Trompet
+product.guitar_electric|Electric guitar|E-Gitarre|Elektro gitar
+product.violin|Violin|Geige|Keman
+check.surface|Surface|Oberfläche|Yüzey
+check.screen|Screen|Bildschirm|Ekran
+check.sound|Sound|Klang|Ses
+check.joints|Joints|Verbindungen|Birleşim yerleri
+check.lens|Lens|Objektiv|Mercek
+check.battery|Battery|Akku|Pil
+check.board|Circuit board|Platine|Devre kartı
+check.serial|Serial number|Seriennummer|Seri numarası
+check.hallmark|Hallmark|Punze|Ayar damgası
+check.movement|Clockwork|Uhrwerk|Mekanizma
+check.edge|Edge|Rand|Kenar
+check.maker_mark|Maker's mark|Herstellermarke|Üretici damgası
+check.weight|Weight|Gewicht|Ağırlık
+check.acid|Acid test|Säuretest|Asit testi
+check.gem_uv|Stone under UV|Stein unter UV|Taş (UV ışığı)
+check.card_uv|Card under UV|Karte unter UV|Kart (UV ışığı)
+check.patina_uv|Patina under UV|Patina unter UV|Patina (UV ışığı)
+check.finish_uv|Varnish under UV|Lack unter UV|Cila (UV ışığı)
+check.pearl_uv|Pearls under UV|Perlen unter UV|İnciler (UV ışığı)
+defect.deep_scratches|Deep scratches|Tiefe Kratzer|Derin çizikler
+defect.dead_pixels|Dead pixels|Pixelfehler|Ölü pikseller
+defect.rattle|Rattling sound|Klappergeräusch|Tıkırtı sesi
+defect.loose_joint|Loose joint|Lockere Verbindung|Gevşek birleşim
+defect.lens_fungus|Fungus in the lens|Pilz im Objektiv|Mercekte mantar
+defect.worn_battery|Worn battery|Verbrauchter Akku|Yıpranmış pil
+defect.water_damage|Water damage|Wasserschaden|Su hasarı
+defect.replaced_movement|Replaced clockwork|Ausgetauschtes Uhrwerk|Değiştirilmiş mekanizma
+defect.cleaned_edge|Filed edge|Gefeilter Rand|Törpülenmiş kenar
+defect.fracture_filled|Filled crack in the stone|Gefüllter Riss im Stein|Taşta doldurulmuş çatlak
+defect.trimmed_card|Trimmed card|Beschnittene Karte|Kesilmiş kart
+defect.hidden_restoration|Hidden repair|Versteckte Reparatur|Gizli onarım
+defect.refinished|Refinished surface|Neu lackiert|Yeniden cilalanmış
+clue.clean|Looks fine|In Ordnung|Sorun yok
+clue.genuine|Looks genuine|Wirkt echt|Orijinal görünüyor
+clue.suspicious|Suspicious|Verdächtig|Şüpheli
+tool.eye|Naked eye|Bloßes Auge|Çıplak göz
+tool.loupe|Loupe|Lupe|Kuyumcu lupu
+tool.tester|Electronics tester|Elektroniktester|Elektronik test cihazı
+tool.gold_kit|Gold test kit|Goldtest-Set|Altın test seti
+tool.uv_lamp|UV lamp|UV-Lampe|UV lambası
+tool.eye.use|Surface, screens, sound and joints|Oberfläche, Bildschirm, Klang, Verbindungen|Yüzey, ekran, ses ve birleşim yerleri
+tool.loupe.use|Marks, serial numbers, lenses and clockwork|Punzen, Seriennummern, Objektive, Uhrwerke|Damga, seri no, mercek ve mekanizma
+tool.tester.use|Batteries and circuit boards|Akkus und Platinen|Pil ve devre kartı
+tool.gold_kit.use|Weight and acid tests|Gewichts- und Säuretest|Ağırlık ve asit testi
+tool.uv_lamp.use|Stones, pearls, cards, patina and varnish|Steine, Perlen, Karten, Patina und Lack|Taş, inci, kart, patina ve cila
+personality.friendly|Friendly, happy to chat|Freundlich, plaudert gern|Cana yakın, sohbeti sever
+personality.savvy|Knows the market prices|Kennt die Marktpreise|Piyasayı iyi bilir
+personality.desperate|Needs the money today|Braucht das Geld heute|Paraya bugün ihtiyacı var
+personality.collector|Collector, loves quality|Sammelt und liebt Qualität|Koleksiyoncu, kaliteye değer verir
+personality.shady|Something seems off|Irgendetwas stimmt nicht|Hâlinde bir tuhaflık var
+personality.impatient|In a hurry|Hat es eilig|Acelesi var
+personality.stubborn|Does not give in easily|Gibt nicht leicht nach|Kolay kolay geri adım atmaz
+item.condition|Condition {0}%|Zustand {0} %|Durum %{0}
+item.estimate|Worth {0} – {1}|Wert {0} – {1}|Değeri {0} – {1}
+item.fake|Fake|Fälschung|Sahte
+item.fake_note|This is a fake. It cannot be displayed, only scrapped.|Eine Fälschung. Sie darf nicht in die Vitrine, nur verschrottet werden.|Bu ürün sahte. Vitrine konamaz, yalnızca hurdaya verilebilir.
+item.paid|You paid|Bezahlt|Ödediğin
+item.worth|Estimated value|Geschätzter Wert|Tahmini değer
+item.trend|Market today|Markt heute|Bugünkü piyasa
+item.display|Put on display|In die Vitrine|Vitrine koy
+item.undisplay|Move to storage|Ins Lager|Depoya al
+item.scrap|Quick sale {0}|Schnellverkauf {0}|Hızlı sat {0}
+item.scrap_fake|Scrap for {0}|Verschrotten für {0}|Hurdaya ver {0}
+item.scrap.title|Let it go?|Weggeben?|Elden çıkarılsın mı?
+item.scrap.body|The dealer takes the {0} for {1}. This cannot be undone.|Der Händler nimmt „{0}“ für {1}. Das lässt sich nicht rückgängig machen.|Toptancı {0} için {1} veriyor. Bu işlem geri alınamaz.
+item.scrap.yes|Sell it|Verkaufen|Sat
+stock.all|All|Alle|Tümü
+stock.display|Displayed|Vitrine|Vitrinde
+stock.storage|Storage|Lager|Depoda
+stock.of|{0}/{1}|{0}/{1}|{0}/{1}
+stock.empty|Nothing here yet. Buy something from your next customer.|Noch nichts da. Kaufe der nächsten Kundschaft etwas ab.|Burada henüz bir şey yok. Sıradaki müşteriden bir şey al.
+stock.fill|Fill the cabinets|Vitrinen auffüllen|Vitrinleri doldur
+deal.inspect|Inspect|Prüfen|İncele
+deal.they_want|They want|Forderung|İstediği
+deal.they_offer|They offer|Angebot|Teklifi
+deal.your_offer|Your offer|Dein Angebot|Teklifin
+deal.your_price|Your price|Dein Preis|Fiyatın
+deal.offer|Offer {0}|{0} bieten|{0} teklif et
+deal.ask|Ask {0}|{0} verlangen|{0} iste
+deal.accept|Accept {0}|{0} annehmen|{0} kabul et
+deal.which_defect|Which flaw do you point out?|Welchen Mangel sprichst du an?|Hangi kusuru göstereceksin?
+deal.fake.title|Call it a fake?|Fälschung melden?|Sahte mi diyorsun?
+deal.fake.body|If you are right, your reputation grows. If you are wrong, it suffers and the customer will remember.|Liegst du richtig, steigt dein Ruf. Liegst du falsch, leidet er, und die Person merkt es sich.|Haklıysan itibarın artar. Yanılırsan itibarın düşer ve müşteri bunu unutmaz.
+deal.fake.yes|It is a fake|Es ist eine Fälschung|Bu sahte
+deal.leave.title|End the talk?|Gespräch beenden?|Görüşme bitsin mi?
+deal.leave.body|You say no politely and the customer leaves.|Du lehnst höflich ab, und die Person geht.|Kibarca reddedersin ve müşteri gider.
+tactic.smalltalk|Chat|Plaudern|Sohbet
+tactic.bluff|Bluff|Bluffen|Blöf
+tactic.defect|Flaw|Mangel|Kusur
+tactic.praise|Praise|Loben|Öv
+tactic.fake|Fake?|Fälschung?|Sahte?
+tactic.decline|Decline|Ablehnen|Reddet
+inspect.estimate|Your estimate|Deine Schätzung|Tahminin
+inspect.appraised|Expert value|Expertenwert|Uzman değeri
+inspect.range|{0} – {1}|{0} – {1}|{0} – {1}
+inspect.condition|Condition|Zustand|Durum
+inspect.percent|{0}%|{0} %|%{0}
+inspect.free_left|{0} checks before patience runs down|Noch {0} Prüfungen ohne Geduldsverlust|Sabrı azalmadan {0} kontrol hakkın var
+inspect.costs_patience|Each further check costs patience|Jede weitere Prüfung kostet Geduld|Her yeni kontrol sabrını azaltır
+inspect.needs|Needs: {0}|Nötig: {0}|Gerekli: {0}
+inspect.check|Check|Prüfen|Kontrol et
+inspect.buy_tool|You need this tool: {0}. Buy it under Upgrades.|Dir fehlt: {0}. Kaufe es unter Ausbau.|Bu alet gerekli: {0}. Geliştir bölümünden al.
+inspect.found|Found: {0}|Gefunden: {0}|Bulundu: {0}
+inspect.result.clean|Nothing wrong here|Hier ist alles in Ordnung|Burada sorun yok
+inspect.result.genuine|This looks genuine|Das wirkt echt|Bu orijinal görünüyor
+inspect.result.suspicious|Something is not right|Hier stimmt etwas nicht|Bir terslik var
+inspect.expert|Expert opinion · {0} gems|Gutachten · {0} Edelsteine|Uzman görüşü · {0} mücevher
+inspect.expert_free|Free expert opinion|Kostenloses Gutachten|Ücretsiz uzman görüşü
+inspect.expert_ad|Free with ad|Gratis mit Werbung|Reklamla ücretsiz
+inspect.expert_real|The expert says: genuine|Das Gutachten sagt: echt|Uzman diyor ki: orijinal
+inspect.expert_fake|The expert says: fake|Das Gutachten sagt: Fälschung|Uzman diyor ki: sahte
+result.bought.title|It's yours!|Gekauft!|Artık senin!
+result.bought.body|{0} for {1}|{0} für {1}|{0} – {1}
+result.sold.title|Sold!|Verkauft!|Satıldı!
+result.sold.body|{0} for {1}|{0} für {1}|{0} – {1}
+result.profit|+{0} profit|+{0} Gewinn|+{0} kâr
+result.loss|-{0} loss|-{0} Verlust|-{0} zarar
+result.xp|{0} XP|{0} EP|{0} TP
+result.keep|Keep in storage|Ins Lager|Depoda tut
+result.display|Put on display|In die Vitrine|Vitrine koy
+result.double|Double it · +{0}|Verdoppeln · +{0}|İkiye katla · +{0}
+result.walkout.title|They walked out|Kundschaft verloren|Müşteri gitti
+result.walkout.body|No deal this time. A calmer tone keeps customers at the counter.|Diesmal kein Geschäft. Mit ruhigerem Ton bleiben die Leute am Tresen.|Bu sefer anlaşma olmadı. Daha sakin bir üslup müşteriyi tezgâhta tutar.
+result.fake_called.title|Well spotted!|Gut erkannt!|İyi yakaladın!
+result.fake_called.body|The {0} was a fake. Word gets around that you know your trade.|„{0}“ war eine Fälschung. Es spricht sich herum, dass du dein Handwerk verstehst.|{0} sahteydi. İşini iyi bildiğin kulaktan kulağa yayılıyor.
+result.false_accusation.title|It was genuine|Es war echt|Orijinaldi
+result.false_accusation.body|The {0} was real. The customer leaves offended.|„{0}“ war echt. Die Person geht gekränkt.|{0} gerçekti. Müşteri gücenip gitti.
+result.fake_exposed.title|You nearly sold a fake|Beinahe eine Fälschung verkauft|Az kalsın sahte satıyordun
+result.fake_exposed.body|The buyer noticed that the {0} is a fake. You paid compensation and lost the item.|Die Kundschaft hat gemerkt, dass „{0}“ gefälscht ist. Du hast Entschädigung gezahlt und das Stück verloren.|Alıcı ürünün sahte olduğunu fark etti: {0}. Tazminat ödedin ve ürünü kaybettin.
+result.declined|You said no politely.|Du hast höflich abgelehnt.|Kibarca reddettin.
+result.voided|Your account was updated, so this deal was cancelled.|Dein Konto wurde aktualisiert, das Geschäft wurde abgebrochen.|Hesabın güncellendi, bu yüzden anlaşma iptal edildi.
+day.open|Day {0}. The shop is open!|Tag {0}. Der Laden ist offen!|{0}. gün. Dükkân açık!
+day.title|End of day {0}|Ende von Tag {0}|{0}. günün sonu
+day.deals|Deals|Geschäfte|Anlaşma
+day.walkouts|Walk-outs|Verlorene Kundschaft|Giden müşteri
+day.profit|Trading profit|Handelsgewinn|Alım satım kârı
+day.rent|Rent|Miete|Kira
+day.change|Change in cash|Änderung der Kasse|Kasadaki değişim
+day.bailout|Your landlord helped you out with a small loan.|Dein Vermieter hat dir mit etwas Geld ausgeholfen.|Ev sahibin küçük bir destekle yardım etti.
+day.trends|Prices tomorrow|Preise morgen|Yarınki fiyatlar
+day.next|Next day|Nächster Tag|Ertesi gün
+level.title|Level {0}!|Stufe {0}!|{0}. seviye!
+level.unlocked|New items can now turn up|Neu im Angebot|Artık bunlar da gelebilir
+upgrade.shop|Shop|Laden|Dükkân
+upgrade.tools|Inspection tools|Prüfwerkzeuge|İnceleme aletleri
+upgrade.max|Maximum|Maximum|En üst
+upgrade.owned|Owned|Vorhanden|Sende var
+upgrade.level|Level {0}|Stufe {0}|{0}. seviye
+upgrade.done|{0}: done!|{0}: fertig!|{0}: tamam!
+upgrade.cabinets|Display cabinets|Vitrinen|Vitrinler
+upgrade.cabinets.effect|Display slots: {0}|Vitrinenplätze: {0}|Vitrin yeri: {0}
+upgrade.storage|Storage room|Lagerraum|Depo
+upgrade.storage.effect|Storage places: {0}|Lagerplätze: {0}|Depo yeri: {0}
+upgrade.bench|Workbench|Werkbank|Çalışma tezgâhı
+upgrade.bench.effect|Inspection accuracy: {0}|Prüfgenauigkeit: {0}|İnceleme isabeti: {0}
+upgrade.signage|Shop sign|Ladenschild|Tabela
+upgrade.signage.effect|More and better customers: {0}|Mehr und bessere Kundschaft: {0}|Daha çok ve daha iyi müşteri: {0}
+upgrade.lounge|Waiting area|Wartebereich|Bekleme alanı
+upgrade.lounge.effect|Customer patience: {0}|Geduld der Kundschaft: {0}|Müşteri sabrı: {0}
+upgrade.market_guide|Market guide|Preisführer|Piyasa rehberi
+upgrade.market_guide.effect|Closer price estimates: {0}|Genauere Schätzungen: {0}|Daha isabetli tahmin: {0}
+missions.daily|Daily reward|Tagesbelohnung|Günlük ödül
+missions.today|Today's missions|Aufträge für heute|Bugünün görevleri
+missions.day|Day {0}|Tag {0}|{0}. gün
+missions.claim|Claim|Abholen|Al
+missions.claim_daily|Collect today's reward|Heutige Belohnung abholen|Bugünün ödülünü al
+missions.come_back|Collected. Come back tomorrow!|Abgeholt. Bis morgen!|Alındı. Yarın yine gel!
+missions.progress|{0}/{1}|{0}/{1}|{0}/{1}
+missions.boost|Experience boost|Erfahrungsschub|Tecrübe takviyesi
+missions.boost_text|+{0}% experience for {1} minutes|+{0} % Erfahrung für {1} Minuten|{1} dakika boyunca %{0} fazla tecrübe
+missions.boost_on|Active: {0} min left|Aktiv: noch {0} Min.|Etkin: {0} dk kaldı
+mission.buy_items|Buy {0} items|Kaufe {0} Stücke|{0} ürün satın al
+mission.sell_items|Sell {0} items|Verkaufe {0} Stücke|{0} ürün sat
+mission.spot_fake|Catch {0} fake|Entlarve {0} Fälschung|{0} sahte ürün yakala
+mission.inspect_items|Do {0} checks|Mache {0} Prüfungen|{0} kontrol yap
+mission.earn_profit|Earn ${0} profit|Mache ${0} Gewinn|${0} kâr et
+mission.finish_days|Finish {0} shop days|Schließe {0} Ladentage ab|{0} iş günü tamamla
+mission.buy_jewelry|Buy {0} pieces of jewelry|Kaufe {0} Schmuckstücke|{0} mücevher satın al
+mission.buy_electronics|Buy {0} electronic items|Kaufe {0} Elektronikartikel|{0} elektronik ürün al
+mission.sell_antiques|Sell {0} antique|Verkaufe {0} Antiquität|{0} antika sat
+mission.find_defects|Find {0} flaws|Finde {0} Mängel|{0} kusur bul
+rank.1|Corner shop|Kiez-Laden|Mahalle dükkânı
+rank.2|Trusted dealer|Verlässlicher Handel|Güvenilir esnaf
+rank.3|Known in town|Stadtbekannt|Şehrin tanıdığı isim
+rank.4|Master of the trade|Meister des Fachs|İşin ustası
+rank.5|Pawn shop empire|Pfandhaus-Imperium|Rehinci imparatorluğu
+achievements.xp|{0} / {1} XP|{0} / {1} EP|{0} / {1} TP
+achievement.first_deal|First deal|Erstes Geschäft|İlk anlaşma
+achievement.first_deal.text|Buy your first item|Kaufe dein erstes Stück|İlk ürününü satın al
+achievement.first_sale|First sale|Erster Verkauf|İlk satış
+achievement.first_sale.text|Sell your first item|Verkaufe dein erstes Stück|İlk ürününü sat
+achievement.buyer_50|Keen buyer|Eifriger Einkauf|Hevesli alıcı
+achievement.buyer_50.text|Buy {0} items|Kaufe {0} Stücke|{0} ürün satın al
+achievement.buyer_250|Buys everything|Kauft einfach alles|Her şeyi alan
+achievement.buyer_250.text|Buy {0} items|Kaufe {0} Stücke|{0} ürün satın al
+achievement.seller_50|Born to sell|Verkaufstalent|Doğuştan satıcı
+achievement.seller_50.text|Sell {0} items|Verkaufe {0} Stücke|{0} ürün sat
+achievement.seller_250|Sales legend|Verkaufslegende|Satış efsanesi
+achievement.seller_250.text|Sell {0} items|Verkaufe {0} Stücke|{0} ürün sat
+achievement.fake_hunter_1|Sharp eye|Scharfes Auge|Keskin göz
+achievement.fake_hunter_1.text|Catch your first fake|Entlarve deine erste Fälschung|İlk sahte ürününü yakala
+achievement.fake_hunter_25|Forger's nightmare|Schreck der Fälscher|Sahtecilerin kâbusu
+achievement.fake_hunter_25.text|Catch {0} fakes|Entlarve {0} Fälschungen|{0} sahte ürün yakala
+achievement.profit_10k|In the black|Schwarze Zahlen|Kâra geçtik
+achievement.profit_10k.text|Earn ${0} profit in total|Mache insgesamt ${0} Gewinn|Toplam ${0} kâr et
+achievement.profit_100k|Serious business|Ernsthaftes Geschäft|Ciddi iş
+achievement.profit_100k.text|Earn ${0} profit in total|Mache insgesamt ${0} Gewinn|Toplam ${0} kâr et
+achievement.profit_1m|Millionaire|Millionenschwer|Milyoner
+achievement.profit_1m.text|Earn ${0} profit in total|Mache insgesamt ${0} Gewinn|Toplam ${0} kâr et
+achievement.inspector_200|Inspector|Prüfprofi|Müfettiş
+achievement.inspector_200.text|Do {0} checks|Mache {0} Prüfungen|{0} kontrol yap
+achievement.rare_find|Rare find|Seltener Fund|Nadir parça
+achievement.rare_find.text|Buy a rare item or better|Kaufe ein seltenes oder besseres Stück|Nadir ya da daha değerli bir ürün al
+achievement.legendary_find|Legendary find|Legendärer Fund|Efsanevi parça
+achievement.legendary_find.text|Buy a legendary item|Kaufe ein legendäres Stück|Efsanevi bir ürün satın al
+achievement.days_30|A month in business|Ein Monat im Geschäft|Bir aylık esnaf
+achievement.days_30.text|Finish {0} shop days|Schließe {0} Ladentage ab|{0} iş günü tamamla
+achievement.renovator|Renovator|Baumeister|Yenilikçi
+achievement.renovator.text|Buy {0} shop upgrades|Kaufe {0} Ausbauten|{0} dükkân geliştirmesi al
+ads.watch|Watch ad|Werbung ansehen|Reklam izle
+ads.not_earned|The ad was not finished, so there is no reward.|Die Werbung wurde nicht beendet, daher keine Belohnung.|Reklam tamamlanmadığı için ödül verilmedi.
+store.packs|Packs|Pakete|Paketler
+store.free|Free|Gratis|Ücretsiz
+store.free_gems|{0} free gems|{0} Edelsteine gratis|{0} ücretsiz mücevher
+store.free_left|{0} left today|Heute noch {0}|Bugün {0} hakkın kaldı
+store.exchange|Gems for cash|Edelsteine gegen Bargeld|Mücevherle nakit al
+store.restore|Restore purchases|Käufe wiederherstellen|Satın alımları geri yükle
+store.restored|Purchases restored|Käufe wiederhergestellt|Satın alımlar geri yüklendi
+store.restore_failed|Restoring failed. Please try again later.|Wiederherstellen fehlgeschlagen. Bitte später erneut versuchen.|Geri yükleme başarısız. Lütfen sonra tekrar dene.
+store.history|Purchase history|Kaufverlauf|Satın alma geçmişi
+store.no_purchases|No purchases yet|Noch keine Käufe|Henüz satın alma yok
+store.loading|Loading…|Lädt …|Yükleniyor…
+store.offline|The store is not reachable right now. You can keep playing.|Der Store ist gerade nicht erreichbar. Du kannst weiterspielen.|Mağazaya şu an ulaşılamıyor. Oynamaya devam edebilirsin.
+store.note|Purchases are optional. The whole game can be played without paying.|Käufe sind freiwillig. Das ganze Spiel ist ohne Bezahlung spielbar.|Satın alımlar isteğe bağlıdır. Oyunun tamamı ödeme yapmadan oynanabilir.
+store.thanks|Thank you!|Vielen Dank!|Teşekkürler!
+store.credited|{0} has been added to your account.|{0} wurde deinem Konto gutgeschrieben.|{0} hesabına eklendi.
+store.pending.title|Payment is being checked|Zahlung wird geprüft|Ödeme kontrol ediliyor
+store.pending|Your purchase is safe. It will be added as soon as the payment is confirmed.|Dein Kauf ist sicher. Er wird gutgeschrieben, sobald die Zahlung bestätigt ist.|Satın alman güvende. Ödeme onaylanınca hesabına eklenecek.
+purchase.granted|Credited|Gutgeschrieben|Eklendi
+purchase.pending|Pending|Ausstehend|Bekliyor
+iap.starter_pack|Starter pack|Starterpaket|Başlangıç paketi
+iap.starter_pack.text|A good first day. One time only|Für einen guten Start. Einmalig|İyi bir başlangıç. Bir kez alınır
+iap.value_pack|Value pack|Sparpaket|Avantaj paketi
+iap.value_pack.text|A handful of gems|Eine Handvoll Edelsteine|Bir avuç mücevher
+iap.mega_pack|Mega pack|Mega-Paket|Mega paket
+iap.mega_pack.text|A drawer full of gems|Eine Schublade voller Edelsteine|Çekmece dolusu mücevher
+iap.ultimate_pack|Ultimate pack|Ultimatives Paket|Dev paket
+iap.ultimate_pack.text|Most gems for your money|Die meisten Edelsteine fürs Geld|Paranın karşılığı en çok mücevher
+iap.no_ads|No ads|Keine Werbung|Reklamsız
+iap.no_ads.text|Removes ads between days. Bonus ads stay optional|Entfernt Werbung zwischen den Tagen. Bonus-Werbung bleibt freiwillig|Günler arasındaki reklamları kaldırır. Ödüllü reklamlar isteğe bağlı kalır
+iap.welcome_bundle|Welcome bundle|Willkommenspaket|Hoş geldin paketi
+iap.welcome_bundle.text|Cash and gems. One time only|Bargeld und Edelsteine. Einmalig|Nakit ve mücevher. Bir kez alınır
+settings.game|Game|Spiel|Oyun
+settings.account|Account|Konto|Hesap
+settings.language|Language|Sprache|Dil
+settings.music|Music|Musik|Müzik
+settings.sound|Sounds|Geräusche|Sesler
+settings.vibration|Vibration|Vibration|Titreşim
+settings.quality|Graphics|Grafik|Grafik
+settings.quality.auto|Auto|Auto|Otomatik
+settings.quality.low|Low|Niedrig|Düşük
+settings.quality.high|High|Hoch|Yüksek
+settings.frame_rate|Smooth 60 fps|Flüssige 60 FPS|Akıcı 60 FPS
+settings.cloud|Cloud save|Cloud-Spielstand|Bulut kaydı
+settings.cloud_ok|Your progress is backed up|Dein Fortschritt ist gesichert|İlerlemen yedeklendi
+settings.cloud_offline|Offline. {0} actions will be sent later|Offline. {0} Aktionen werden später gesendet|Çevrimdışı. {0} işlem sonra gönderilecek
+settings.transfer|Move to another phone|Auf anderes Handy umziehen|Başka telefona taşı
+settings.history|Purchase history|Kaufverlauf|Satın alma geçmişi
+settings.privacy|Privacy and data|Datenschutz und Daten|Gizlilik ve veriler
+settings.skip_tutorial|Skip tutorial|Tutorial überspringen|Eğitimi atla
+settings.main_menu|Main menu|Hauptmenü|Ana menü
+settings.version|Version {0} · Player {1}|Version {0} · Spieler-ID {1}|Sürüm {0} · Oyuncu {1}
+transfer.old|On the old phone|Auf dem alten Handy|Eski telefonda
+transfer.old_text|Create a code. It works once and only for a few minutes.|Erstelle einen Code. Er gilt einmal und nur wenige Minuten.|Bir kod oluştur. Kod bir kez ve yalnızca birkaç dakika geçerlidir.
+transfer.create|Create code|Code erstellen|Kod oluştur
+transfer.new|On the new phone|Auf dem neuen Handy|Yeni telefonda
+transfer.new_text|Type the code from your old phone.|Gib den Code vom alten Handy ein.|Eski telefonundaki kodu yaz.
+transfer.use|Use code|Code einlösen|Kodu kullan
+transfer.confirm|Replace progress here?|Fortschritt hier ersetzen?|Buradaki ilerleme değişsin mi?
+transfer.confirm_text|The progress on this phone will be replaced by the one from your old phone.|Der Fortschritt auf diesem Handy wird durch den vom alten Handy ersetzt.|Bu telefondaki ilerlemenin yerini eski telefonundaki alacak.
+transfer.done|Welcome back!|Willkommen zurück!|Tekrar hoş geldin!
+transfer.done_text|Your shop has moved to this phone.|Dein Laden ist auf dieses Handy umgezogen.|Dükkânın bu telefona taşındı.
+privacy.title|Your privacy|Deine Privatsphäre|Gizliliğin
+privacy.intro|The game creates an anonymous player number so your progress can be saved on our own server. We do not ask for your name, email or location.|Das Spiel legt eine anonyme Spielernummer an, damit dein Fortschritt auf unserem eigenen Server gespeichert werden kann. Wir fragen nicht nach Name, E-Mail oder Standort.|Oyun, ilerlemeni kendi sunucumuzda saklayabilmek için anonim bir oyuncu numarası oluşturur. Adını, e-postanı ya da konumunu istemeyiz.
+privacy.analytics|Share play statistics|Spielstatistik teilen|Oyun istatistiklerini paylaş
+privacy.analytics_text|Helps us fix crashes and balance prices. You can change this at any time.|Hilft uns, Abstürze zu beheben und Preise auszubalancieren. Jederzeit änderbar.|Çökmeleri düzeltmemize ve fiyatları dengelememize yardımcı olur. İstediğin zaman değiştirebilirsin.
+privacy.ads_text|Ads are shown by Google AdMob. Where the law requires it, you will be asked about personalised ads in the next step.|Werbung wird von Google AdMob angezeigt. Wo es gesetzlich nötig ist, wirst du im nächsten Schritt zu personalisierter Werbung gefragt.|Reklamlar Google AdMob tarafından gösterilir. Yasanın gerektirdiği yerlerde sonraki adımda kişiselleştirilmiş reklamlar sorulur.
+privacy.accept|Agree and play|Zustimmen und spielen|Kabul et ve oyna
+privacy.policy|Privacy policy|Datenschutz|Gizlilik politikası
+privacy.terms|Terms|Bedingungen|Koşullar
+privacy.ad_choices|Ad choices|Werbeeinstellungen|Reklam tercihleri
+privacy.data|Your data|Deine Daten|Verilerin
+privacy.export|Export my data|Meine Daten exportieren|Verilerimi dışa aktar
+privacy.exported|Your data was copied to the clipboard|Deine Daten wurden in die Zwischenablage kopiert|Verilerin panoya kopyalandı
+privacy.delete|Delete account|Konto löschen|Hesabı sil
+privacy.delete_text|This deletes your progress and your player number from our server and from this phone. It cannot be undone.|Das löscht deinen Fortschritt und deine Spielernummer von unserem Server und von diesem Handy. Es lässt sich nicht rückgängig machen.|İlerlemen ve oyuncu numaran sunucumuzdan ve bu telefondan silinir. Bu işlem geri alınamaz.
+privacy.delete_yes|Delete everything|Alles löschen|Her şeyi sil
+privacy.deleted|Account deleted|Konto gelöscht|Hesap silindi
+privacy.deleted_text|Your data is gone. A new shop starts now.|Deine Daten sind gelöscht. Ein neuer Laden beginnt jetzt.|Verilerin silindi. Şimdi yeni bir dükkân başlıyor.
+tutorial.welcome.title|Welcome to your pawn shop!|Willkommen in deinem Pfandhaus!|Rehinci dükkânına hoş geldin!
+tutorial.welcome.body|Buy low, look closely and sell for more. The first customers are already on their way.|Günstig kaufen, genau hinsehen, teurer verkaufen. Die ersten Leute sind schon unterwegs.|Ucuza al, iyi incele, pahalıya sat. İlk müşteriler yolda.
+tutorial.call|Open the door for your first customer.|Lass die erste Kundschaft herein.|İlk müşterini içeri al.
+tutorial.look|Never buy blind. Inspect the item first.|Kaufe nie blind. Prüfe das Stück zuerst.|Görmeden alma. Önce ürünü incele.
+tutorial.inspect|Turn the item with your finger and tap a check.|Drehe das Stück mit dem Finger und tippe auf eine Prüfung.|Ürünü parmağınla çevir ve bir kontrole dokun.
+tutorial.inspect_done|Check more spots, or go back and make an offer.|Prüfe weitere Stellen oder geh zurück und mach ein Angebot.|Başka yerleri de kontrol et ya da geri dönüp teklif ver.
+tutorial.offer|Set a price below the estimate and make your offer.|Wähle einen Preis unter der Schätzung und biete.|Tahminin altında bir fiyat seç ve teklif ver.
+tutorial.stock|You own your first item. Open your stock.|Dein erstes Stück! Öffne das Lager.|İlk ürünün hazır. Stoğunu aç.
+tutorial.display|Put it in the cabinet so buyers can see it.|Stell es in die Vitrine, damit es jemand kauft.|Alıcılar görsün diye vitrine koy.
+tutorial.wait_buyer|Now a buyer may come in. Call the next customer.|Jetzt kann Kaufkundschaft kommen. Ruf die Nächsten herein.|Artık alıcı gelebilir. Sıradaki müşteriyi çağır.
+tutorial.sell|This customer wants to buy. Ask for more than they offer.|Diese Person will kaufen. Verlange mehr, als sie bietet.|Bu müşteri satın almak istiyor. Teklifinden fazlasını iste.
+tutorial.end_day|That was everyone for today. Close the shop.|Das waren alle für heute. Mach Feierabend.|Bugünlük bu kadar. Dükkânı kapat.
+tutorial.done.title|You've got it!|Du hast es drauf!|İşi kaptın!
+tutorial.done.body|Your first sale is done. Reinvest in cabinets, tools and storage, and watch out for fakes.|Dein erster Verkauf ist geschafft. Investiere in Vitrinen, Werkzeuge und Lager, und achte auf Fälschungen.|İlk satışını yaptın. Vitrine, aletlere ve depoya yatırım yap; sahte ürünlere dikkat et.
+error.generic|That did not work. Please try again.|Das hat nicht geklappt. Bitte versuche es erneut.|Bu olmadı. Lütfen tekrar dene.
+error.offline|No connection. Please try again later.|Keine Verbindung. Bitte später erneut versuchen.|Bağlantı yok. Lütfen sonra tekrar dene.
+error.insufficient_cash|Not enough cash|Nicht genug Bargeld|Yeterli nakit yok
+error.insufficient_gems|Not enough gems|Nicht genug Edelsteine|Yeterli mücevher yok
+error.level_too_low|Your level is too low for this|Deine Stufe ist dafür zu niedrig|Seviyen bunun için yetersiz
+error.storage_full|Your storage is full. Sell or display something first.|Dein Lager ist voll. Verkaufe zuerst etwas.|Depon dolu. Önce bir şey sat.
+error.display_full|All display slots are taken|Alle Vitrinenplätze sind belegt|Vitrinde boş yer yok
+error.known_fake|A known fake cannot be displayed|Eine erkannte Fälschung darf nicht in die Vitrine|Sahte olduğu bilinen ürün vitrine konamaz
+error.already_displayed|It is already on display|Es steht schon in der Vitrine|Zaten vitrinde
+error.already_checked|You already checked this|Das hast du schon geprüft|Bunu zaten kontrol ettin
+error.too_many|The customer will not wait for more checks|Mehr Prüfungen wartet die Person nicht ab|Müşteri daha fazla kontrolü beklemez
+error.in_negotiation|This item is on the counter right now|Dieses Stück liegt gerade auf dem Tresen|Bu ürün şu an tezgâhta
+error.no_evidence|You have no proof of a flaw|Du hast keinen Beleg für einen Mangel|Kusura dair kanıtın yok
+error.price_too_low|That price is too low|Dieser Preis ist zu niedrig|Bu fiyat çok düşük
+error.price_too_high|That price is too high|Dieser Preis ist zu hoch|Bu fiyat çok yüksek
+error.day_not_finished|Serve a few more customers first|Bediene zuerst noch ein paar Leute|Önce birkaç müşteriyle daha ilgilen
+error.already_claimed|Already collected|Schon abgeholt|Zaten alındı
+error.daily_cap|That was the last one for today|Das war das letzte Mal für heute|Bugünlük hakkın bitti
+error.ad_unavailable|No ad is available right now|Gerade ist keine Werbung verfügbar|Şu an uygun reklam yok
+error.purchase_failed|The purchase was not completed. You were not charged.|Der Kauf wurde nicht abgeschlossen. Es wurde nichts berechnet.|Satın alma tamamlanmadı. Ücret alınmadı.
+error.bad_code|This code is not valid|Dieser Code ist ungültig|Bu kod geçersiz
+sync.rejected|The server corrected your account ({0} actions).|Der Server hat dein Konto berichtigt ({0} Aktionen).|Sunucu hesabını düzeltti ({0} işlem).
+say.hello.sell.friendly|Hi there! Lovely shop. I'd like to sell this: {0}. Would {1} be all right?|Hallo! Schöner Laden. Ich möchte das hier verkaufen: {0}. Wären {1} in Ordnung?|Merhaba! Dükkânın çok hoş. Şunu satmak istiyorum: {0}. {1} uygun mu?
+say.hello.sell.savvy|I checked the prices before I came: {0}, {1}. That's fair.|Ich habe die Preise vorher geprüft: {0}, {1}. Das ist fair.|Gelmeden önce fiyatlara baktım: {0}, {1}. Bence adil.
+say.hello.sell.desperate|Please, I need money today. {0}… could you do {1}?|Bitte, ich brauche heute Geld. {0} … gingen {1}?|Lütfen, bugün paraya ihtiyacım var. {0}… {1} olur mu?
+say.hello.sell.collector|This comes from my own collection: {0}. I think {1} does it justice.|Das ist aus meiner eigenen Sammlung: {0}. {1} wird dem Stück gerecht.|Bu, kendi koleksiyonumdan: {0}. Bence {1} hakkını verir.
+say.hello.sell.shady|Psst. {0}. Never mind where it's from. {1}, cash.|Psst. {0}. Woher, ist egal. {1}, bar.|Şşt. {0}. Nereden geldiğini boş ver. {1}, nakit.
+say.hello.sell.impatient|Let's be quick. {0}, {1}. Yes or no?|Machen wir es kurz. {0}, {1}. Ja oder nein?|Hızlı olalım. {0}, {1}. Evet mi, hayır mı?
+say.hello.sell.stubborn|{0}. It costs {1}. I don't haggle much.|{0}. Kostet {1}. Ich handle nicht gern.|{0}. Fiyatı {1}. Pazarlığı pek sevmem.
+say.hello.buy.friendly|Oh, this is wonderful: {0}! Would you take {1}?|Oh, das ist wunderbar: {0}! Würdest du {1} nehmen?|Aa, bu harika: {0}! {1} kabul eder misin?
+say.hello.buy.savvy|I'm interested in this: {0}. I've seen it elsewhere for {1}.|Das interessiert mich: {0}. Anderswo gab es das für {1}.|Şununla ilgileniyorum: {0}. Başka yerde {1} fiyatına gördüm.
+say.hello.buy.desperate|I need a gift for tonight. {0} would be perfect. I have {1}.|Ich brauche ein Geschenk für heute Abend. {0} wäre perfekt. Ich habe {1}.|Bu akşama bir hediye lazım. {0} harika olurdu. {1} param var.
+say.hello.buy.collector|I've been looking for this for years: {0}. May I offer {1}?|Danach suche ich seit Jahren: {0}. Darf ich {1} bieten?|Bunu yıllardır arıyorum: {0}. {1} teklif edebilir miyim?
+say.hello.buy.shady|{0}, huh? {1}, and no receipt.|{0}, hm? {1}, und keine Quittung.|{0}, ha? {1}, fiş falan istemem.
+say.hello.buy.impatient|I'll take this: {0}. {1}, right now.|Ich nehme das: {0}. {1}, sofort.|Bunu alıyorum: {0}. {1}, hemen şimdi.
+say.hello.buy.stubborn|{0}. I pay {1}. Not a cent more, normally.|{0}. Ich zahle {1}. Normalerweise keinen Cent mehr.|{0}. {1} veririm. Normalde bir kuruş fazlasını vermem.
+say.greeting.warm.0|Shall we say {0}?|Sagen wir {0}?|{0} diyelim mi?
+say.greeting.warm.1|How about {0}?|Wie wäre es mit {0}?|{0} nasıl olur?
+say.greeting.cool.0|{0}.|{0}.|{0}.
+say.greeting.cool.1|My price is {0}.|Mein Preis ist {0}.|Benim fiyatım {0}.
+say.greeting.rough.0|{0}, that's it.|{0}, fertig.|{0}, o kadar.
+say.greeting.rough.1|{0}. Deal or not?|{0}. Ja oder nein?|{0}. Var mısın, yok musun?
+say.counter.warm.0|Hmm, could we meet at {0}?|Hm, treffen wir uns bei {0}?|Hmm, {0} noktasında buluşsak?
+say.counter.warm.1|I see your point. {0} would work for me.|Ich verstehe dich. {0} ginge für mich.|Seni anlıyorum. {0} bana uyar.
+say.counter.cool.0|Not quite. {0}.|Nicht ganz. {0}.|Tam değil. {0}.
+say.counter.cool.1|Let's be realistic: {0}.|Bleiben wir realistisch: {0}.|Gerçekçi olalım: {0}.
+say.counter.rough.0|No way. {0}.|Auf keinen Fall. {0}.|Olmaz öyle şey. {0}.
+say.counter.rough.1|You're testing me. {0}.|Du stellst mich auf die Probe. {0}.|Sabrımı deniyorsun. {0}.
+say.insulted.warm.0|Oh… that hurts a little. I was thinking of {0}.|Oh … das tut ein bisschen weh. Ich dachte an {0}.|Ay… biraz kırıcı oldu. Ben {0} düşünmüştüm.
+say.insulted.warm.1|You can't mean that. It's still {0}.|Das meinst du nicht ernst. Es bleibt bei {0}.|Ciddi olamazsın. Hâlâ {0}.
+say.insulted.cool.0|That's not a serious offer. {0}.|Das ist kein ernstes Angebot. {0}.|Bu ciddi bir teklif değil. {0}.
+say.insulted.cool.1|Do you think I don't know the market? {0}.|Glaubst du, ich kenne den Markt nicht? {0}.|Piyasayı bilmediğimi mi sanıyorsun? {0}.
+say.insulted.rough.0|Are you kidding me? {0}!|Willst du mich veräppeln? {0}!|Dalga mı geçiyorsun? {0}!
+say.insulted.rough.1|Say that again and I'm gone. {0}.|Noch so ein Spruch und ich bin weg. {0}.|Bir daha böyle dersen giderim. {0}.
+say.final_offer.warm.0|I really can't go further. {0}, last word.|Weiter kann ich wirklich nicht. {0}, letztes Wort.|Gerçekten daha fazlası olmaz. {0}, son sözüm.
+say.final_offer.warm.1|{0} is all I can do, I'm sorry.|{0} ist alles, was geht, tut mir leid.|{0} yapabileceğimin en iyisi, üzgünüm.
+say.final_offer.cool.0|Final offer: {0}.|Letztes Angebot: {0}.|Son teklifim: {0}.
+say.final_offer.cool.1|{0}. Take it or leave it.|{0}. Ja oder nein.|{0}. Al ya da bırak.
+say.final_offer.rough.0|{0}, or I walk.|{0}, oder ich gehe.|{0}, yoksa giderim.
+say.final_offer.rough.1|I'm done talking. {0}.|Genug geredet. {0}.|Laf bitti. {0}.
+say.accepted.warm.0|Wonderful, {0}. Thank you!|Wunderbar, {0}. Danke!|Harika, {0}. Teşekkürler!
+say.accepted.warm.1|{0}, agreed!|{0}, abgemacht!|{0}, anlaştık!
+say.accepted.cool.0|{0}. Good.|{0}. Gut.|{0}. İyi.
+say.accepted.cool.1|Agreed: {0}.|Einverstanden: {0}.|Anlaştık: {0}.
+say.accepted.rough.0|Fine. {0}.|Na gut. {0}.|Peki. {0}.
+say.accepted.rough.1|{0}. Give it here.|{0}. Her damit.|{0}. Ver bakalım.
+say.walked_out.warm.0|I'm sorry, this isn't working out.|Tut mir leid, das wird nichts.|Üzgünüm, bu iş olmayacak.
+say.walked_out.warm.1|Maybe another time.|Vielleicht ein andermal.|Belki başka zaman.
+say.walked_out.cool.0|I'll try somewhere else.|Ich versuche es woanders.|Başka yere bakarım.
+say.walked_out.cool.1|This is a waste of time.|Das ist Zeitverschwendung.|Bu zaman kaybı.
+say.walked_out.rough.0|Forget it!|Vergiss es!|Unut gitsin!
+say.walked_out.rough.1|You'll regret this.|Das wirst du bereuen.|Buna pişman olacaksın.
+say.defect_accepted.warm.0|Oh, I didn't know that. Then {0}.|Oh, das wusste ich nicht. Dann {0}.|Aa, bunu bilmiyordum. O zaman {0}.
+say.defect_accepted.warm.1|You're right, sorry. {0} instead?|Du hast recht, entschuldige. Dann lieber {0}?|Haklısın, kusura bakma. {0} olsun mu?
+say.defect_accepted.cool.0|Fair point. {0}.|Guter Punkt. {0}.|Haklı bir nokta. {0}.
+say.defect_accepted.cool.1|You did look closely. {0}, then.|Du hast genau hingesehen. Also {0}.|Dikkatli bakmışsın. O hâlde {0}.
+say.defect_accepted.rough.0|Hmph. You found it. {0}.|Hmpf. Gefunden. {0}.|Hıh. Bulmuşsun. {0}.
+say.defect_accepted.rough.1|That's nothing. All right, {0}.|Das ist doch nichts. Na schön, {0}.|O bir şey değil. Neyse, {0}.
+say.small_talk.warm.0|You know, I like it here. Take your time.|Weißt du, mir gefällt es hier. Lass dir Zeit.|Biliyor musun, burayı sevdim. Acele etme.
+say.small_talk.warm.1|Yes, the weather's lovely today!|Ja, das Wetter ist heute herrlich!|Evet, bugün hava çok güzel!
+say.small_talk.cool.0|Ha, true. Back to business?|Ha, stimmt. Zurück zum Geschäft?|Ha, doğru. İşimize dönelim mi?
+say.small_talk.cool.1|Nice of you to ask. Shall we go on?|Nett, dass du fragst. Machen wir weiter?|Sorduğun için sağ ol. Devam edelim mi?
+say.small_talk.rough.0|Heh. You're all right.|Heh. Du bist in Ordnung.|Heh. Fena biri değilsin.
+say.small_talk.rough.1|Mhm. If you say so.|Mhm. Wenn du meinst.|Hım. Öyle diyorsan.
+say.bluff_worked.warm.0|Wait, wait! Let's say {0}.|Warte, warte! Sagen wir {0}.|Dur, dur! {0} diyelim.
+say.bluff_worked.warm.1|Please don't go. {0}?|Bitte nicht gehen. {0}?|Lütfen gitme. {0}?
+say.bluff_worked.cool.0|Hold on. {0}.|Moment. {0}.|Bir dakika. {0}.
+say.bluff_worked.cool.1|All right, {0}. You win.|Na gut, {0}. Du hast gewonnen.|Tamam, {0}. Sen kazandın.
+say.bluff_worked.rough.0|Tch. Fine, {0}.|Tss. Gut, {0}.|Cık. Peki, {0}.
+say.bluff_worked.rough.1|Stay put. {0}.|Bleib hier. {0}.|Dur bakalım. {0}.
+say.bluff_failed.warm.0|I don't think so. It stays at {0}.|Das glaube ich nicht. Es bleibt bei {0}.|Hiç sanmıyorum. {0} olarak kalıyor.
+say.bluff_failed.warm.1|Hm, that wasn't very nice. {0}.|Hm, das war nicht sehr nett. {0}.|Hmm, bu pek hoş olmadı. {0}.
+say.bluff_failed.cool.0|I know that trick. {0}.|Den Trick kenne ich. {0}.|O numarayı bilirim. {0}.
+say.bluff_failed.cool.1|Nice try. {0}.|Netter Versuch. {0}.|Güzel denemeydi. {0}.
+say.bluff_failed.rough.0|Ha! Don't try that with me. {0}.|Ha! Nicht mit mir. {0}.|Ha! Bana sökmez. {0}.
+say.bluff_failed.rough.1|Go on then, bluff. {0}.|Bluff ruhig weiter. {0}.|Blöf yap bakalım. {0}.
+say.quality_accepted.warm.0|You're right, it's in beautiful condition! {0}?|Stimmt, der Zustand ist wunderschön! {0}?|Haklısın, durumu çok güzel! {0}?
+say.quality_accepted.warm.1|It really is special. {0}.|Es ist wirklich etwas Besonderes. {0}.|Gerçekten özel bir parça. {0}.
+say.quality_accepted.cool.0|Good condition, I admit. {0}.|Guter Zustand, zugegeben. {0}.|Durumu iyi, kabul. {0}.
+say.quality_accepted.cool.1|That's worth a little more. {0}.|Das ist etwas mehr wert. {0}.|Biraz fazlasını hak ediyor. {0}.
+say.quality_accepted.rough.0|Yeah, yeah, it's nice. {0}.|Ja, ja, ist ganz schön. {0}.|Tamam tamam, güzelmiş. {0}.
+say.quality_accepted.rough.1|Not bad. {0}.|Nicht schlecht. {0}.|Fena değil. {0}.

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblyName>PawnShopEmpire.UI</AssemblyName></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Game)/Core/*.cs;$(Game)/Runtime/UI/*.cs" />
+  </ItemGroup>
+</Project>

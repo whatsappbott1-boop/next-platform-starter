@@ -4,6 +4,7 @@ Loading and store art are Blender renders of the game's scene, not screenshots. 
 """
 
 import math
+import random
 import re
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -93,6 +94,79 @@ def currency_cash():
     path = UI / "Art" / "cash.png"
     shoot(path, (0.01, -0.01, 0.02), 0.62, 512, 64, el=30, az=-24)
     trim(path, 192)
+
+
+def bundle(k, x, y, z, yaw):
+    k.box((15, 6.8, 1.4), (x, y, z + 0.7), "banknote", (0, 0, yaw), bevel=0.12)
+    k.box((3.0, 6.95, 1.5), (x, y, z + 0.7), "paper", (0, 0, yaw), bevel=0.1)
+
+
+def pack(name):
+    """Store pictures show about how much is inside, from a handful of gems to a full chest."""
+    kit.reset()
+    k = Kit(name)
+    r = random.Random(name)
+    prof = [(0, -1.15), (0.55, -0.55), (1.0, 0.0), (1.0, 0.09), (0.80, 0.34), (0.56, 0.46), (0, 0.46)]
+
+    def gem(x, y, z, s):
+        k.lathe([(a * s, b * s) for a, b in prof], (x, y, z), "gem_green", (r.uniform(35, 75), r.uniform(-20, 20), r.uniform(0, 360)), seg=8)
+
+    def pile(cx, cy, z, width, depth, layers, s):
+        for layer in range(layers):
+            f = 1 - layer / layers
+            nx, ny = max(1, round(width * f / (2.0 * s))), max(1, round(depth * f / (2.0 * s)))
+            for i in range(nx):
+                for j in range(ny):
+                    gem(cx + (i - (nx - 1) / 2) * 2.0 * s + r.uniform(-0.25, 0.25) * s, cy + (j - (ny - 1) / 2) * 2.0 * s + r.uniform(-0.25, 0.25) * s, z + (0.75 + layer * 1.15) * s, s)
+
+    def coins(places):
+        for x, y, n in places:
+            for i in range(n):
+                k.cyl(1.75, 0.34, (x + 0.08 * (i % 2), y, 0.18 + 0.36 * i), "gold", seg=48, bevel=0.06)
+
+    size, look = 0.62, (0, 0, 0.025)
+    if name == "starter_pack":
+        bundle(k, 0, 2.5, 0, 6)
+        for x, y in ((-5.2, -4.2), (-0.8, -5.2), (3.6, -4.4)):
+            gem(x, y, 1.7, 2.1)
+        coins([(8.4, -3.4, 4)])
+    elif name == "welcome_bundle":
+        for i, (dx, yaw) in enumerate(((0, 4), (0.3, -5), (-0.2, 2), (0.1, -3))):
+            bundle(k, dx, 3.5, i * 1.5, yaw)
+        for x, y in ((-7.0, -3.8), (-2.8, -5.0), (1.6, -5.2), (-4.8, -8.4), (0, -9.0)):
+            gem(x, y, 1.7, 2.1)
+        coins([(6.8, -4.0, 6), (10.2, -2.2, 3), (7.6, -8.0, 2)])
+        size = 0.72
+    elif name == "value_pack":
+        pile(0, 0, 0, 13, 9, 2, 2.4)
+        size = 0.5
+    elif name == "mega_pack":
+        for sx, sy, x, y in ((20, 0.9, 0, -6.5), (20, 0.9, 0, 6.5), (0.9, 12.2, -9.6, 0), (0.9, 12.2, 9.6, 0)):
+            k.box((sx, sy, 5), (x, y, 2.5), "mahogany", bevel=0.15)
+        k.box((19, 13, 0.6), (0, 0, 0.3), "mahogany")
+        k.sphere(0.9, (0, -7.4, 2.6), "gold", seg=32, rings=20)
+        pile(0, 0, 2.6, 17, 11, 3, 2.1)
+        size = 0.78
+    else:
+        for sx, sy, x, y in ((24, 1, 0, -7), (24, 1, 0, 7), (1, 13, -11.5, 0), (1, 13, 11.5, 0)):
+            k.box((sx, sy, 9), (x, y, 4.5), "mahogany", bevel=0.15)
+        k.box((23, 14, 0.6), (0, 0, 0.3), "mahogany")
+        k.box((24, 1.2, 14), (0, 9.6, 14.2), "mahogany", (-14, 0, 0), bevel=0.3)
+        for x in (-8.2, 8.2):
+            k.box((1.6, 0.4, 9.2), (x, -7.6, 4.6), "gold", bevel=0.1)
+            k.box((1.6, 0.4, 14.2), (x, 8.9, 14.1), "gold", (-14, 0, 0), bevel=0.1)
+        k.box((3.2, 0.7, 3.4), (0, -7.7, 6.6), "gold", bevel=0.2)
+        pile(0, 0, 6.2, 21, 12, 4, 2.2)
+        coins([(-9, -11, 3), (-5.2, -12, 5), (6, -11.4, 4), (9.8, -10.4, 2)])
+        for x, y in ((-1.5, -11.6), (2.4, -12.4)):
+            gem(x, y, 1.6, 2.0)
+        size, look = 1.12, (0, 0, 0.075)
+    ob = k.join(ground=False)
+    clean(ob, *GOLD)
+    clean(ob, "gem_green", "#0fc98a", 0.55, 0.12, **{"Emission Color": (0.0, 0.32, 0.17, 1), "Emission Strength": 0.35})
+    path = UI / "Art" / f"{name}.png"
+    shoot(path, look, size, 512, 64, el=28, az=-24, ambient=0.8)
+    trim(path, 256, 0.02)
 
 
 def medal(name, mat):
@@ -251,16 +325,20 @@ def _job(a):
 
 
 SMALL = [("currency_gem",), ("currency_cash",), ("medal", "gold", "gold"), ("medal", "locked", "metal_black"), ("app_icon",)]
+PACKS = [("pack", n) for n in ("starter_pack", "value_pack", "mega_pack", "ultimate_pack", "welcome_bundle")]
 
 if __name__ == "__main__":
     what = sys.argv[1]
     (UI / "Art").mkdir(parents=True, exist_ok=True)
     if what == "icons":
         with ProcessPoolExecutor(4) as ex:
-            list(ex.map(_job, SMALL + [("product", n) for n in products.P]))
+            list(ex.map(_job, SMALL + PACKS + [("product", n) for n in products.P]))
     elif what == "small":
         with ProcessPoolExecutor(4) as ex:
             list(ex.map(_job, SMALL))
+    elif what == "packs":
+        with ProcessPoolExecutor(4) as ex:
+            list(ex.map(_job, PACKS))
     elif what == "key":
         key_art(*{"landscape": ("landscape", 2160, 1080, 40), "portrait": ("portrait", 1080, 2160, 40)}[sys.argv[2]])
     elif what == "lineup":
