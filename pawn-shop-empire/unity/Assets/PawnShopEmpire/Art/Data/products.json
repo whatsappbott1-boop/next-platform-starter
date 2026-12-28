@@ -1,0 +1,1811 @@
+{
+ "products": [
+  {
+   "id": "phone_basic",
+   "tris": 1948,
+   "tris_lod1": 1200,
+   "materials": [
+    "plastic_dark",
+    "glass_black",
+    "decals",
+    "alu_dark",
+    "ivory",
+    "plastic_black",
+    "metal_black"
+   ],
+   "size": [
+    0.0708,
+    0.1443,
+    0.0115
+   ],
+   "stand": "easel",
+   "shelf_scale": 1.663,
+   "tilt": 68,
+   "yaw": 0,
+   "hotspots": [
+    {
+     "check": "screen",
+     "position": [
+      -0.0101,
+      0.0108,
+      -0.02607
+     ]
+    },
+    {
+     "check": "battery",
+     "position": [
+      0.0004,
+      0.0013,
+      0.00985
+     ]
+    },
+    {
+     "check": "serial",
+     "position": [
+      0.0004,
+      0.0013,
+      0.05585
+     ]
+    }
+   ]
+  },
+  {
+   "id": "phone_flagship",
+   "tris": 3608,
+   "tris_lod1": 1200,
+   "materials": [
+    "steel",
+    "glass_black",
+    "decals",
+    "paint_blue",
+    "chrome",
+    "ivory",
+    "metal_black"
+   ],
+   "size": [
+    0.0744,
+    0.1583,
+    0.0122
+   ],
+   "stand": "easel",
+   "shelf_scale": 1.516,
+   "tilt": 68,
+   "yaw": 0,
+   "hotspots": [
+    {
+     "check": "screen",
+     "position": [
+      -0.01095,
+      0.01165,
+      -0.02859
+     ]
+    },
+    {
+     "check": "battery",
+     "position": [
+      -0.0,
+      0.00315,
+      0.00985
+     ]
+    },
+    {
+     "check": "board",
+     "position": [
+      -0.0,
+      0.00765,
+      0.07885
+     ]
+    },
+    {
+     "check": "serial",
+     "position": [
+      -0.0,
+      0.00315,
+      0.06585
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tablet_slate",
+   "tris": 1920,
+   "tris_lod1": 1200,
+   "materials": [
+    "alu_silver",
+    "glass_black",
+    "decals",
+    "alu_dark",
+    "metal_black"
+   ],
+   "size": [
+    0.2472,
+    0.1747,
+    0.0095
+   ],
+   "stand": "easel",
+   "shelf_scale": 1.0,
+   "tilt": 68,
+   "yaw": 0,
+   "hotspots": [
+    {
+     "check": "screen",
+     "position": [
+      -0.0368,
+      0.00901,
+      -0.03097
+     ]
+    },
+    {
+     "check": "battery",
+     "position": [
+      0.0001,
+      0.00126,
+      0.00035
+     ]
+    },
+    {
+     "check": "board",
+     "position": [
+      0.1231,
+      0.00526,
+      0.00035
+     ]
+    }
+   ]
+  },
+  {
+   "id": "laptop_office",
+   "tris": 2628,
+   "tris_lod1": 1198,
+   "materials": [
+    "alu_silver",
+    "plastic_black",
+    "decals",
+    "metal_black",
+    "rubber",
+    "glass_black",
+    "chrome"
+   ],
+   "size": [
+    0.321,
+    0.2688,
+    0.2173
+   ],
+   "stand": "none",
+   "shelf_scale": 1.0,
+   "tilt": 0,
+   "yaw": 0,
+   "hotspots": [
+    {
+     "check": "board",
+     "position": [
+      -0.16,
+      0.00855,
+      0.00489
+     ]
+    },
+    {
+     "check": "battery",
+     "position": [
+      -0.0,
+      0.01505,
+      0.08874
+     ]
+    },
+    {
+     "check": "screen",
+     "position": [
+      -0.048,
+      0.13821,
+      -0.1063
+     ]
+    }
+   ]
+  },
+  {
+   "id": "laptop_gaming",
+   "tris": 2844,
+   "tris_lod1": 1198,
+   "materials": [
+    "metal_black",
+    "plastic_black",
+    "decals",
+    "plastic_dark",
+    "rubber",
+    "glass_black",
+    "paint_red"
+   ],
+   "size": [
+    0.361,
+    0.3125,
+    0.2588
+   ],
+   "stand": "none",
+   "shelf_scale": 1.0,
+   "tilt": 0,
+   "yaw": 0,
+   "hotspots": [
+    {
+     "check": "board",
+     "position": [
+      -0.18,
+      0.01305,
+      0.00574
+     ]
+    },
+    {
+     "check": "battery",
+     "position": [
+      -0.0,
+      0.02405,
+      0.10324
+     ]
+    },
+    {
+     "check": "serial",
+     "position": [
+      0.072,
+      0.00205,
+      0.05574
+     ]
+    },
+    {
+     "check": "screen",
+     "position": [
+      -0.054,
+      0.16668,
+      -0.12467
+     ]
+    }
+   ]
+  },
+  {
+   "id": "handheld_console",
+   "tris": 2672,
+   "tris_lod1": 1200,
+   "materials": [
+    "plastic_dark",
+    "paint_blue",
+    "paint_red",
+    "glass_black",
+    "decals",
+    "plastic_black",
+    "rubber"
+   ],
+   "size": [
+    0.256,
+    0.1005,
+    0.0272
+   ],
+   "stand": "easel",
+   "shelf_scale": 1.0,
+   "tilt": 62,
+   "yaw": 0,
+   "hotspots": [
+    {
+     "check": "screen",
+     "position": [
+      -0.02,
+      0.0165,
+      -0.00975
+     ]
+    },
+    {
+     "check": "sound",
+     "position": [
+      -0.05,
+      0.0029,
+      0.02825
+     ]
+    },
+    {
+     "check": "board",
+     "position": [
+      -0.0,
+      0.0027,
+      -0.01175
+     ]
+    }
+   ]
+  },
+  {
+   "id": "earbuds",
+   "tris": 3080,
+   "tris_lod1": 1200,
+   "materials": [
+    "plastic_white",
+    "plastic_grey",
+    "gem_red",
+    "rubber",
+    "metal_black",
+    "decals"
+   ],
+   "size": [
+    0.062,
+    0.0368,
+    0.0615
+   ],
+   "stand": "none",
+   "shelf_scale": 3.0,
+   "tilt": 0,
+   "yaw": -15,
+   "hotspots": [
+    {
+     "check": "surface",
+     "position": [
+      -0.02,
+      0.015,
+      0.01704
+     ]
+    },
+    {
+     "check": "battery",
+     "position": [
+      -0.0,
+      0.02,
+      0.01804
+     ]
+    },
+    {
+     "check": "serial",
+     "position": [
+      -0.0,
+      0.014,
+      -0.00806
+     ]
+    }
+   ]
+  },
+  {
+   "id": "headphones_studio",
+   "tris": 6352,
+   "tris_lod1": 1172,
+   "materials": [
+    "steel",
+    "leather_black",
+    "plastic_black",
+    "chrome",
+    "metal_black",
+    "rubber",
+    "gold",
+    "decals"
+   ],
+   "size": [
+    0.2044,
+    0.0943,
+    0.204
+   ],
+   "stand": "none",
+   "shelf_scale": 1.174,
+   "tilt": 0,
+   "yaw": 20,
+   "hotspots": [
+    {
+     "check": "surface",
+     "position": [
+      -0.0,
+      0.189,
+      -0.00442
+     ]
+    },
+    {
+     "check": "sound",
+     "position": [
+      -0.101,
+      0.066,
+      -0.00442
+     ]
+    },
+    {
+     "check": "serial",
+     "position": [
+      -0.085,
+      0.094,
+      -0.00442
+     ]
+    }
+   ]
+  },
+  {
+   "id": "camera_digital",
+   "tris": 5212,
+   "tris_lod1": 1127,
+   "materials": [
+    "plastic_black",
+    "leather_black",
+    "steel",
+    "rubber",
+    "metal_black",
+    "glass_black",
+    "gem_red",
+    "chrome",
+    "plastic_dark",
+    "plastic_grey"
+   ],
+   "size": [
+    0.144,
+    0.102,
+    0.1142
+   ],
+   "stand": "none",
+   "shelf_scale": 1.667,
+   "tilt": 0,
+   "yaw": -12,
+   "hotspots": [
+    {
+     "check": "surface",
+     "position": [
+      0.05398,
+      0.054,
+      0.00802
+     ]
+    },
+    {
+     "check": "lens",
+     "position": [
+      -0.00802,
+      0.043,
+      0.04402
+     ]
+    },
+    {
+     "check": "board",
+     "position": [
+      -0.06952,
+      0.045,
+      -0.02398
+     ]
+    }
+   ]
+  },
+  {
+   "id": "camera_rangefinder",
+   "tris": 5716,
+   "tris_lod1": 1200,
+   "materials": [
+    "leather_black",
+    "chrome",
+    "metal_black",
+    "glass_black",
+    "steel",
+    "decals",
+    "leather_brown"
+   ],
+   "size": [
+    0.1742,
+    0.097,
+    0.0857
+   ],
+   "stand": "none",
+   "shelf_scale": 1.377,
+   "tilt": 0,
+   "yaw": -12,
+   "hotspots": [
+    {
+     "check": "surface",
+     "position": [
+      0.04508,
+      0.03248,
+      0.01741
+     ]
+    },
+    {
+     "check": "lens",
+     "position": [
+      -0.00292,
+      0.03448,
+      0.04741
+     ]
+    },
+    {
+     "check": "serial",
+     "position": [
+      -0.00092,
+      0.00248,
+      0.00041
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ring_gold_band",
+   "tris": 2816,
+   "tris_lod1": 1200,
+   "materials": [
+    "gold"
+   ],
+   "size": [
+    0.0216,
+    0.0064,
+    0.0216
+   ],
+   "stand": "ringbox",
+   "shelf_scale": 3.0,
+   "tilt": 0,
+   "yaw": 0,
+   "hotspots": [
+    {
+     "check": "hallmark",
+     "position": [
+      -0.0,
+      0.0025,
+      -0.0005
+     ]
+    },
+    {
+     "check": "weight",
+     "position": [
+      -0.0076,
+      0.018,
+      0.003
+     ]
+    },
+    {
+     "check": "acid",
+     "position": [
+      0.0105,
+      0.012,
+      -0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ring_signet",
+   "tris": 2068,
+   "tris_lod1": 1200,
+   "materials": [
+    "gold",
+    "ebony"
+   ],
+   "size": [
+    0.022,
+    0.0152,
+    0.0246
+   ],
+   "stand": "ringbox",
+   "shelf_scale": 3.0,
+   "tilt": 0,
+   "yaw": 0,
+   "hotspots": [
+    {
+     "check": "hallmark",
+     "position": [
+      -0.0,
+      0.0028,
+      -0.0
+     ]
+    },
+    {
+     "check": "weight",
+     "position": [
+      -0.006,
+      0.023,
+      0.004
+     ]
+    },
+    {
+     "check": "acid",
+     "position": [
+      0.0105,
+      0.01,
+      -0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ring_diamond",
+   "tris": 2504,
+   "tris_lod1": 1199,
+   "materials": [
+    "silver",
+    "diamond"
+   ],
+   "size": [
+    0.02,
+    0.0084,
+    0.0267
+   ],
+   "stand": "ringbox",
+   "shelf_scale": 3.0,
+   "tilt": 0,
+   "yaw": 0,
+   "hotspots": [
+    {
+     "check": "hallmark",
+     "position": [
+      -0.0,
+      0.0012,
+      -0.0
+     ]
+    },
+    {
+     "check": "gem_uv",
+     "position": [
+      -0.0,
+      0.026,
+      -0.0
+     ]
+    },
+    {
+     "check": "weight",
+     "position": [
+      -0.0085,
+      0.014,
+      -0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "necklace_chain",
+   "tris": 8736,
+   "tris_lod1": 1400,
+   "materials": [
+    "gold"
+   ],
+   "size": [
+    0.1406,
+    0.1891,
+    0.0078
+   ],
+   "stand": "pad",
+   "shelf_scale": 1.269,
+   "tilt": 62,
+   "yaw": 0,
+   "hotspots": [
+    {
+     "check": "hallmark",
+     "position": [
+      -0.0,
+      0.00638,
+      -0.08846
+     ]
+    },
+    {
+     "check": "weight",
+     "position": [
+      -0.0,
+      0.00538,
+      0.08304
+     ]
+    },
+    {
+     "check": "acid",
+     "position": [
+      -0.064,
+      0.00638,
+      -0.00896
+     ]
+    }
+   ]
+  },
+  {
+   "id": "necklace_pearl",
+   "tris": 8132,
+   "tris_lod1": 1200,
+   "materials": [
+    "pearl",
+    "gold",
+    "gem_red"
+   ],
+   "size": [
+    0.1407,
+    0.1645,
+    0.0084
+   ],
+   "stand": "pad",
+   "shelf_scale": 1.459,
+   "tilt": 62,
+   "yaw": 0,
+   "hotspots": [
+    {
+     "check": "surface",
+     "position": [
+      -0.064,
+      0.007,
+      0.00314
+     ]
+    },
+    {
+     "check": "hallmark",
+     "position": [
+      0.0,
+      0.007,
+      -0.07911
+     ]
+    },
+    {
+     "check": "pearl_uv",
+     "position": [
+      -0.0,
+      0.008,
+      0.07814
+     ]
+    }
+   ]
+  },
+  {
+   "id": "watch_field",
+   "tris": 2556,
+   "tris_lod1": 1198,
+   "materials": [
+    "steel",
+    "decals",
+    "chrome",
+    "leather_tan"
+   ],
+   "size": [
+    0.0412,
+    0.0741,
+    0.0645
+   ],
+   "stand": "cushion",
+   "shelf_scale": 3.0,
+   "tilt": 52,
+   "yaw": 0,
+   "hotspots": [
+    {
+     "check": "surface",
+     "position": [
+      -0.006,
+      0.06438,
+      -0.0057
+     ]
+    },
+    {
+     "check": "movement",
+     "position": [
+      -0.0194,
+      0.05938,
+      0.0
+     ]
+    },
+    {
+     "check": "serial",
+     "position": [
+      0.0016,
+      0.05388,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "watch_diver",
+   "tris": 4744,
+   "tris_lod1": 1198,
+   "materials": [
+    "steel",
+    "chrome",
+    "paint_blue",
+    "ivory",
+    "decals"
+   ],
+   "size": [
+    0.0463,
+    0.0705,
+    0.0604
+   ],
+   "stand": "cushion",
+   "shelf_scale": 3.0,
+   "tilt": 52,
+   "yaw": 0,
+   "hotspots": [
+    {
+     "check": "surface",
+     "position": [
+      -0.00637,
+      0.06008,
+      -0.0063
+     ]
+    },
+    {
+     "check": "movement",
+     "position": [
+      -0.02097,
+      0.05508,
+      -0.0
+     ]
+    },
+    {
+     "check": "serial",
+     "position": [
+      0.00203,
+      0.04958,
+      -0.0
+     ]
+    },
+    {
+     "check": "weight",
+     "position": [
+      0.00203,
+      0.03908,
+      0.03262
+     ]
+    }
+   ]
+  },
+  {
+   "id": "watch_dress_gold",
+   "tris": 2556,
+   "tris_lod1": 1198,
+   "materials": [
+    "gold",
+    "decals",
+    "steel",
+    "leather_brown"
+   ],
+   "size": [
+    0.0402,
+    0.0732,
+    0.0647
+   ],
+   "stand": "cushion",
+   "shelf_scale": 3.0,
+   "tilt": 52,
+   "yaw": 0,
+   "hotspots": [
+    {
+     "check": "movement",
+     "position": [
+      -0.0189,
+      0.05956,
+      -0.0
+     ]
+    },
+    {
+     "check": "serial",
+     "position": [
+      0.0016,
+      0.05406,
+      -0.0
+     ]
+    },
+    {
+     "check": "weight",
+     "position": [
+      0.0016,
+      0.04356,
+      0.02957
+     ]
+    },
+    {
+     "check": "hallmark",
+     "position": [
+      0.0201,
+      0.05956,
+      -0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coin_silver_dollar",
+   "tris": 2640,
+   "tris_lod1": 1200,
+   "materials": [
+    "silver",
+    "decals"
+   ],
+   "size": [
+    0.0381,
+    0.0381,
+    0.0026
+   ],
+   "stand": "coinstand",
+   "shelf_scale": 3.0,
+   "tilt": 72,
+   "yaw": 0,
+   "hotspots": [
+    {
+     "check": "edge",
+     "position": [
+      -0.0,
+      0.0013,
+      0.019
+     ]
+    },
+    {
+     "check": "weight",
+     "position": [
+      -0.0095,
+      0.0026,
+      -0.0
+     ]
+    },
+    {
+     "check": "surface",
+     "position": [
+      0.0038,
+      0.0026,
+      -0.0057
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coin_gold_sovereign",
+   "tris": 2640,
+   "tris_lod1": 1200,
+   "materials": [
+    "gold",
+    "decals"
+   ],
+   "size": [
+    0.0291,
+    0.0291,
+    0.0022
+   ],
+   "stand": "coinstand",
+   "shelf_scale": 3.0,
+   "tilt": 72,
+   "yaw": 0,
+   "hotspots": [
+    {
+     "check": "edge",
+     "position": [
+      -0.0,
+      0.0011,
+      0.0145
+     ]
+    },
+    {
+     "check": "weight",
+     "position": [
+      -0.00725,
+      0.0022,
+      -0.0
+     ]
+    },
+    {
+     "check": "acid",
+     "position": [
+      -0.00798,
+      0.0022,
+      0.00725
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coin_ancient",
+   "tris": 2640,
+   "tris_lod1": 1200,
+   "materials": [
+    "bronze",
+    "decals"
+   ],
+   "size": [
+    0.0291,
+    0.029,
+    0.0036
+   ],
+   "stand": "coinstand",
+   "shelf_scale": 3.0,
+   "tilt": 72,
+   "yaw": 0,
+   "hotspots": [
+    {
+     "check": "edge",
+     "position": [
+      0.00014,
+      0.0018,
+      0.01445
+     ]
+    },
+    {
+     "check": "weight",
+     "position": [
+      -0.00711,
+      0.0036,
+      -5e-05
+     ]
+    },
+    {
+     "check": "patina_uv",
+     "position": [
+      0.00594,
+      0.0036,
+      0.00285
+     ]
+    }
+   ]
+  },
+  {
+   "id": "trading_card",
+   "tris": 1092,
+   "tris_lod1": 1092,
+   "materials": [
+    "paper",
+    "decals",
+    "paint_blue",
+    "glass",
+    "chrome"
+   ],
+   "size": [
+    0.079,
+    0.106,
+    0.0066
+   ],
+   "stand": "easel",
+   "shelf_scale": 2.264,
+   "tilt": 70,
+   "yaw": 0,
+   "hotspots": [
+    {
+     "check": "surface",
+     "position": [
+      -0.005,
+      0.0052,
+      -0.015
+     ]
+    },
+    {
+     "check": "card_uv",
+     "position": [
+      -0.0,
+      0.0052,
+      0.024
+     ]
+    },
+    {
+     "check": "edge",
+     "position": [
+      -0.033,
+      0.0052,
+      -0.038
+     ]
+    }
+   ]
+  },
+  {
+   "id": "toy_robot",
+   "tris": 3944,
+   "tris_lod1": 1192,
+   "materials": [
+    "paint_red",
+    "decals",
+    "paint_teal",
+    "chrome",
+    "flame",
+    "steel"
+   ],
+   "size": [
+    0.1375,
+    0.0752,
+    0.222
+   ],
+   "stand": "none",
+   "shelf_scale": 1.081,
+   "tilt": 0,
+   "yaw": -10,
+   "hotspots": [
+    {
+     "check": "surface",
+     "position": [
+      -0.025,
+      0.145,
+      0.0316
+     ]
+    },
+    {
+     "check": "joints",
+     "position": [
+      -0.049,
+      0.142,
+      0.0046
+     ]
+    },
+    {
+     "check": "maker_mark",
+     "position": [
+      -0.0,
+      0.142,
+      -0.0229
+     ]
+    }
+   ]
+  },
+  {
+   "id": "model_car",
+   "tris": 7460,
+   "tris_lod1": 1194,
+   "materials": [
+    "paint_red",
+    "glass_black",
+    "rubber",
+    "chrome",
+    "steel",
+    "metal_black",
+    "ivory",
+    "gem_red",
+    "decals"
+   ],
+   "size": [
+    0.185,
+    0.073,
+    0.0588
+   ],
+   "stand": "none",
+   "shelf_scale": 1.297,
+   "tilt": 0,
+   "yaw": -28,
+   "hotspots": [
+    {
+     "check": "surface",
+     "position": [
+      -0.05475,
+      0.03744,
+      -0.0
+     ]
+    },
+    {
+     "check": "joints",
+     "position": [
+      -0.05375,
+      0.01744,
+      0.035
+     ]
+    },
+    {
+     "check": "maker_mark",
+     "position": [
+      0.00025,
+      0.00994,
+      -0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "medal_service",
+   "tris": 1256,
+   "tris_lod1": 1200,
+   "materials": [
+    "paint_blue",
+    "ivory",
+    "paint_red",
+    "brass_bright",
+    "decals",
+    "steel"
+   ],
+   "size": [
+    0.05,
+    0.1245,
+    0.0054
+   ],
+   "stand": "pad",
+   "shelf_scale": 1.928,
+   "tilt": 66,
+   "yaw": 0,
+   "hotspots": [
+    {
+     "check": "surface",
+     "position": [
+      -0.004,
+      0.0054,
+      0.03325
+     ]
+    },
+    {
+     "check": "maker_mark",
+     "position": [
+      -0.0,
+      0.0012,
+      0.03725
+     ]
+    },
+    {
+     "check": "edge",
+     "position": [
+      -0.023,
+      0.0029,
+      0.03725
+     ]
+    }
+   ]
+  },
+  {
+   "id": "compass_brass",
+   "tris": 3572,
+   "tris_lod1": 1199,
+   "materials": [
+    "brass",
+    "decals",
+    "brass_bright",
+    "paint_red",
+    "steel",
+    "glass"
+   ],
+   "size": [
+    0.079,
+    0.1029,
+    0.0932
+   ],
+   "stand": "none",
+   "shelf_scale": 2.331,
+   "tilt": 0,
+   "yaw": -20,
+   "hotspots": [
+    {
+     "check": "surface",
+     "position": [
+      -0.024,
+      0.0191,
+      0.01544
+     ]
+    },
+    {
+     "check": "maker_mark",
+     "position": [
+      -0.0,
+      0.0001,
+      -0.00856
+     ]
+    },
+    {
+     "check": "joints",
+     "position": [
+      -0.008,
+      0.0181,
+      -0.04856
+     ]
+    }
+   ]
+  },
+  {
+   "id": "candlestick_brass",
+   "tris": 3000,
+   "tris_lod1": 1200,
+   "materials": [
+    "brass",
+    "ivory",
+    "ebony",
+    "decals"
+   ],
+   "size": [
+    0.112,
+    0.112,
+    0.2614
+   ],
+   "stand": "none",
+   "shelf_scale": 1.0,
+   "tilt": 0,
+   "yaw": 0,
+   "hotspots": [
+    {
+     "check": "surface",
+     "position": [
+      -0.0,
+      0.1141,
+      0.017
+     ]
+    },
+    {
+     "check": "maker_mark",
+     "position": [
+      -0.0,
+      0.0001,
+      -0.0
+     ]
+    },
+    {
+     "check": "weight",
+     "position": [
+      -0.0,
+      0.0121,
+      0.046
+     ]
+    }
+   ]
+  },
+  {
+   "id": "oil_lamp",
+   "tris": 4036,
+   "tris_lod1": 1176,
+   "materials": [
+    "brass",
+    "brass_bright",
+    "paper",
+    "glass",
+    "flame"
+   ],
+   "size": [
+    0.1312,
+    0.1312,
+    0.345
+   ],
+   "stand": "none",
+   "shelf_scale": 1.0,
+   "tilt": 0,
+   "yaw": 0,
+   "hotspots": [
+    {
+     "check": "surface",
+     "position": [
+      -0.0,
+      0.24,
+      0.048
+     ]
+    },
+    {
+     "check": "joints",
+     "position": [
+      -0.054,
+      0.16,
+      -0.0
+     ]
+    },
+    {
+     "check": "patina_uv",
+     "position": [
+      -0.0,
+      0.115,
+      0.063
+     ]
+    }
+   ]
+  },
+  {
+   "id": "typewriter",
+   "tris": 10100,
+   "tris_lod1": 1196,
+   "materials": [
+    "paint_black",
+    "metal_black",
+    "steel",
+    "chrome",
+    "decals",
+    "rubber",
+    "paper",
+    "brass_bright"
+   ],
+   "size": [
+    0.3934,
+    0.28,
+    0.3367
+   ],
+   "stand": "none",
+   "shelf_scale": 1.0,
+   "tilt": 0,
+   "yaw": -14,
+   "hotspots": [
+    {
+     "check": "surface",
+     "position": [
+      0.1323,
+      0.054,
+      0.09
+     ]
+    },
+    {
+     "check": "joints",
+     "position": [
+      -0.0127,
+      0.124,
+      0.01
+     ]
+    },
+    {
+     "check": "serial",
+     "position": [
+      -0.0127,
+      0.079,
+      -0.131
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mantel_clock",
+   "tris": 4344,
+   "tris_lod1": 1199,
+   "materials": [
+    "mahogany",
+    "brass_bright",
+    "decals",
+    "metal_black",
+    "walnut",
+    "brass"
+   ],
+   "size": [
+    0.26,
+    0.13,
+    0.2677
+   ],
+   "stand": "none",
+   "shelf_scale": 1.0,
+   "tilt": 0,
+   "yaw": 0,
+   "hotspots": [
+    {
+     "check": "movement",
+     "position": [
+      -0.0,
+      0.159,
+      0.052
+     ]
+    },
+    {
+     "check": "maker_mark",
+     "position": [
+      -0.01,
+      0.147,
+      -0.051
+     ]
+    },
+    {
+     "check": "patina_uv",
+     "position": [
+      -0.0,
+      0.059,
+      0.051
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vase_porcelain",
+   "tris": 7396,
+   "tris_lod1": 1200,
+   "materials": [
+    "decals",
+    "porcelain",
+    "paint_blue"
+   ],
+   "size": [
+    0.2188,
+    0.2188,
+    0.335
+   ],
+   "stand": "none",
+   "shelf_scale": 1.0,
+   "tilt": 0,
+   "yaw": 0,
+   "hotspots": [
+    {
+     "check": "surface",
+     "position": [
+      -0.0,
+      0.16,
+      0.107
+     ]
+    },
+    {
+     "check": "maker_mark",
+     "position": [
+      -0.0,
+      0.004,
+      -0.0
+     ]
+    },
+    {
+     "check": "patina_uv",
+     "position": [
+      -0.0,
+      0.295,
+      0.04
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gramophone",
+   "tris": 13960,
+   "tris_lod1": 1199,
+   "materials": [
+    "mahogany",
+    "walnut",
+    "brass_bright",
+    "metal_black",
+    "velvet_green",
+    "paint_black",
+    "paint_red",
+    "chrome",
+    "steel",
+    "ebony",
+    "brass",
+    "decals"
+   ],
+   "size": [
+    0.4801,
+    0.3652,
+    0.6328
+   ],
+   "stand": "none",
+   "shelf_scale": 1.0,
+   "tilt": 0,
+   "yaw": -25,
+   "hotspots": [
+    {
+     "check": "sound",
+     "position": [
+      -0.06107,
+      0.18,
+      0.02021
+     ]
+    },
+    {
+     "check": "joints",
+     "position": [
+      -0.20407,
+      0.04,
+      -0.01479
+     ]
+    },
+    {
+     "check": "maker_mark",
+     "position": [
+      -0.00207,
+      0.074,
+      0.14921
+     ]
+    }
+   ]
+  },
+  {
+   "id": "harmonica",
+   "tris": 1548,
+   "tris_lod1": 1200,
+   "materials": [
+    "mahogany",
+    "chrome",
+    "steel",
+    "metal_black",
+    "brass_bright",
+    "paint_red"
+   ],
+   "size": [
+    0.102,
+    0.0274,
+    0.0224
+   ],
+   "stand": "easel",
+   "shelf_scale": 2.353,
+   "tilt": 58,
+   "yaw": 0,
+   "hotspots": [
+    {
+     "check": "surface",
+     "position": [
+      -0.034,
+      0.021,
+      -0.0002
+     ]
+    },
+    {
+     "check": "sound",
+     "position": [
+      -0.0,
+      0.011,
+      0.0138
+     ]
+    },
+    {
+     "check": "maker_mark",
+     "position": [
+      -0.0,
+      0.021,
+      -0.0017
+     ]
+    }
+   ]
+  },
+  {
+   "id": "guitar_acoustic",
+   "tris": 10876,
+   "tris_lod1": 1196,
+   "materials": [
+    "mahogany",
+    "spruce",
+    "ebony",
+    "ivory",
+    "leather_brown",
+    "chrome",
+    "pearl",
+    "brass_bright",
+    "steel"
+   ],
+   "size": [
+    0.399,
+    1.0451,
+    0.1131
+   ],
+   "stand": "guitar",
+   "shelf_scale": 1.0,
+   "tilt": 78,
+   "yaw": 0,
+   "hotspots": [
+    {
+     "check": "joints",
+     "position": [
+      -0.0,
+      0.0999,
+      0.00754
+     ]
+    },
+    {
+     "check": "finish_uv",
+     "position": [
+      0.11,
+      0.1009,
+      0.37254
+     ]
+    },
+    {
+     "check": "sound",
+     "position": [
+      -0.0,
+      0.0999,
+      0.18254
+     ]
+    }
+   ]
+  },
+  {
+   "id": "guitar_electric",
+   "tris": 11676,
+   "tris_lod1": 1190,
+   "materials": [
+    "paint_teal",
+    "ivory",
+    "plastic_white",
+    "steel",
+    "chrome",
+    "metal_black",
+    "maple",
+    "ebony",
+    "pearl",
+    "brass_bright",
+    "decals"
+   ],
+   "size": [
+    0.3164,
+    0.942,
+    0.0799
+   ],
+   "stand": "guitar",
+   "shelf_scale": 1.0,
+   "tilt": 78,
+   "yaw": 0,
+   "hotspots": [
+    {
+     "check": "joints",
+     "position": [
+      -0.02946,
+      0.0489,
+      0.133
+     ]
+    },
+    {
+     "check": "finish_uv",
+     "position": [
+      0.11254,
+      0.0439,
+      0.365
+     ]
+    },
+    {
+     "check": "serial",
+     "position": [
+      0.00254,
+      -0.0001,
+      0.125
+     ]
+    },
+    {
+     "check": "sound",
+     "position": [
+      0.00254,
+      0.0519,
+      0.237
+     ]
+    }
+   ]
+  },
+  {
+   "id": "violin",
+   "tris": 8732,
+   "tris_lod1": 1198,
+   "materials": [
+    "maple",
+    "ebony",
+    "steel",
+    "decals",
+    "walnut",
+    "ivory"
+   ],
+   "size": [
+    0.2456,
+    0.6861,
+    0.0973
+   ],
+   "stand": "violin",
+   "shelf_scale": 1.0,
+   "tilt": 78,
+   "yaw": 0,
+   "hotspots": [
+    {
+     "check": "joints",
+     "position": [
+      0.01717,
+      0.0595,
+      -0.03704
+     ]
+    },
+    {
+     "check": "finish_uv",
+     "position": [
+      0.07217,
+      0.0595,
+      0.06296
+     ]
+    },
+    {
+     "check": "maker_mark",
+     "position": [
+      0.01717,
+      0.0005,
+      0.14496
+     ]
+    },
+    {
+     "check": "sound",
+     "position": [
+      0.01717,
+      0.0935,
+      0.15696
+     ]
+    }
+   ]
+  },
+  {
+   "id": "trumpet",
+   "tris": 10012,
+   "tris_lod1": 1200,
+   "materials": [
+    "brass_bright",
+    "chrome",
+    "pearl",
+    "decals"
+   ],
+   "size": [
+    0.535,
+    0.124,
+    0.137
+   ],
+   "stand": "horn",
+   "shelf_scale": 1.0,
+   "tilt": 0,
+   "yaw": -20,
+   "hotspots": [
+    {
+     "check": "surface",
+     "position": [
+      0.2575,
+      0.095,
+      0.011
+     ]
+    },
+    {
+     "check": "sound",
+     "position": [
+      0.0035,
+      0.128,
+      0.021
+     ]
+    },
+    {
+     "check": "serial",
+     "position": [
+      0.0035,
+      0.081,
+      0.024
+     ]
+    }
+   ]
+  }
+ ]
+}
