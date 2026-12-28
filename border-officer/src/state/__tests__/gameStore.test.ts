@@ -157,16 +157,14 @@ describe('ads', () => {
   it('are not even prepared on the first two days', async () => {
     const { ads, calls } = adsThat('earned');
     const store = await open(memory().storage, ads);
-    finishShift(store);
-    store.beginShift();
-    expect(calls).toEqual({ prepare: 0, show: 0 });
-    while (store.getState().shift) {
-      store.decide(right(store), 25_000);
-      store.next();
+    for (const day of [1, 2]) {
+      expect(store.getState().career.day).toBe(day);
+      store.prepareAds();
+      finishShift(store);
     }
-    store.beginShift();
-    expect(store.getState().career.day).toBe(3);
-    expect(calls.prepare).toBeGreaterThan(0);
+    expect(calls).toEqual({ prepare: 0, show: 0 });
+    store.prepareAds();
+    expect(calls).toEqual({ prepare: 1, show: 0 });
   });
 
   it.each(['dismissed', 'unavailable'] as const)('give nothing and block nothing when %s', async (outcome) => {

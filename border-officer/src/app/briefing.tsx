@@ -1,4 +1,5 @@
 import { Redirect, useRouter } from 'expo-router';
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { specials } from '@/content/stories';
@@ -21,6 +22,7 @@ export default function BriefingScreen() {
   const router = useRouter();
   const career = useGame((state) => state.career);
   const running = useGame((state) => state.shift !== null);
+  useEffect(() => store.prepareAds(), [store]);
   if (running) return <Redirect href="/desk" />;
 
   const { day } = career;

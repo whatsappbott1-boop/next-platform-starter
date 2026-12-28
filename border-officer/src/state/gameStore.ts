@@ -80,6 +80,7 @@ export function createGameStore(pack: ContentPack, services: GameServices) {
     if (state.shift) update({ shift: reduceShift(pack, state.shift, action) });
   };
 
+  /** Consent, SDK and first ad. Called where no clock is running, because it may open a form. */
   const prepareAds = () => {
     if (!state.adFree && offersEnabled(pack, state.career.day)) void ads.prepare();
   };
@@ -129,11 +130,12 @@ export function createGameStore(pack: ContentPack, services: GameServices) {
       prepareAds();
     },
 
+    prepareAds,
+
     /** Starts today's shift, or keeps the one that is already running. */
     beginShift: () => {
       if (state.shift) return;
       update({ shift: startShift(pack, state.career), guide: [] });
-      prepareAds();
     },
     decide: (decision: string, elapsedMs: number) =>
       act({ type: 'decide', decision, elapsedMs, timed: state.settings.timer }),

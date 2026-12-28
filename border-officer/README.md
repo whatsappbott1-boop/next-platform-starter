@@ -75,7 +75,7 @@ npm run verify:bundle   # üretim paketinde sahte mağaza olmadığını kanıtl
 
 1.000 rastgele yolcunun çözülebilir olduğunu ve tek doğru kararı bulunduğunu `src/content/__tests__/fairness.test.ts` denetler.
 
-Tarayıcı testi gerçek arayüzde 15 günü baştan sona oynar. Türkçe ve İngilizce, dört ekran boyutunda; taşmayı, 48 dp dokunma alanını, kaydı ve ekrandaki bütün kanıtı denetler. Oyunun bağımlılığı olmadığı için bir kez kurman gerekir:
+Tarayıcı testi gerçek arayüzde 15 günü baştan sona oynar. Beş düzende koşar: iki dil, 320×568'den 412×915'e üç ekran boyutu ve büyütülmüş yazı. Taşmayı, 48 dp dokunma alanını, kaydı ve ekrandaki bütün kanıtı denetler. Oyunun bağımlılığı olmadığı için bir kez kurman gerekir:
 
 ```bash
 npm install --no-save playwright && npx playwright install chromium

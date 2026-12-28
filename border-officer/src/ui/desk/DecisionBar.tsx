@@ -33,7 +33,7 @@ export function DecisionBar({ day, onDecide }: { readonly day: number; readonly 
               style={({ pressed }) => [styles.button, { backgroundColor: face }, locked && styles.locked, pressed && styles.pressed]}
             >
               <Glyph shape={iconShapes[icons[id] ?? 'check']} size={20} color={colors.ink} contrast={face} />
-              <Text variant="label" center numberOfLines={2} style={styles.label}>
+              <Text variant="label" center numberOfLines={2} maxFontSizeMultiplier={1.1} style={styles.label}>
                 {name}
               </Text>
             </Pressable>
@@ -48,6 +48,7 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', gap: 6, paddingHorizontal: 8, paddingTop: 6, paddingBottom: 8 },
   slot: { flex: 1 },
   button: {
+    flexGrow: 1,
     minHeight: 62,
     borderRadius: 16,
     borderBottomWidth: 4,

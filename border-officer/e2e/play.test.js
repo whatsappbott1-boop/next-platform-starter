@@ -13,6 +13,8 @@ const screens = [
   { language: 'en', width: 320, height: 568 },
   { language: 'tr', width: 360, height: 640 },
   { language: 'en', width: 412, height: 915 },
+  // The largest system font that the game follows.
+  { language: 'tr', width: 360, height: 640, fontScale: 1.3 },
 ];
 
 let browser;

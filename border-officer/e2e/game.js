@@ -22,6 +22,13 @@ function serve(root) {
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ server, url: `http://127.0.0.1:${server.address().port}/` })));
 }
 
+/** Browsers have no system font size, so larger text is written into the style rules. */
+const growText = (scale) => `
+  const insert = CSSStyleSheet.prototype.insertRule;
+  CSSStyleSheet.prototype.insertRule = function (rule, index) {
+    return insert.call(this, rule.replace(/(font-size|line-height):([\\d.]+)px/g, (_, name, size) => name + ':' + size * ${scale} + 'px'), index);
+  };`;
+
 class Game {
   constructor(page, language) {
     this.page = page;
@@ -29,7 +36,7 @@ class Game {
     this.problems = new Set();
   }
 
-  static async open(browser, url, { width, height, language }) {
+  static async open(browser, url, { width, height, language, fontScale = 1 }) {
     const context = await browser.newContext({ viewport: { width, height }, locale: language === 'tr' ? 'tr-TR' : 'en-US' });
     const page = await context.newPage();
     // A development build looks for its dev server and reloads the page while there is none.
@@ -40,6 +47,7 @@ class Game {
       if (message.type() === 'error') game.problems.add(`console: ${message.text().slice(0, 200)}`);
     });
     await page.addInitScript({ path: path.join(__dirname, 'eyes.js') });
+    if (fontScale !== 1) await page.addInitScript({ content: growText(fontScale) });
     await page.goto(url);
     await game.see('play');
     return game;
