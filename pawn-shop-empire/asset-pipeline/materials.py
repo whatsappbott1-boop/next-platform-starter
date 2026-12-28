@@ -19,7 +19,7 @@ MATERIALS = {
     "plastic_black": M("plastic", "#17181b", 5), "plastic_dark": M("plastic", "#2d2f34", 5, 0.9), "plastic_white": M("plastic", "#ecebe7", 5, 1.1), "plastic_grey": M("plastic", "#85888e", 5),
     "rubber": M("plastic", "#161617", 3, 0.5), "glass_black": M("plastic", "#050608", 20, 1.7, normal=0.0), "paint_black": M("plastic", "#0f0f11", 10, 1.55), "paint_red": M("plastic", "#a51d1a", 10, 1.6),
     "paint_cream": M("plastic", "#e9dfc6", 10, 1.4), "paint_teal": M("plastic", "#1f6f73", 10, 1.4), "paint_blue": M("plastic", "#234f8e", 10, 1.4), "porcelain": M("plastic", "#f3f4f4", 10, 1.7),
-    "pearl": M("plastic", "#f4ece2", 2, 1.6), "gem_red": M("plastic", "#74120f", 2, 1.75, normal=0.0), "diamond": M("metal_polished", "#eef6ff", 2, 1.15, normal=0.0), "ivory": M("plastic", "#e7dcc0", 4, 1.2),
+    "pearl": M("plastic", "#f4ece2", 2, 1.6), "gem_red": M("plastic", "#74120f", 2, 1.75, normal=0.0), "gem_green": M("plastic", "#0d8a60", 2, 1.75, normal=0.0), "diamond": M("metal_polished", "#eef6ff", 2, 1.15, normal=0.0), "ivory": M("plastic", "#e7dcc0", 4, 1.2),
     "glass": M("plastic", "#dfeaec", 20, 1.75, alpha=0.07, normal=0.0), "flame": M("plastic", "#ffcf7a", 4, 1.0, emission=4.0),
     # leather, cloth, wood
     "leather_black": M("leather", "#1d1a19", 3), "leather_brown": M("leather", "#5f3620", 3), "leather_tan": M("leather", "#a56c3c", 3), "leather_green": M("leather", "#1f3b2c", 10),

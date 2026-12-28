@@ -1,0 +1,994 @@
+{
+ "characters": [
+  {
+   "id": "c01",
+   "height": 1.83,
+   "eye_height": 1.722,
+   "walk_speed": 1.195,
+   "tris": 26713,
+   "tris_lod1": 5500,
+   "expressions": [
+    "smile",
+    "talk",
+    "talk_round",
+    "angry",
+    "worried",
+    "surprised",
+    "blink"
+   ],
+   "clips": [
+    {
+     "name": "idle",
+     "frames": 240,
+     "loop": true
+    },
+    {
+     "name": "idle_look",
+     "frames": 150,
+     "loop": true
+    },
+    {
+     "name": "walk",
+     "frames": 30,
+     "loop": true
+    },
+    {
+     "name": "present",
+     "frames": 72,
+     "loop": false
+    },
+    {
+     "name": "take",
+     "frames": 78,
+     "loop": false
+    },
+    {
+     "name": "talk",
+     "frames": 90,
+     "loop": true
+    },
+    {
+     "name": "talk_point",
+     "frames": 90,
+     "loop": true
+    },
+    {
+     "name": "think",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "nod",
+     "frames": 42,
+     "loop": false
+    },
+    {
+     "name": "shake_head",
+     "frames": 45,
+     "loop": false
+    },
+    {
+     "name": "handshake",
+     "frames": 66,
+     "loop": false
+    },
+    {
+     "name": "happy",
+     "frames": 57,
+     "loop": false
+    },
+    {
+     "name": "angry",
+     "frames": 60,
+     "loop": false
+    },
+    {
+     "name": "arms_crossed",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "inspect",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "wave",
+     "frames": 60,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "c02",
+   "height": 1.71,
+   "eye_height": 1.595,
+   "walk_speed": 1.107,
+   "tris": 37594,
+   "tris_lod1": 5499,
+   "expressions": [
+    "smile",
+    "talk",
+    "talk_round",
+    "angry",
+    "worried",
+    "surprised",
+    "blink"
+   ],
+   "clips": [
+    {
+     "name": "idle",
+     "frames": 240,
+     "loop": true
+    },
+    {
+     "name": "idle_look",
+     "frames": 150,
+     "loop": true
+    },
+    {
+     "name": "walk",
+     "frames": 30,
+     "loop": true
+    },
+    {
+     "name": "present",
+     "frames": 72,
+     "loop": false
+    },
+    {
+     "name": "take",
+     "frames": 78,
+     "loop": false
+    },
+    {
+     "name": "talk",
+     "frames": 90,
+     "loop": true
+    },
+    {
+     "name": "talk_point",
+     "frames": 90,
+     "loop": true
+    },
+    {
+     "name": "think",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "nod",
+     "frames": 42,
+     "loop": false
+    },
+    {
+     "name": "shake_head",
+     "frames": 45,
+     "loop": false
+    },
+    {
+     "name": "handshake",
+     "frames": 66,
+     "loop": false
+    },
+    {
+     "name": "happy",
+     "frames": 57,
+     "loop": false
+    },
+    {
+     "name": "angry",
+     "frames": 60,
+     "loop": false
+    },
+    {
+     "name": "arms_crossed",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "inspect",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "wave",
+     "frames": 60,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "c03",
+   "height": 1.75,
+   "eye_height": 1.64,
+   "walk_speed": 1.136,
+   "tris": 35124,
+   "tris_lod1": 5499,
+   "expressions": [
+    "smile",
+    "talk",
+    "talk_round",
+    "angry",
+    "worried",
+    "surprised",
+    "blink"
+   ],
+   "clips": [
+    {
+     "name": "idle",
+     "frames": 240,
+     "loop": true
+    },
+    {
+     "name": "idle_look",
+     "frames": 150,
+     "loop": true
+    },
+    {
+     "name": "walk",
+     "frames": 30,
+     "loop": true
+    },
+    {
+     "name": "present",
+     "frames": 72,
+     "loop": false
+    },
+    {
+     "name": "take",
+     "frames": 78,
+     "loop": false
+    },
+    {
+     "name": "talk",
+     "frames": 90,
+     "loop": true
+    },
+    {
+     "name": "talk_point",
+     "frames": 90,
+     "loop": true
+    },
+    {
+     "name": "think",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "nod",
+     "frames": 42,
+     "loop": false
+    },
+    {
+     "name": "shake_head",
+     "frames": 45,
+     "loop": false
+    },
+    {
+     "name": "handshake",
+     "frames": 66,
+     "loop": false
+    },
+    {
+     "name": "happy",
+     "frames": 57,
+     "loop": false
+    },
+    {
+     "name": "angry",
+     "frames": 60,
+     "loop": false
+    },
+    {
+     "name": "arms_crossed",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "inspect",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "wave",
+     "frames": 60,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "c04",
+   "height": 1.63,
+   "eye_height": 1.515,
+   "walk_speed": 1.049,
+   "tris": 41731,
+   "tris_lod1": 5499,
+   "expressions": [
+    "smile",
+    "talk",
+    "talk_round",
+    "angry",
+    "worried",
+    "surprised",
+    "blink"
+   ],
+   "clips": [
+    {
+     "name": "idle",
+     "frames": 240,
+     "loop": true
+    },
+    {
+     "name": "idle_look",
+     "frames": 150,
+     "loop": true
+    },
+    {
+     "name": "walk",
+     "frames": 30,
+     "loop": true
+    },
+    {
+     "name": "present",
+     "frames": 72,
+     "loop": false
+    },
+    {
+     "name": "take",
+     "frames": 78,
+     "loop": false
+    },
+    {
+     "name": "talk",
+     "frames": 90,
+     "loop": true
+    },
+    {
+     "name": "talk_point",
+     "frames": 90,
+     "loop": true
+    },
+    {
+     "name": "think",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "nod",
+     "frames": 42,
+     "loop": false
+    },
+    {
+     "name": "shake_head",
+     "frames": 45,
+     "loop": false
+    },
+    {
+     "name": "handshake",
+     "frames": 66,
+     "loop": false
+    },
+    {
+     "name": "happy",
+     "frames": 57,
+     "loop": false
+    },
+    {
+     "name": "angry",
+     "frames": 60,
+     "loop": false
+    },
+    {
+     "name": "arms_crossed",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "inspect",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "wave",
+     "frames": 60,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "c05",
+   "height": 1.74,
+   "eye_height": 1.63,
+   "walk_speed": 1.13,
+   "tris": 31880,
+   "tris_lod1": 5500,
+   "expressions": [
+    "smile",
+    "talk",
+    "talk_round",
+    "angry",
+    "worried",
+    "surprised",
+    "blink"
+   ],
+   "clips": [
+    {
+     "name": "idle",
+     "frames": 240,
+     "loop": true
+    },
+    {
+     "name": "idle_look",
+     "frames": 150,
+     "loop": true
+    },
+    {
+     "name": "walk",
+     "frames": 30,
+     "loop": true
+    },
+    {
+     "name": "present",
+     "frames": 72,
+     "loop": false
+    },
+    {
+     "name": "take",
+     "frames": 78,
+     "loop": false
+    },
+    {
+     "name": "talk",
+     "frames": 90,
+     "loop": true
+    },
+    {
+     "name": "talk_point",
+     "frames": 90,
+     "loop": true
+    },
+    {
+     "name": "think",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "nod",
+     "frames": 42,
+     "loop": false
+    },
+    {
+     "name": "shake_head",
+     "frames": 45,
+     "loop": false
+    },
+    {
+     "name": "handshake",
+     "frames": 66,
+     "loop": false
+    },
+    {
+     "name": "happy",
+     "frames": 57,
+     "loop": false
+    },
+    {
+     "name": "angry",
+     "frames": 60,
+     "loop": false
+    },
+    {
+     "name": "arms_crossed",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "inspect",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "wave",
+     "frames": 60,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "c06",
+   "height": 1.59,
+   "eye_height": 1.484,
+   "walk_speed": 1.022,
+   "tris": 41689,
+   "tris_lod1": 5500,
+   "expressions": [
+    "smile",
+    "talk",
+    "talk_round",
+    "angry",
+    "worried",
+    "surprised",
+    "blink"
+   ],
+   "clips": [
+    {
+     "name": "idle",
+     "frames": 240,
+     "loop": true
+    },
+    {
+     "name": "idle_look",
+     "frames": 150,
+     "loop": true
+    },
+    {
+     "name": "walk",
+     "frames": 30,
+     "loop": true
+    },
+    {
+     "name": "present",
+     "frames": 72,
+     "loop": false
+    },
+    {
+     "name": "take",
+     "frames": 78,
+     "loop": false
+    },
+    {
+     "name": "talk",
+     "frames": 90,
+     "loop": true
+    },
+    {
+     "name": "talk_point",
+     "frames": 90,
+     "loop": true
+    },
+    {
+     "name": "think",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "nod",
+     "frames": 42,
+     "loop": false
+    },
+    {
+     "name": "shake_head",
+     "frames": 45,
+     "loop": false
+    },
+    {
+     "name": "handshake",
+     "frames": 66,
+     "loop": false
+    },
+    {
+     "name": "happy",
+     "frames": 57,
+     "loop": false
+    },
+    {
+     "name": "angry",
+     "frames": 60,
+     "loop": false
+    },
+    {
+     "name": "arms_crossed",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "inspect",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "wave",
+     "frames": 60,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "c07",
+   "height": 1.8,
+   "eye_height": 1.694,
+   "walk_speed": 1.175,
+   "tris": 37985,
+   "tris_lod1": 5499,
+   "expressions": [
+    "smile",
+    "talk",
+    "talk_round",
+    "angry",
+    "worried",
+    "surprised",
+    "blink"
+   ],
+   "clips": [
+    {
+     "name": "idle",
+     "frames": 240,
+     "loop": true
+    },
+    {
+     "name": "idle_look",
+     "frames": 150,
+     "loop": true
+    },
+    {
+     "name": "walk",
+     "frames": 30,
+     "loop": true
+    },
+    {
+     "name": "present",
+     "frames": 72,
+     "loop": false
+    },
+    {
+     "name": "take",
+     "frames": 78,
+     "loop": false
+    },
+    {
+     "name": "talk",
+     "frames": 90,
+     "loop": true
+    },
+    {
+     "name": "talk_point",
+     "frames": 90,
+     "loop": true
+    },
+    {
+     "name": "think",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "nod",
+     "frames": 42,
+     "loop": false
+    },
+    {
+     "name": "shake_head",
+     "frames": 45,
+     "loop": false
+    },
+    {
+     "name": "handshake",
+     "frames": 66,
+     "loop": false
+    },
+    {
+     "name": "happy",
+     "frames": 57,
+     "loop": false
+    },
+    {
+     "name": "angry",
+     "frames": 60,
+     "loop": false
+    },
+    {
+     "name": "arms_crossed",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "inspect",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "wave",
+     "frames": 60,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "c08",
+   "height": 1.72,
+   "eye_height": 1.614,
+   "walk_speed": 1.112,
+   "tris": 51030,
+   "tris_lod1": 5499,
+   "expressions": [
+    "smile",
+    "talk",
+    "talk_round",
+    "angry",
+    "worried",
+    "surprised",
+    "blink"
+   ],
+   "clips": [
+    {
+     "name": "idle",
+     "frames": 240,
+     "loop": true
+    },
+    {
+     "name": "idle_look",
+     "frames": 150,
+     "loop": true
+    },
+    {
+     "name": "walk",
+     "frames": 30,
+     "loop": true
+    },
+    {
+     "name": "present",
+     "frames": 72,
+     "loop": false
+    },
+    {
+     "name": "take",
+     "frames": 78,
+     "loop": false
+    },
+    {
+     "name": "talk",
+     "frames": 90,
+     "loop": true
+    },
+    {
+     "name": "talk_point",
+     "frames": 90,
+     "loop": true
+    },
+    {
+     "name": "think",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "nod",
+     "frames": 42,
+     "loop": false
+    },
+    {
+     "name": "shake_head",
+     "frames": 45,
+     "loop": false
+    },
+    {
+     "name": "handshake",
+     "frames": 66,
+     "loop": false
+    },
+    {
+     "name": "happy",
+     "frames": 57,
+     "loop": false
+    },
+    {
+     "name": "angry",
+     "frames": 60,
+     "loop": false
+    },
+    {
+     "name": "arms_crossed",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "inspect",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "wave",
+     "frames": 60,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "c09",
+   "height": 1.79,
+   "eye_height": 1.678,
+   "walk_speed": 1.164,
+   "tris": 29870,
+   "tris_lod1": 5500,
+   "expressions": [
+    "smile",
+    "talk",
+    "talk_round",
+    "angry",
+    "worried",
+    "surprised",
+    "blink"
+   ],
+   "clips": [
+    {
+     "name": "idle",
+     "frames": 240,
+     "loop": true
+    },
+    {
+     "name": "idle_look",
+     "frames": 150,
+     "loop": true
+    },
+    {
+     "name": "walk",
+     "frames": 30,
+     "loop": true
+    },
+    {
+     "name": "present",
+     "frames": 72,
+     "loop": false
+    },
+    {
+     "name": "take",
+     "frames": 78,
+     "loop": false
+    },
+    {
+     "name": "talk",
+     "frames": 90,
+     "loop": true
+    },
+    {
+     "name": "talk_point",
+     "frames": 90,
+     "loop": true
+    },
+    {
+     "name": "think",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "nod",
+     "frames": 42,
+     "loop": false
+    },
+    {
+     "name": "shake_head",
+     "frames": 45,
+     "loop": false
+    },
+    {
+     "name": "handshake",
+     "frames": 66,
+     "loop": false
+    },
+    {
+     "name": "happy",
+     "frames": 57,
+     "loop": false
+    },
+    {
+     "name": "angry",
+     "frames": 60,
+     "loop": false
+    },
+    {
+     "name": "arms_crossed",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "inspect",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "wave",
+     "frames": 60,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "c10",
+   "height": 1.62,
+   "eye_height": 1.511,
+   "walk_speed": 1.044,
+   "tris": 37645,
+   "tris_lod1": 5499,
+   "expressions": [
+    "smile",
+    "talk",
+    "talk_round",
+    "angry",
+    "worried",
+    "surprised",
+    "blink"
+   ],
+   "clips": [
+    {
+     "name": "idle",
+     "frames": 240,
+     "loop": true
+    },
+    {
+     "name": "idle_look",
+     "frames": 150,
+     "loop": true
+    },
+    {
+     "name": "walk",
+     "frames": 30,
+     "loop": true
+    },
+    {
+     "name": "present",
+     "frames": 72,
+     "loop": false
+    },
+    {
+     "name": "take",
+     "frames": 78,
+     "loop": false
+    },
+    {
+     "name": "talk",
+     "frames": 90,
+     "loop": true
+    },
+    {
+     "name": "talk_point",
+     "frames": 90,
+     "loop": true
+    },
+    {
+     "name": "think",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "nod",
+     "frames": 42,
+     "loop": false
+    },
+    {
+     "name": "shake_head",
+     "frames": 45,
+     "loop": false
+    },
+    {
+     "name": "handshake",
+     "frames": 66,
+     "loop": false
+    },
+    {
+     "name": "happy",
+     "frames": 57,
+     "loop": false
+    },
+    {
+     "name": "angry",
+     "frames": 60,
+     "loop": false
+    },
+    {
+     "name": "arms_crossed",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "inspect",
+     "frames": 120,
+     "loop": true
+    },
+    {
+     "name": "wave",
+     "frames": 60,
+     "loop": false
+    }
+   ]
+  }
+ ]
+}

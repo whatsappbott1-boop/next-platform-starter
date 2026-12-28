@@ -1059,7 +1059,7 @@ def export(name):
                 hotspots=[dict(check=c, position=to_unity(v)) for c, v in k.spots.items()])
 
 
-def light_scene(target, dist, az=-28, el=24, lens=70, res=256, samples=24, bg=None):
+def light_scene(target, dist, az=-28, el=24, lens=70, res=256, samples=24, bg=None, ambient=0.45):
     import mathutils
 
     sc = bpy.context.scene
@@ -1073,7 +1073,7 @@ def light_scene(target, dist, az=-28, el=24, lens=70, res=256, samples=24, bg=No
     sc.world = w
     w.use_nodes = True
     w.node_tree.nodes["Background"].inputs[0].default_value = (0.5, 0.53, 0.6, 1)
-    w.node_tree.nodes["Background"].inputs[1].default_value = 0.45
+    w.node_tree.nodes["Background"].inputs[1].default_value = ambient
     t = mathutils.Vector(target)
 
     def area(pos, size, power, color):

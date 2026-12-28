@@ -924,7 +924,7 @@ LIGHTS = [
 
 POINTS = {
     "spawn_left": (-900, -480, 0), "spawn_right": (900, -480, 0), "pavement": (145, -470, 0), "door_out": (145, -405, 0), "door_in": (145, -300, 0), "aisle": (95, -150, 0),
-    "customer": (0, 14, 0), "browse_left": (-260, -60, 0), "browse_right": (260, -20, 0), "seat": (300, -225, 0), "item": (0, 92, 100.8), "item_customer": (0, 40, 108),
+    "customer": (0, 24, 0), "browse_left": (-260, -60, 0), "browse_right": (260, -20, 0), "seat": (300, -225, 0), "item": (0, 92, 100.8), "item_customer": (0, 40, 108),
 }
 
 
@@ -958,7 +958,7 @@ def build_all(only=None):
     return objs
 
 
-def preview(camera, orient, path, samples=16, height=340, stock=True):
+def preview(camera, orient, path, samples=16, height=340, stock=True, width=None):
     from mathutils import Vector
 
     kit.reset()
@@ -988,7 +988,7 @@ def preview(camera, orient, path, samples=16, height=340, stock=True):
     sc.cycles.samples, sc.cycles.use_denoising, sc.cycles.max_bounces = samples, True, 6
     sc.cycles.transparent_max_bounces = 12
     sc.render.resolution_y = height
-    sc.render.resolution_x = round(height * (2.0 if orient == "landscape" else 0.47))
+    sc.render.resolution_x = width or round(height * (2.0 if orient == "landscape" else 0.47))
     sc.view_settings.view_transform = "AgX"
     sc.view_settings.look = "AgX - Medium High Contrast"
     sc.view_settings.exposure = 0.9

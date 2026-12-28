@@ -298,6 +298,17 @@
    "smooth": 1.75
   },
   {
+   "name": "gem_green",
+   "alpha": 1.0,
+   "normal": 0.0,
+   "emission": 0.0,
+   "emission_map": "",
+   "tex": "plastic",
+   "color": "#0d8a60",
+   "tile": 2,
+   "smooth": 1.75
+  },
+  {
    "name": "diamond",
    "alpha": 1.0,
    "normal": 0.0,
