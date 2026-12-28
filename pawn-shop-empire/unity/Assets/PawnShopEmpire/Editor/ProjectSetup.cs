@@ -47,7 +47,7 @@ namespace PawnShopEmpire.EditorTools
             PlayerSettings.gcIncremental = true;
             PlayerSettings.stripEngineCode = true;
             PlayerSettings.bakeCollisionMeshes = true;
-            PlayerSettings.stripUnusedMeshComponents = true;
+            PlayerSettings.stripUnusedMeshComponents = false; // the light maps arrive at run time, so Unity would take their layout for unused
             PlayerSettings.runInBackground = false;
             PlayerSettings.SplashScreen.show = false;
             PlayerSettings.SplashScreen.backgroundColor = new Color32(15, 29, 25, 255);

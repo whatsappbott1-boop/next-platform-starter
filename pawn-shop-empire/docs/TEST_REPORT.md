@@ -11,10 +11,10 @@ tested without them was tested thoroughly. What could not is listed below under 
 
 | What | How | Result |
 | --- | --- | --- |
-| Game rules | 25 tests: trade, haggling, fakes, missions, levels, saving, limits | passed |
+| Game rules | 26 tests: trade, haggling, fakes, missions, levels, saving, limits | passed |
 | Same rules in C# and Python | Recorded games played back in both languages, compared field by field | identical |
 | Pace of the game | Six computer players up to level 20 | level 5 after 12-19 shop days, level 20 after 262-377 (32-44 hours), nobody went broke |
-| Game code against a running server | 8 tests: offline play, lost replies, two devices, cheating, account move, deletion | passed |
+| Game code against a running server | 8 tests: offline play, lost replies, edited saves, two devices, expired sign-in, unverified purchases, new settings | passed |
 | Server | 33 tests with real PostgreSQL 17 and Redis 7: sign-in, sync, purchases, ads, limits, dashboard, legal pages | passed |
 | Purchase check | Forged, refunded, foreign, repeated and pending receipts | passed, against **imitated** Google and Apple servers with real signatures |
 | Interface logic | 21 tests drive the real pages: tutorial, deals, store, settings | passed |

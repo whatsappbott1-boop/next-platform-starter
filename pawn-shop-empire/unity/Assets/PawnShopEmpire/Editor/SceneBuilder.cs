@@ -34,10 +34,11 @@ namespace PawnShopEmpire.EditorTools
             sets.name = "Sets";
             sets.transform.SetParent(shop.transform, false);
             MaterialBuilder.Check(sets);
+            // No static batching: the SRP Batcher draws these few objects well, and combined meshes would complicate the light maps.
             foreach (Transform t in sets.transform)
             {
                 bool still = Array.IndexOf(Moving, t.name) < 0, wall = t.name == "room" || t.name == "facade" || t.name == "storage_room";
-                GameObjectUtility.SetStaticEditorFlags(t.gameObject, !still ? 0 : StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic | (wall ? StaticEditorFlags.OccluderStatic : 0));
+                GameObjectUtility.SetStaticEditorFlags(t.gameObject, !still ? 0 : StaticEditorFlags.OccludeeStatic | (wall ? StaticEditorFlags.OccluderStatic : 0));
                 var r = t.GetComponent<MeshRenderer>();
                 r.lightProbeUsage = LightProbeUsage.Off;
                 r.reflectionProbeUsage = ReflectionProbeUsage.Off;
