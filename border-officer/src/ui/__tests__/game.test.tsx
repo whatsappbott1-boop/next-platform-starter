@@ -1,0 +1,119 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { BackHandler } from 'react-native';
+
+import { pack } from '@/content';
+import { currentCase, newCareer, reduceShift, startShift } from '@/engine';
+import { createTranslator } from '@/i18n';
+import { SAVE_KEY } from '@/state/gameStore';
+import { DEFAULT_SETTINGS, parseSave, serializeSave, type SaveData } from '@/state/save';
+
+const store = async (data: Partial<SaveData>) =>
+  AsyncStorage.setItem(
+    SAVE_KEY,
+    serializeSave(pack, { career: newCareer(pack, 11), shift: null, guide: [], settings: { ...DEFAULT_SETTINGS, language: 'en' }, ...data }),
+  );
+const stored = async () => {
+  const raw = await AsyncStorage.getItem(SAVE_KEY);
+  return raw === null ? null : parseSave(pack, raw);
+};
+const tap = async (id: string) => {
+  const node = await screen.findByTestId(id);
+  await act(async () => {
+    fireEvent.press(node);
+  });
+};
+const open = async () => {
+  await renderRouter('./src/app');
+  await screen.findByTestId('play');
+};
+
+jest.setTimeout(30_000);
+beforeEach(() => AsyncStorage.clear());
+
+it('teaches the first traveler, judges the decision and explains it', async () => {
+  await store({});
+  await open();
+  await tap('play');
+  await tap('start-shift');
+  expect(await screen.findByTestId('guide-rules')).toBeTruthy();
+  expect(screen.getByTestId('highlight-tab:rules')).toBeTruthy();
+  for (const [target, guide] of [
+    ['tab-rules', 'bag'],
+    ['tab-bag', 'inspect'],
+    ['item-fireworks', 'talk'],
+    ['tab-talk', 'ask'],
+    ['ask-contents', 'seize'],
+  ] as const) {
+    await tap(target);
+    expect(screen.getByTestId(`guide-${guide}`)).toBeTruthy();
+  }
+  await tap('decide-seize');
+  expect(await screen.findByText('Good call!')).toBeTruthy();
+  expect(screen.getByText(createTranslator('en').content('rule.prohibited.why'))).toBeTruthy();
+  await tap('next');
+  expect(await screen.findByTestId('guide-nerves')).toBeTruthy();
+  await tap('guide-skip');
+  expect(screen.queryByTestId('guide-nerves')).toBeNull();
+});
+
+describe('a later day', () => {
+  const career = { ...newCareer(pack, 11), day: 6, guideDone: true };
+  const shift = startShift(pack, career);
+  const person = currentCase(shift);
+  const wrong = person.truth.decision === 'pass' ? 'fine' : 'pass';
+
+  it('continues where the player left off', async () => {
+    const later = reduceShift(pack, reduceShift(pack, shift, { type: 'decide', decision: person.truth.decision, elapsedMs: 9_000 }), { type: 'next' });
+    await store({ career, shift: later });
+    await open();
+    await tap('play');
+    expect((await screen.findByTestId('progress')).props.accessibilityLabel).toBe('Traveler 2 of 8');
+    expect(screen.getByTestId('field-passport-name')).toHaveTextContent(currentCase(later).name);
+  });
+
+  it('opens the pause dialog with the Android back button and leaves the shift saved', async () => {
+    const handlers: Parameters<typeof BackHandler.addEventListener>[1][] = [];
+    const listen = jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
+      handlers.push(handler);
+      return { remove: () => void handlers.splice(handlers.indexOf(handler), 1) };
+    });
+    await store({ career, shift });
+    await open();
+    await tap('play');
+    await screen.findByTestId('tab-docs');
+    // Android asks the newest listener first.
+    await act(async () => void expect(handlers.at(-1)?.({} as never)).toBe(true));
+    listen.mockRestore();
+    expect(await screen.findByTestId('pause-dialog')).toBeTruthy();
+    await tap('quit');
+    expect(await screen.findByTestId('play')).toHaveTextContent(/Back to your shift/);
+    expect((await stored())?.shift).toEqual(shift);
+  });
+
+  it('offers a second chance before it gives the answer away', async () => {
+    await store({ career, shift });
+    await open();
+    await tap('play');
+    await tap(`decide-${wrong}`);
+    expect(await screen.findByText('Second chance')).toBeTruthy();
+    expect(screen.queryByText('Right decision')).toBeNull();
+    expect(screen.queryByTestId('why')).toBeNull();
+    // No ad module in this environment: the game says so and goes on.
+    await tap('watch-second');
+    expect(await screen.findByText(createTranslator('en').t('offer.unavailable'))).toBeTruthy();
+    await tap('accept');
+    expect(await screen.findByText('Right decision')).toBeTruthy();
+    await tap('next');
+    expect((await screen.findByTestId('progress')).props.accessibilityLabel).toBe('Traveler 2 of 8');
+  });
+
+  it('switches the language at once and remembers it', async () => {
+    await store({ career });
+    await open();
+    await tap('menu-settings');
+    await tap('language-tr');
+    expect(await screen.findByText('Ayarlar')).toBeTruthy();
+    expect((await stored())?.settings.language).toBe('tr');
+  });
+});

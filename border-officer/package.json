@@ -12,11 +12,17 @@
     "test": "jest",
     "e2e": "expo export --platform web --dev --output-dir dist-e2e && jest --config e2e/jest.config.js",
     "assets": "node scripts/generate-assets.mjs",
+    "verify:bundle": "node scripts/verify-bundle.mjs",
     "check": "npm run typecheck && npm run lint && npm run test"
   },
   "jest": {
     "preset": "jest-expo",
-    "testMatch": ["<rootDir>/src/**/__tests__/*.test.{ts,tsx}"]
+    "testMatch": [
+      "<rootDir>/src/**/__tests__/*.test.{ts,tsx}"
+    ],
+    "setupFiles": [
+      "./jest.setup.ts"
+    ]
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
