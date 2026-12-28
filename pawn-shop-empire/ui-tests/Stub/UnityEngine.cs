@@ -24,6 +24,7 @@ namespace UnityEngine
         public override int GetHashCode() { return x.GetHashCode() ^ y.GetHashCode(); }
     }
 
+    public struct Rect { public float x, y, width, height; }
     public struct Vector3 { public float x, y, z; public static implicit operator Vector2(Vector3 v) { return new Vector2(v.x, v.y); } }
     public class Object { public string name = ""; }
     public class Texture2D : Object { }
@@ -98,6 +99,7 @@ namespace UnityEngine.UIElements
         private readonly Dictionary<Type, List<Delegate>> _handlers = new Dictionary<Type, List<Delegate>>();
         public string name; public PickingMode pickingMode;
         public Style style { get; } = new Style();
+        public Rect worldBound { get { return default; } }
         public ResolvedStyle resolvedStyle { get; } = new ResolvedStyle();
         public Schedule schedule { get; } = new Schedule();
         public VisualElement parent { get; private set; }

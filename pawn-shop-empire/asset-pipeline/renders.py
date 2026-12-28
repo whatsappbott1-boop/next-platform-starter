@@ -309,6 +309,21 @@ def key_art(orient, w, h, samples):
     Image.open(path).convert("RGB").save(dst, quality=88)
 
 
+def talk(orient, cid="c02"):
+    """A customer at the counter, framed the way the game frames it beside or above the deal panel."""
+    import shop
+
+    frame = (0, 0.185, 1, 0.571) if orient == "portrait" else (0, 0.33, 0.519, 1)
+    size = dict(height=720, width=332) if orient == "portrait" else dict(height=400, width=866)
+
+    def person():
+        at = shop.POINTS["customer"]
+        load_character(cid, "talk", 1.0, (at[0] / 100, at[1] / 100, 0), 180, (("smile", 0.6),))
+        bpy.context.scene.frame_set(31)
+
+    shop.preview("negotiation", orient, BUILD / f"talk_{orient}.png", samples=24, frame=frame, before=person, **size)
+
+
 def feature_graphic():
     """Play Store feature graphic, 1024 x 500, from the landscape key art."""
     im = Image.open(BUILD / "key_landscape.png").convert("RGB")
@@ -341,6 +356,8 @@ if __name__ == "__main__":
             list(ex.map(_job, PACKS))
     elif what == "key":
         key_art(*{"landscape": ("landscape", 2160, 1080, 40), "portrait": ("portrait", 1080, 2160, 40)}[sys.argv[2]])
+    elif what == "talk":
+        talk(sys.argv[2])
     elif what == "lineup":
         lineup(BUILD / "lineup.png", 2000, 640, 24)
     elif what == "store":

@@ -11,6 +11,8 @@ namespace PawnShopEmpire.UI
     {
         void ShowStreet();
         void SetCamera(string id);
+        /// <summary>Edges of the screen part that no panel covers, 0..1 from the top left. The view is centred in it.</summary>
+        void SetFrame(float left, float top, float right, float bottom);
         /// <summary>Rebuilds shelves, storage and upgrade set pieces from the ledger.</summary>
         void Refresh();
         void Enter(Encounter e, Action arrived);
@@ -21,6 +23,8 @@ namespace PawnShopEmpire.UI
         void EndInspection();
         void OrbitInspection(Vector2 delta);
         void ZoomInspection(float factor);
+        /// <summary>Turns the inspected item so that the spot faces the player.</summary>
+        void FocusHotspot(string check);
         /// <summary>Position of a check's hotspot, 0..1 from the top left of the screen. False when it faces away.</summary>
         bool Hotspot(string check, out Vector2 at);
         /// <summary>What was tapped: "item:uid", "customer", "storage", "bench", "office" or null.</summary>

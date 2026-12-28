@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblyName>GoogleMobileAds</AssemblyName><NoWarn>$(NoWarn);CS0618;CS0612;CS0649;CS0067;CS0162;CS0219;CS0168;CS0114;CS0108</NoWarn></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(GMA)/source/plugin/Assets/GoogleMobileAds/Api/**/*.cs;$(GMA)/source/plugin/Assets/GoogleMobileAds/Common/**/*.cs;$(GMA)/source/plugin/Assets/GoogleMobileAds/Ump/Api/**/*.cs;$(GMA)/source/plugin/Assets/GoogleMobileAds/Ump/Common/**/*.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,21 @@
+{
+  "name": "PawnShopEmpire.Game",
+  "rootNamespace": "PawnShopEmpire",
+  "references": [
+    "PawnShopEmpire.Core", "PawnShopEmpire.UI", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.Addressables", "Unity.ResourceManager", "UnityEngine.Purchasing", "UnityEngine.Purchasing.Stores",
+    "GoogleMobileAds", "GoogleMobileAds.Core", "GoogleMobileAds.Common", "GoogleMobileAds.Ump", "GoogleMobileAds.Ump.Api", "GoogleMobileAds.Ump.Core"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [
+    { "name": "com.google.ads.mobile", "expression": "11.0.0", "define": "PSE_ADMOB" },
+    { "name": "com.unity.purchasing", "expression": "4.12.0", "define": "PSE_IAP" }
+  ],
+  "noEngineReferences": false
+}

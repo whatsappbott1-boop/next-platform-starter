@@ -132,7 +132,7 @@ namespace PawnShopEmpire.Core.Tests
             Assert.IsFalse(await b.Api.RedeemTransferCode("AAAAA-AAAAA"));
             Assert.IsTrue(await b.Api.RedeemTransferCode(code));
             Assert.AreEqual(a.Api.PlayerId, b.Api.PlayerId);
-            b.Load(await SyncEngine.Restore(b.Api, Repo.Config()));
+            b.Load((await SyncEngine.Restore(b.Api, Repo.Config())).Save);
             Assert.AreEqual(Sorted(Json.Write(a.Game.Ledger)), Sorted(Json.Write(b.Game.Ledger)));
             b.Clock.Time = a.Clock.Time + 60;
 

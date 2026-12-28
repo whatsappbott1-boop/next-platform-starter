@@ -207,16 +207,16 @@ namespace PawnShopEmpire.Core
             }
         }
 
-        /// <summary>Downloads the cloud save, for a new device. Null when the account has no progress.</summary>
-        public static async Task<SaveData> Restore(ApiClient api, GameConfig cfg)
+        /// <summary>Downloads the cloud save, for a new device. Reached is false when the server did not answer; the save is null when the account has no progress.</summary>
+        public static async Task<(bool Reached, SaveData Save)> Restore(ApiClient api, GameConfig cfg)
         {
             HttpReply r = await api.Call("GET", "/v1/save", null);
-            if (!r.Ok) return null;
+            if (!r.Ok) return (false, null);
             SyncResponse s = Json.Read<SyncResponse>(r.Body);
-            if (s.Revision == 0 || s.State == null) return null;
+            if (s.Revision == 0 || s.State == null) return (true, null);
             LocalState local = string.IsNullOrEmpty(s.ClientBlob) ? GameSession.NewSave(cfg, (ulong)s.ServerTime).Local : Json.Read<LocalState>(s.ClientBlob);
             local.Displayed.RemoveAll(d => !s.State.Items.ContainsKey(d.Uid));
-            return new SaveData { Ledger = s.State, Local = local, Revision = s.Revision };
+            return (true, new SaveData { Ledger = s.State, Local = local, Revision = s.Revision });
         }
     }
 }

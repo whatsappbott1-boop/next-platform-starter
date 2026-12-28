@@ -19,6 +19,8 @@ namespace PawnShopEmpire.UiTests
         public FakeWorld(Harness h) { H = h; }
         public void ShowStreet() { Camera = "street"; }
         public void SetCamera(string id) { Camera = id; }
+        public void SetFrame(float left, float top, float right, float bottom) { }
+        public void FocusHotspot(string check) { if (Inspecting == null) throw new Exception("nothing to turn"); }
         public void Refresh() { }
         public void Enter(Encounter e, Action arrived) { Inside++; if (Inside > 1) throw new Exception("two customers at the counter"); H.Later(arrived); }
         public void React(Encounter e, Reply reply) { }

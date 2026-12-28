@@ -216,6 +216,7 @@ namespace PawnShopEmpire.UI
             }
             if (blocked != null) { U.Error(blocked); return; }
             Clue clue = Game.Inspect(_uid, check);
+            U.World.FocusHotspot(check);
             bool bad = clue.Kind == ClueKind.Defect || clue.Kind == ClueKind.Suspicious;
             U.Platform.Play("inspect");
             U.Platform.After(0.35f, () => U.Platform.Play(bad ? "check_bad" : "check_good"));

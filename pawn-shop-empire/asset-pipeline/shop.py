@@ -891,14 +891,55 @@ def props():
 # ------------------------------------------------------------------ cameras, lights, waypoints
 
 
+# How each kind of product rests on its display stand. Centimetres in the stand's own frame. `size` says what the stand scales with.
+STANDS = {
+    "easel": dict(prop="stand_easel", at=(0, -1.6, 0.5), size="width", scale=1.0),
+    "pad": dict(prop="stand_pad", at=(0, 12.5, 2.5), size="pad", scale=1.0),
+    "ringbox": dict(prop="stand_ringbox", at=(0, 0, 1.4), size="item", scale=1.0),
+    "cushion": dict(prop="stand_cushion", at=(0, 0, 0), size="loop", scale=1.0),
+    "coinstand": dict(prop="stand_coin", at=(0, -0.9, 0.85), size="item", scale=1.0),
+    "guitar": dict(prop="stand_neck", at=(0, -6.5, 13.5), size="fixed", scale=1.0),
+    "violin": dict(prop="stand_neck", at=(0, -6.5, 13.5), size="fixed", scale=0.62),
+    "horn": dict(prop="stand_horn", at=(0, 0, 6.0), size="fixed", scale=1.0),
+}
+
+
+def arrange(size, shelf, stand, tilt, yaw, slot):
+    """Where a product and its stand go inside a display slot (metres). ShopWorld.Arrange in the game does the same sums."""
+    from mathutils import Matrix, Vector
+
+    w, l, h = size
+    sw, sh, sd = slot
+    t = math.radians(tilt)
+    lift = STANDS[stand]["at"][2] / 100 * STANDS[stand]["scale"] if stand in STANDS and STANDS[stand]["size"] == "fixed" else 0
+    tall, deep = (l * math.sin(t) + h * math.cos(t), l * math.cos(t) + h * math.sin(t)) if tilt else (h, l)
+    fit = min(shelf, sw / w, (sh - lift) / tall, sd / deep if not tilt else shelf)
+    base = kit.rot((tilt, 0, 0))
+    spin, grow = kit.rot((0, 0, yaw)), Matrix.Scale(fit, 4)
+    along = Matrix.Translation((0, l * fit / 2 if tilt else 0, 0))
+    if stand not in STANDS:
+        return base @ along @ spin @ grow, None, fit
+    s = STANDS[stand]
+    at = Vector(s["at"]) / 100
+    if s["size"] == "pad":
+        k = max(w * fit / 0.19, l * fit / 0.23)
+        return base @ Matrix.Translation(at * k) @ grow, base @ Matrix.Translation((0, at.y * k, 0)) @ Matrix.Scale(k, 4), fit
+    if s["size"] == "loop":
+        return base @ along @ grow, base @ along @ Matrix.Translation((0, 0, h * fit / 2 - 0.029 * fit)) @ grow, fit
+    k = fit if s["size"] == "item" else max(1, min(2, w * fit / 0.09)) if s["size"] == "width" else s["scale"]
+    return Matrix.Translation(at * k) @ base @ along @ spin @ grow, Matrix.Scale(k, 4), fit
+
+
 def cam(at, look, fov, p_at=None, p_look=None, p_fov=None):
-    """Landscape pose, then the portrait pose (its own framing, not a crop). FOV is vertical, in degrees."""
+    """Landscape pose, then the portrait pose (its own framing, not a crop). FOV is vertical, in degrees, and applies to the part
+    of the screen that no panel covers: the camera's projection is shifted so that part is always what these numbers describe."""
     return dict(landscape=dict(at=at, look=look, fov=fov), portrait=dict(at=p_at or at, look=p_look or look, fov=p_fov or fov))
 
 
 CAMS = {
     "counter": cam((38, 292, 176), (-14, -40, 112), 46, (14, 316, 182), (0, -30, 104), 62),
-    "negotiation": cam((62, 206, 160), (-22, 10, 134), 38, (0, 250, 170), (0, 10, 122), 50),
+    "negotiation": cam((26, 236, 166), (0, 24, 140), 27),
+    "inspection": cam((0, 214, 152), (0, 92, 142), 31),
     "display_left": cam((120, -62, 158), (-400, -62, 118), 44, (270, -62, 165), (-400, -62, 112), 63),
     "display_right": cam((-150, -20, 158), (400, -20, 112), 44, (-230, -20, 165), (400, -12, 108), 58),
     "overview": cam((268, -326, 262), (-70, 130, 78), 58, (236, -330, 268), (-40, 200, 74), 74),
@@ -941,6 +982,7 @@ def layout():
         storage=[dict(position=u(s["at"])) for s in STORE],
         lights=lights,
         points=[dict(id=n, position=u(p)) for n, p in POINTS.items()],
+        stands={n: dict(prop=s["prop"], at=u(s["at"]), size=s["size"], scale=s["scale"]) for n, s in STANDS.items()},
     )
 
 
@@ -958,7 +1000,7 @@ def build_all(only=None):
     return objs
 
 
-def preview(camera, orient, path, samples=16, height=340, stock=True, width=None):
+def preview(camera, orient, path, samples=16, height=340, stock=True, width=None, frame=(0, 0, 1, 1), before=None):
     from mathutils import Vector
 
     kit.reset()
@@ -972,12 +1014,20 @@ def preview(camera, orient, path, samples=16, height=340, stock=True, width=None
         names = ["camera_digital", "laptop_office", "phone_flagship", "watch_diver", "guitar_acoustic", "guitar_electric", "oil_lamp", "toy_robot", "camera_rangefinder", "vase_porcelain", "gramophone", "mantel_clock", "headphones_studio", "tablet_slate", "trumpet", "coin_gold_sovereign", "typewriter", "compass_brass", "violin", "candlestick_brass", "handheld_console", "ring_diamond", "necklace_pearl", "model_car"]
         import mathutils
 
+        stands = props()
+        for o in stands.values():
+            o.location = (0, 0, -50)
         for s, n in zip(SLOTS, names):
             k = Kit(n)
             products.P[n]["build"](k)
             o = k.join()
-            fit = min(products.shelf_scale(k.size), s["size"][1] / 100 / max(1e-3, k.size[1] if products.P[n]["tilt"] else k.size[2]), s["size"][0] / 100 / k.size[0])
-            o.matrix_world = mathutils.Matrix.Translation(Vector(s["at"]) / 100) @ kit.rot((0, 0, s["yaw"])) @ kit.rot((products.P[n]["tilt"], 0, 0)) @ mathutils.Matrix.Translation((0, k.size[1] / 2 if products.P[n]["tilt"] else 0, 0)) @ mathutils.Matrix.Scale(fit, 4)
+            item, stand, _ = arrange(k.size, products.shelf_scale(k.size), products.P[n]["stand"], products.P[n]["tilt"], products.P[n]["yaw"], [c / 100 for c in s["size"]])
+            place = mathutils.Matrix.Translation(Vector(s["at"]) / 100) @ kit.rot((0, 0, s["yaw"]))
+            o.matrix_world = place @ item
+            if stand:
+                st = stands[STANDS[products.P[n]["stand"]]["prop"]].copy()
+                sc.collection.objects.link(st)
+                st.matrix_world = place @ stand
         k = Kit("counter_item")
         products.P["camera_rangefinder"]["build"](k)
         o = k.join()
@@ -1007,8 +1057,18 @@ def preview(camera, orient, path, samples=16, height=340, stock=True, width=None
             d.spot_size, d.spot_blend = math.radians(l["angle"]), 0.6
             o.rotation_euler = (Vector(l["look"]) - Vector(l["at"])).to_track_quat("-Z", "Y").to_euler()
         sc.collection.objects.link(o)
+    if before:
+        before()
     c = CAMS[camera][orient]
     cd = bpy.data.cameras.new("c")
+    x0, y0, x1, y1 = frame
+    aspect = sc.render.resolution_x / sc.render.resolution_y
+    half = math.tan(math.radians(c["fov"]) / 2) / (y1 - y0)
+    if camera in ("negotiation", "inspection"):
+        half *= max(1, 1.2 / (aspect * (x1 - x0) / (y1 - y0)))
+    c = dict(c, fov=math.degrees(2 * math.atan(half)))
+    # with a vertical sensor fit Blender measures both shifts in image heights
+    cd.shift_x, cd.shift_y = -((x0 + x1) / 2 - 0.5) * aspect, (y0 + y1) / 2 - 0.5
     cd.sensor_fit, cd.angle = "VERTICAL", math.radians(c["fov"])
     co = bpy.data.objects.new("c", cd)
     co.location = Vector(c["at"]) / 100

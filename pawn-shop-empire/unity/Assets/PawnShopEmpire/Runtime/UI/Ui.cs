@@ -103,7 +103,27 @@ namespace PawnShopEmpire.UI
 
         public void RefreshAll() { Hud?.Refresh(); _sheetPage?.Refresh(); Current?.Refresh(); Flow?.Tutorial.Update(); }
 
-        public void Tick() { _sheetPage?.Tick(); Current?.Tick(); }
+        /// <summary>Every frame.</summary>
+        public void Tick() { FrameWorld(); _sheetPage?.Tick(); Current?.Tick(); }
+
+        /// <summary>Tells the camera which part of the screen is free: beside or above the panel, and below the speech bubble or title.</summary>
+        private void FrameWorld()
+        {
+            float left = 0f, top = 0f, right = 1f, bottom = 1f;
+            VisualElement body = _sheetPage?.View.Q(null, "sheet-body");
+            float w = Root.resolvedStyle.width, h = Root.resolvedStyle.height;
+            if (body != null && w > 1f && h > 1f)
+            {
+                Rect panel = body.worldBound;
+                if (panel.width <= 1f) return; // not laid out yet
+                if (Portrait) bottom = Mathf.Clamp01(panel.y / h); else right = Mathf.Clamp01(panel.x / w);
+                VisualElement above = _sheetPage.View.Q(null, "bubble") ?? _sheetPage.View.Q(null, "header-clear");
+                // A fixed allowance, so that a longer sentence does not move the camera.
+                if (above != null) top = Mathf.Clamp01((above.worldBound.y + (above.ClassListContains("bubble") ? 66f : 46f)) / h);
+                if (bottom - top < 0.2f) top = Mathf.Max(0f, bottom - 0.2f);
+            }
+            World.SetFrame(left, top, right, bottom);
+        }
 
         // ---------------------------------------------------------------- pages
 

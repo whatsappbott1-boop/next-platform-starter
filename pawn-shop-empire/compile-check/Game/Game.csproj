@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Variants, as the player builds see them: -p:Player=UNITY_ANDROID or UNITY_IOS; -p:Bare=1 leaves ads and purchases out. -->
+  <PropertyGroup>
+    <AssemblyName>PawnShopEmpire.Game</AssemblyName>
+    <Player Condition="'$(Player)'==''">UNITY_EDITOR</Player>
+    <DefineConstants>$(DefineConstants);UNITY_6000_3_OR_NEWER;UNITY_6000_0_OR_NEWER;$(Player)</DefineConstants>
+    <DefineConstants Condition="'$(Bare)'==''">$(DefineConstants);PSE_ADMOB;PSE_IAP</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Game)/Core/*.cs;$(Game)/Runtime/**/*.cs" />
+    <ProjectReference Include="../Addressables/Addressables.csproj" />
+    <ProjectReference Include="../Iap/Iap.csproj" Condition="'$(Bare)'==''" GlobalPropertiesToRemove="Player" />
+    <ProjectReference Include="../Ads/Ads.csproj" Condition="'$(Bare)'==''" GlobalPropertiesToRemove="Player" />
+    <Reference Include="$(UNITY_REF)/ScriptAssemblies/Unity.RenderPipelines.Core.Runtime.dll;$(UNITY_REF)/ScriptAssemblies/Unity.RenderPipelines.Universal.Runtime.dll" />
+  </ItemGroup>
+</Project>

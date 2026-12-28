@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblyName>UnityEngine.Purchasing</AssemblyName><AllowUnsafeBlocks>true</AllowUnsafeBlocks><DefineConstants>$(DefineConstants);UNITY_ANDROID</DefineConstants><NoWarn>$(NoWarn);CS0618;CS0612;CS0649;CS1998;CS1591;CS0067;CS0436;CS0162;CS0219;CS0168;CS0672;CS0114;CS0108</NoWarn></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Pk)/com.unity.purchasing-4.15.1/package/Runtime/Common/**/*.cs;$(Pk)/com.unity.purchasing-4.15.1/package/Runtime/Purchasing/**/*.cs;$(Pk)/com.unity.purchasing-4.15.1/package/Runtime/SecurityCore/**/*.cs;$(Pk)/com.unity.purchasing-4.15.1/package/Runtime/SecurityStub/**/*.cs;$(Pk)/com.unity.purchasing-4.15.1/package/Runtime/Stores/**/*.cs;$(Pk)/com.unity.purchasing-4.15.1/package/Runtime/AppleCore/**/*.cs;$(Pk)/com.unity.purchasing-4.15.1/package/Runtime/AppleStub/**/*.cs;$(Pk)/com.unity.purchasing-4.15.1/package/Runtime/AppleMacosStub/**/*.cs;$(Pk)/com.unity.purchasing-4.15.1/package/Runtime/WinRTCore/**/*.cs;$(Pk)/com.unity.purchasing-4.15.1/package/Runtime/WinRTStub/**/*.cs" />
+    <Compile Include="$(Pk)/com.unity.services.core-1.18.0/package/Runtime/**/*.cs" />
+    <Reference Include="$(UNITY_REF)/ScriptAssemblies/UnityEngine.UI.dll" />
+  </ItemGroup>
+</Project>
