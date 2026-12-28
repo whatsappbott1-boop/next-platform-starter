@@ -12,6 +12,15 @@ const ADMOB_APP_ID = {
   ios: 'ca-app-pub-3940256099942544~1458002511',
 };
 
+/**
+ * Release builds are shrunk by default. Without the first rule Google's consent form breaks.
+ * Without the other two the app crashes at launch: the ads library brings an old WorkManager
+ * that creates these classes by name, and the shrinker would remove their constructors.
+ */
+const SHRINKER_RULES = `-keep class com.google.android.gms.internal.consent_sdk.** { *; }
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep class * extends androidx.work.InputMerger { <init>(); }`;
+
 const config: ExpoConfig = {
   name: 'Border Officer',
   slug: 'border-officer',
@@ -63,8 +72,7 @@ const config: ExpoConfig = {
     ],
     [
       'expo-build-properties',
-      // Release builds are shrunk by default. Without this rule Google's consent form breaks in them.
-      { android: { extraProguardRules: '-keep class com.google.android.gms.internal.consent_sdk.** { *; }' } },
+      { android: { extraProguardRules: SHRINKER_RULES } },
     ],
   ],
   experiments: { typedRoutes: true, reactCompiler: true },

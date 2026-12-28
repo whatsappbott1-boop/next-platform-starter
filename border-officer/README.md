@@ -123,6 +123,8 @@ EAS imza anahtarını oluşturur, saklar ve sürüm kodunu artırır. Biten derl
 
 Sonuç: `android/app/build/outputs/bundle/release/app-release.aab`
 
+**Yüklemeden önce yayın sürümünü telefonda aç:** `npx expo run:android --device --variant release`. Yayın derlemesi kodu küçültür; geliştirme sürümünde görünmeyen bir hata yalnızca burada çıkabilir. Bu projede bir kez çıktı ve düzeltildi (`app.config.ts`, `SHRINKER_RULES`). Paket yükselttiğinde yeniden dene.
+
 İkinci adımı atlarsan paket Expo'nun deneme anahtarıyla imzalanır; Play bunu kabul etmez. Her yeni yüklemede `app.config.ts` içindeki `versionCode` değerini artır. `android/` klasörü üretilir, depoya girmez; elle değiştirme.
 
 ## Gerçek reklam kimlikleri
