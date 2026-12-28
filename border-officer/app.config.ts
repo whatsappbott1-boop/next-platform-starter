@@ -25,6 +25,8 @@ const config: ExpoConfig = {
   android: {
     package: APP_ID,
     versionCode: 1,
+    // Progress stays on this phone, as the settings screen says.
+    allowBackup: false,
     predictiveBackGestureEnabled: false,
     adaptiveIcon: {
       backgroundColor: '#5A45E8',
@@ -47,6 +49,7 @@ const config: ExpoConfig = {
   web: { output: 'single', favicon: './assets/images/favicon.png' },
   plugins: [
     'expo-router',
+    './plugins/withReleaseSigning',
     ['expo-localization', { supportedLocales: ['en', 'tr'], supportsRTL: false }],
     ['expo-splash-screen', { backgroundColor: '#BFE4FF', image: './assets/images/splash-icon.png', imageWidth: 180 }],
     [
@@ -60,7 +63,7 @@ const config: ExpoConfig = {
     ],
     [
       'expo-build-properties',
-      // Keeps Google's consent form working if code shrinking is ever switched on.
+      // Release builds are shrunk by default. Without this rule Google's consent form breaks in them.
       { android: { extraProguardRules: '-keep class com.google.android.gms.internal.consent_sdk.** { *; }' } },
     ],
   ],

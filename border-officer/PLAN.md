@@ -25,12 +25,12 @@ bir şey içe aktarmasını engeller.
 
 ## Adımlar
 
-- [ ] 1. Proje iskeleti (Expo SDK 58, TypeScript strict, Expo Router, Jest, ESLint)
-- [ ] 2. Çekirdek: tek yolcu baştan sona (motor + inceleme masası + sonuç)
-- [ ] 3. İçerik: 12 kural, 40 eşya, 12 yolcu tipi, 15 gün, 5 hikâye, TR/EN metinler
-- [ ] 4. Vardiya, ekonomi, itibar, geliştirmeler, kayıt, eğitim
-- [ ] 5. Reklam ve satın alma servisleri, kullanıcı onayı
-- [ ] 6. Kalan ekranlar, küçük ekran ve erişilebilirlik kontrolü
-- [ ] 7. Testler: motor, 1.000 yolcu, metin bütünlüğü, kayıt, arayüz; tarayıcıda 15 gün oynatma
+- [x] 1. Proje iskeleti (Expo SDK 58, TypeScript strict, Expo Router, Jest, ESLint)
+- [x] 2. Çekirdek: tek yolcu baştan sona (motor + inceleme masası + sonuç)
+- [x] 3. İçerik: 12 kural, 40 eşya, 12 yolcu tipi, 15 gün, 5 hikâye, TR/EN metinler
+- [x] 4. Vardiya, ekonomi, itibar, geliştirmeler, kayıt, eğitim
+- [x] 5. Reklam ve satın alma servisleri, kullanıcı onayı
+- [x] 6. Kalan ekranlar, küçük ekran ve erişilebilirlik kontrolü
+- [x] 7. Testler: motor, 1.000 yolcu, metin bütünlüğü, kayıt, arayüz; tarayıcıda 15 gün oynatma
 - [ ] 8. Tip kontrolü, lint, Android paket ve derleme
-- [ ] 9. README, DECISIONS, kapanış raporu
+- [x] 9. README, DECISIONS, kapanış raporu

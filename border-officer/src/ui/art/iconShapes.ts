@@ -2,7 +2,7 @@ import { box, circle, type Shape } from './shapes';
 
 /** Interface icons on a 48 × 48 grid. */
 export const iconShapes = {
-  coin: { body: [circle(24, 24, 20)], cut: [circle(24, 24, 14)], strokes: [['M24 15v18', 4], ['M18 24h12', 4]] },
+  coin: { body: [circle(24, 24, 20)], cut: [circle(24, 24, 15)], strokes: [['M24 15.5l8.5 8.5-8.5 8.5-8.5-8.5Z', 4]] },
   shield: { body: ['M24 3l18 6v14q0 15-18 22Q6 38 6 23V9Z'], lines: [['M15 24l7 7 12-14', 4]] },
   clock: { body: [circle(24, 24, 20)], lines: [['M24 12v13l8 5', 4]] },
   gear: {

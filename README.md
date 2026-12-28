@@ -41,3 +41,7 @@ If your browser doesn't navigate to the site automatically, visit [localhost:888
 ## Resources
 
 - Check out the [Next.js on Netlify docs](https://docs.netlify.com/frameworks/next-js/overview/)
+
+## Also in this repository
+
+[`border-officer/`](border-officer/README.md) is a separate Expo mobile game. It shares nothing with this site.
