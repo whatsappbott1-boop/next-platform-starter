@@ -324,6 +324,22 @@ def talk(orient, cid="c02"):
     shop.preview("negotiation", orient, BUILD / f"talk_{orient}.png", samples=24, frame=frame, before=person, **size)
 
 
+def backdrop(view):
+    """Pictures behind the draft store screens (store/drafts.py): the same shop, light and people as in the game, drawn by Blender."""
+    import shop
+
+    def person():
+        at = shop.POINTS["customer"]
+        load_character("c01", "talk", 1.0, (at[0] / 100, at[1] / 100, 0), 180, (("smile", 0.6),))
+        bpy.context.scene.frame_set(31)
+
+    deal = view == "negotiation"
+    out = BUILD / "drafts"
+    out.mkdir(parents=True, exist_ok=True)
+    more = dict(frame=(0, 0.185, 1, 0.571), before=person, on_counter="headphones_studio") if deal else {}
+    shop.preview(view, "portrait", out / f"{view}.png", samples=20, height=1170, width=540, **more)
+
+
 def feature_graphic():
     """Play Store feature graphic, 1024 x 500, from the landscape key art."""
     im = Image.open(BUILD / "key_landscape.png").convert("RGB")
@@ -348,6 +364,8 @@ if __name__ == "__main__":
     if what == "icons":
         with ProcessPoolExecutor(4) as ex:
             list(ex.map(_job, SMALL + PACKS + [("product", n) for n in products.P]))
+    elif what == "backdrop":
+        backdrop(sys.argv[2])
     elif what == "small":
         with ProcessPoolExecutor(4) as ex:
             list(ex.map(_job, SMALL))

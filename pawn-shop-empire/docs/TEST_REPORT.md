@@ -1,0 +1,63 @@
+# Test report
+
+As of 28 December 2026. All results come from runs on the build machine of this project or on GitHub, none are estimates.
+
+## The most important sentence first
+
+**The game has not run inside Unity or on a phone yet.** This machine had no Unity licence, no graphics card, no Android SDK and no Mac. What could be
+tested without them was tested thoroughly. What could not is listed below under [Not tested](#not-tested).
+
+## Passed
+
+| What | How | Result |
+| --- | --- | --- |
+| Game rules | 25 tests: trade, haggling, fakes, missions, levels, saving, limits | passed |
+| Same rules in C# and Python | Recorded games played back in both languages, compared field by field | identical |
+| Pace of the game | Six computer players up to level 20 | level 5 after 12-19 shop days, level 20 after 262-377 (32-44 hours), nobody went broke |
+| Game code against a running server | 8 tests: offline play, lost replies, two devices, cheating, account move, deletion | passed |
+| Server | 33 tests with real PostgreSQL 17 and Redis 7: sign-in, sync, purchases, ads, limits, dashboard, legal pages | passed |
+| Purchase check | Forged, refunded, foreign, repeated and pending receipts | passed, against **imitated** Google and Apple servers with real signatures |
+| Interface logic | 21 tests drive the real pages: tutorial, deals, store, settings | passed |
+| Interface layout | 111 pages in three languages, both orientations, 11 screen shapes: overflow, cut-off text, touch areas below 38 px | no findings |
+| Unity code | Compiled against the real assemblies of Unity 6000.3.28f1, URP 17.3, IAP 4.15.1, AdMob 11.8 as editor, Android, iOS, and without the ad and store packages | no errors, no warnings |
+| Editor scripts and play-mode tests | Compiled the same way | no errors, no warnings |
+| Installation on a server | Fresh start, HTTPS with a self-signed certificate, pages, backup, restore, monitoring, in Docker | passed |
+| Database | Migration compared with the models | no difference |
+| Models | 37 goods, 10 customers, shop exported and read back: size, names, materials, movements, second UV layer | passed |
+| Light | Views redrawn from the baked files only and compared with reference pictures by eye | match, no seams or blotches visible |
+| Sounds | 40 files: level, clipping, silence, loop ends | no findings, but nobody has listened |
+| Store texts | Length limits of both stores | passed |
+| All tests on a clean GitHub machine | Workflow *Pawn Shop Empire - tests* | passed |
+
+## Found and fixed on the way
+
+- The exported shop and its light map used slightly different layouts, because Blender packs differently on every run. The layout is now saved
+  once and shared, and the export stops if it does not fit.
+- The first light maps were grainy; they are now denoised.
+- A test expected game settings version 1 and failed once the dashboard tests had raised it.
+- The data export lacked the play statistics. It now contains them.
+
+## Not tested
+
+| What | Why | What to do |
+| --- | --- | --- |
+| Import into Unity, **Set Up Project**, play-mode tests | No Unity licence | [DEPLOYMENT.md](DEPLOYMENT.md#3-builds), on your computer or on GitHub |
+| Android and iOS builds | Same, and no Mac | Same workflow |
+| Frame rate, memory, heat, battery | No phone | Release checklist, *Devices* |
+| How the 3D shop really looks in Unity | No Unity | The redrawn views use the same sums as URP, but only Unity shows the truth |
+| Real purchases and refunds | No store accounts | Test accounts of both stores |
+| Real ads, consent form, AdMob callback | No AdMob account. The callback was tested with our own keys | Google's test ads, then your own units |
+| Installation on your VPS, Let's Encrypt certificate | No access data | `scripts/check-vps.sh`, then `deploy.sh` |
+| The build workflow on GitHub | Needs your Unity licence as a secret | Start with *tests only* |
+| Many players at once | No load test was made | Before a large campaign |
+| German and Turkish by native speakers, legal texts by a lawyer | People needed | Release checklist |
+
+Expect a few corrections at the first Unity import: import settings, shader variants and touch behaviour are typical candidates.
+
+## Run them yourself
+
+    cd core-tests/Tests && dotnet test                                  # add PSE_BACKEND_URL=http://127.0.0.1:8099 for the server tests
+    cd ui-tests/Tests && dotnet test && cd ../.. && python3 ui-tests/preview.py
+    cd backend && docker compose -f docker-compose.test.yml up -d --wait && python -m pytest
+    compile-check/all.sh                                                # needs Unity's assemblies, see its README
+    python3 tools/metas.py --check && python3 store/check.py

@@ -1000,7 +1000,7 @@ def build_all(only=None):
     return objs
 
 
-def preview(camera, orient, path, samples=16, height=340, stock=True, width=None, frame=(0, 0, 1, 1), before=None):
+def preview(camera, orient, path, samples=16, height=340, stock=True, width=None, frame=(0, 0, 1, 1), before=None, on_counter="camera_rangefinder"):
     from mathutils import Vector
 
     kit.reset()
@@ -1029,7 +1029,7 @@ def preview(camera, orient, path, samples=16, height=340, stock=True, width=None
                 sc.collection.objects.link(st)
                 st.matrix_world = place @ stand
         k = Kit("counter_item")
-        products.P["camera_rangefinder"]["build"](k)
+        products.P[on_counter]["build"](k)
         o = k.join()
         o.location = Vector(POINTS["item"]) / 100
         o.rotation_euler = (0, 0, math.radians(200))

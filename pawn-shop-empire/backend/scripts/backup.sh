@@ -10,7 +10,8 @@ docker compose exec -T postgres pg_dump -U pse_owner -d pse -Fc > "$file.part"
 docker compose exec -T postgres pg_restore --list < "$file.part" | grep -q 'TABLE DATA public users' || { rm -f "$file.part"; die "Backup verification failed"; }
 mv "$file.part" "$file"
 # Retention for raw analytics runs here too, so one cron job covers both.
-docker compose exec -T postgres psql -qU pse_owner -d pse -c "delete from analytics_events where occurred_at < now() - interval '${PSE_ANALYTICS_DAYS:-400} days'; delete from refresh_tokens where expires_at < now() or used_at < now() - interval '30 days'"
+days=$(env_value PSE_ANALYTICS_RETENTION_DAYS)
+docker compose exec -T postgres psql -qU pse_owner -d pse -c "delete from analytics_events where occurred_at < now() - interval '${days:-400} days'; delete from refresh_tokens where expires_at < now() or used_at < now() - interval '30 days'"
 find "$dir" -maxdepth 1 -name 'pse-*.dump' -mtime +"${keep:-14}" -delete
 if [ -n "$remote" ]; then
   if command -v rclone >/dev/null; then rclone copy "$file" "$remote"; else rsync -a "$file" "$remote"; fi
