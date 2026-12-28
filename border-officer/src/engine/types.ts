@@ -1,0 +1,394 @@
+/**
+ * The vocabulary of the decision-game engine.
+ *
+ * Nothing in here knows about airports. A game is a `ContentPack`: documents, items,
+ * questions, rules and people described as plain data. The engine turns a pack and a
+ * seed into solvable cases, judges decisions and runs the shift.
+ */
+
+export type Value = string | number | boolean | readonly string[];
+
+// ── Reading evidence ────────────────────────────────────────────────────────
+
+/** Points at one piece of information the player can see. */
+export type Ref =
+  | { readonly doc: string; readonly field: string }
+  | { readonly answer: string }
+  | { readonly world: string }
+  | { readonly lookup: string; readonly key: Ref };
+
+export type Operand = Ref | { readonly value: Value };
+
+export interface ItemFilter {
+  readonly tag?: string;
+  readonly hidden?: boolean;
+  /** Matches stacks of at least this many identical items. */
+  readonly minQty?: number;
+  /** Matches items that this list field of a document does not mention. */
+  readonly notListedIn?: { readonly doc: string; readonly field: string };
+}
+
+export type Comparator = 'eq' | 'neq' | 'lt' | 'gt';
+
+/** When a rule is broken, written as data. */
+export type Condition =
+  | { readonly all: readonly Condition[] }
+  | { readonly any: readonly Condition[] }
+  | { readonly not: Condition }
+  | { readonly compare: readonly [Operand, Comparator, Operand] }
+  | { readonly hasItem: ItemFilter }
+  /** True when another active rule carrying this tag is broken. */
+  | { readonly ruleBroken: string };
+
+export interface CaseItem {
+  readonly itemId: string;
+  readonly qty: number;
+  readonly hidden: boolean;
+}
+
+/**
+ * Everything the player can find out with starting equipment, and the only input of the
+ * rule evaluator. Behaviour is deliberately absent: a rule cannot refer to nervousness.
+ */
+export interface Evidence {
+  readonly world: Readonly<Record<string, Value>>;
+  readonly documents: Readonly<Record<string, Readonly<Record<string, Value>>>>;
+  readonly items: readonly CaseItem[];
+  readonly answers: Readonly<Record<string, Value>>;
+}
+
+/** One piece of evidence that supports a finding. Shown when a decision is explained. */
+export type Clue =
+  | { readonly kind: 'field'; readonly doc: string; readonly field: string; readonly value: Value }
+  | { readonly kind: 'answer'; readonly question: string; readonly value: Value }
+  | { readonly kind: 'world'; readonly key: string; readonly value: Value }
+  | { readonly kind: 'lookup'; readonly table: string; readonly key: Value; readonly value: Value }
+  | {
+      readonly kind: 'item';
+      readonly itemId: string;
+      readonly qty: number;
+      readonly hidden: boolean;
+      readonly missingFrom?: { readonly doc: string; readonly field: string };
+    };
+
+export interface Finding {
+  readonly ruleId: string;
+  readonly decision: string;
+  readonly clues: readonly Clue[];
+}
+
+// ── Building cases ──────────────────────────────────────────────────────────
+
+export type ValueExpr =
+  | { readonly value: Value }
+  | { readonly var: string }
+  | { readonly world: string }
+  | { readonly field: { readonly doc: string; readonly field: string } }
+  | { readonly pick: string }
+  | { readonly pickOther: string; readonly than: ValueExpr }
+  | { readonly int: readonly [number, number] }
+  | { readonly sum: readonly ValueExpr[] }
+  | { readonly join: readonly ValueExpr[] }
+  | { readonly lookup: string; readonly key: ValueExpr };
+
+/** A change applied on top of a consistent, innocent case. */
+export type Mutation =
+  | { readonly setField: { readonly doc: string; readonly field: string }; readonly to: ValueExpr }
+  | { readonly setAnswer: string; readonly to: ValueExpr; readonly line?: string }
+  | { readonly setMood: number }
+  | {
+      readonly addItem: string;
+      readonly qty?: readonly [number, number];
+      readonly hidden?: boolean;
+      /** List field that legitimately covers the item. The document is created if needed. */
+      readonly coveredBy?: { readonly doc: string; readonly field: string };
+    }
+  /** Lists an item with this tag that is not in the bag, e.g. paperwork for the wrong thing. */
+  | { readonly listItem: string; readonly in: { readonly doc: string; readonly field: string } };
+
+export type FieldFormat = 'text' | 'date' | 'days' | 'key' | 'seal' | 'items';
+
+export interface DocumentDef {
+  readonly id: string;
+  readonly fields: readonly { readonly id: string; readonly format: FieldFormat }[];
+}
+
+export interface ItemDef {
+  readonly id: string;
+  readonly tags: readonly string[];
+  readonly material: string;
+  readonly value: number;
+}
+
+export interface QuestionDef {
+  readonly id: string;
+  /**
+   * Text ids of possible replies, by claimed value. `*` is used for any other value.
+   * Every reply must make its claim recognisable.
+   */
+  readonly lines: Readonly<Record<string, readonly string[]>>;
+}
+
+export interface DecisionDef {
+  readonly id: string;
+  /** When several rules are broken the most severe decision is the correct one. */
+  readonly severity: number;
+}
+
+export interface RuleDef {
+  readonly id: string;
+  readonly decision: string;
+  readonly tags: readonly string[];
+  /** Part of the desk that holds the proof. Used by hints. */
+  readonly station: string;
+  readonly brokenWhen: Condition;
+}
+
+export interface ArchetypeDef {
+  readonly id: string;
+  readonly minDay: number;
+  readonly purposes: readonly string[];
+  readonly items: readonly string[];
+  readonly greetings: readonly string[];
+  /** Free-form hints for the artist, ignored by the engine. */
+  readonly look: Readonly<Record<string, string>>;
+}
+
+export interface ScenarioDef {
+  readonly id: string;
+  readonly kind: 'violation' | 'decoy';
+  /** Rule the scenario is about. A decoy looks like it breaks this rule, but does not. */
+  readonly about: string | null;
+  /** Rules this scenario breaks. Rules not yet active on the day are ignored. */
+  readonly breaks: readonly string[];
+  /** Rules that must be active. */
+  readonly needs: readonly string[];
+  /** Rules that must not be active yet. */
+  readonly unless: readonly string[];
+  /** Two scenarios of the same group are never combined. */
+  readonly group: string;
+  readonly minDay: number;
+  readonly weight: number;
+  readonly ops: readonly Mutation[];
+}
+
+export interface StoryDef {
+  readonly id: string;
+  readonly archetype: string;
+  readonly name: string;
+  readonly look: Readonly<Record<string, string>>;
+  readonly mood: number;
+  readonly greeting: string;
+  readonly documents: Readonly<Record<string, Readonly<Record<string, ValueExpr>>>>;
+  readonly items: readonly CaseItem[];
+  readonly answers: Readonly<Record<string, { readonly claim: ValueExpr; readonly line: string }>>;
+  readonly moodLine: string;
+  readonly breaks: readonly string[];
+}
+
+export interface DayDef {
+  readonly day: number;
+  /** At most one new rule a day, by construction. */
+  readonly newRule: string | null;
+  readonly guilty: readonly [number, number];
+  readonly itemCount: readonly [number, number];
+  readonly comboChance: number;
+  readonly fixed: readonly { readonly slot: number; readonly story: string }[];
+}
+
+export interface UpgradeDef {
+  readonly id: string;
+  readonly levels: readonly { readonly cost: number; readonly effect: UpgradeEffect }[];
+}
+
+export interface UpgradeEffect {
+  readonly flags?: readonly string[];
+  /** Rules this level checks automatically. */
+  readonly checks?: readonly string[];
+  readonly charges?: number;
+  /** Item tags this level reacts to. */
+  readonly detects?: readonly string[];
+}
+
+export interface EconomyDef {
+  readonly casesPerShift: number;
+  readonly startMoney: number;
+  readonly startReputation: number;
+  readonly maxReputation: number;
+  /** Every shift begins with at least this much reputation. */
+  readonly minShiftReputation: number;
+  readonly correct: { readonly money: number; readonly reputation: number };
+  readonly wrong: {
+    /** An innocent person was punished. */
+    readonly accusedInnocent: { readonly money: number; readonly reputation: number };
+    /** A guilty person was let through. */
+    readonly missed: { readonly money: number; readonly reputation: number };
+    /** Guilty, but the sanction was wrong. */
+    readonly wrongSanction: { readonly money: number; readonly reputation: number };
+  };
+  readonly speed: { readonly bonus: number; readonly fullUntilMs: number; readonly zeroAtMs: number };
+  readonly offers: {
+    readonly firstDay: number;
+    readonly secondChancesPerShift: number;
+    readonly hintsPerCase: number;
+  };
+}
+
+export interface MoodDef {
+  /** Weights for mood level 0, 1, 2, 3. */
+  readonly innocent: readonly number[];
+  readonly guilty: readonly number[];
+  readonly question: string;
+  readonly calmLines: readonly string[];
+  /** One shared pool: a reason never gives guilt away. */
+  readonly nervousLines: readonly string[];
+}
+
+export interface GuideStep {
+  readonly id: string;
+  readonly caseIndex: number;
+  /** UI target to highlight. */
+  readonly target: string;
+  /** Event that completes the step, e.g. `tab:bag`, `ask:contents`, `decide`. */
+  readonly until: string;
+}
+
+export interface ContentPack {
+  readonly id: string;
+  /** Raise when a change would alter shifts that are already in progress. */
+  readonly version: number;
+  readonly decisions: readonly DecisionDef[];
+  readonly documents: readonly DocumentDef[];
+  readonly items: readonly ItemDef[];
+  readonly questions: readonly QuestionDef[];
+  readonly rules: readonly RuleDef[];
+  readonly archetypes: readonly ArchetypeDef[];
+  readonly scenarios: readonly ScenarioDef[];
+  readonly stories: readonly StoryDef[];
+  readonly days: readonly DayDef[];
+  /** Template for every day after the last one. */
+  readonly afterLastDay: Omit<DayDef, 'day' | 'newRule' | 'fixed'>;
+  readonly upgrades: readonly UpgradeDef[];
+  readonly economy: EconomyDef;
+  readonly mood: MoodDef;
+  readonly guide: readonly GuideStep[];
+  readonly pools: Readonly<Record<string, readonly string[]>>;
+  readonly tables: Readonly<Record<string, Readonly<Record<string, Value>>>>;
+  /** Values that are the same for everybody on a given day. */
+  readonly world: Readonly<Record<string, { readonly base: number; readonly perDay: number }>>;
+  /** Recipe for a consistent, innocent case. */
+  readonly baseline: {
+    readonly vars: readonly (readonly [string, ValueExpr])[];
+    readonly nameVar: string;
+    readonly documents: Readonly<Record<string, Readonly<Record<string, ValueExpr>>>>;
+    readonly answers: Readonly<Record<string, ValueExpr>>;
+    /** Tag that is legal on every day. Archetype items must carry it. */
+    readonly safeTag: string;
+  };
+  /** Whether the person was lying, independent of which rule they broke. */
+  readonly deception: Condition;
+}
+
+// ── Cases and shifts ────────────────────────────────────────────────────────
+
+export interface Line {
+  readonly text: string;
+  readonly params: Readonly<Record<string, string | number>>;
+}
+
+export interface GameCase {
+  readonly id: string;
+  readonly day: number;
+  readonly archetypeId: string;
+  readonly storyId: string | null;
+  readonly name: string;
+  readonly look: Readonly<Record<string, string>>;
+  readonly lookSeed: number;
+  readonly mood: number;
+  readonly greeting: Line;
+  readonly answers: Readonly<Record<string, Line>>;
+  readonly evidence: Evidence;
+  /** What the author of the case intended. Never shown to the evaluator. */
+  readonly truth: {
+    readonly scenarios: readonly string[];
+    readonly brokenRules: readonly string[];
+    readonly decision: string;
+  };
+}
+
+export type MistakeKind = 'accusedInnocent' | 'missed' | 'wrongSanction';
+
+export interface Verdict {
+  readonly caseId: string;
+  readonly storyId: string | null;
+  readonly decision: string;
+  readonly correctDecision: string;
+  readonly correct: boolean;
+  readonly mistake: MistakeKind | null;
+  readonly money: number;
+  readonly speedBonus: number;
+  readonly reputation: number;
+  readonly elapsedMs: number;
+}
+
+export type ShiftPhase = 'inspecting' | 'verdict' | 'finished';
+
+export interface ShiftState {
+  readonly day: number;
+  readonly attempt: number;
+  readonly seed: number;
+  readonly cases: readonly GameCase[];
+  readonly index: number;
+  readonly phase: ShiftPhase;
+  readonly startReputation: number;
+  readonly reputation: number;
+  readonly verdicts: readonly Verdict[];
+  readonly secondChancesUsed: number;
+  /** Case being judged again after a second chance. */
+  readonly retriedCase: number | null;
+  readonly hintedCases: readonly number[];
+  readonly chargesUsed: number;
+  readonly chargedCases: readonly number[];
+  readonly failed: boolean;
+}
+
+export type ShiftAction =
+  | {
+      readonly type: 'decide';
+      readonly decision: string;
+      readonly elapsedMs: number;
+      /** `false` when the player has switched the timer off: no speed bonus. */
+      readonly timed?: boolean;
+    }
+  | { readonly type: 'secondChance' }
+  | { readonly type: 'hint' }
+  | { readonly type: 'charge' }
+  | { readonly type: 'next' };
+
+export interface ShiftSummary {
+  readonly day: number;
+  readonly failed: boolean;
+  readonly correct: number;
+  readonly total: number;
+  readonly earnings: number;
+  readonly speedBonus: number;
+  readonly reputationBefore: number;
+  readonly reputationAfter: number;
+  readonly elapsedMs: number;
+  readonly doubled: boolean;
+}
+
+export interface Career {
+  readonly seed: number;
+  /** Next day to play. */
+  readonly day: number;
+  readonly attempt: number;
+  readonly money: number;
+  readonly reputation: number;
+  readonly upgrades: Readonly<Record<string, number>>;
+  /** Whether each story person was judged correctly. */
+  readonly stories: Readonly<Record<string, boolean>>;
+  readonly guideDone: boolean;
+  readonly totals: { readonly correct: number; readonly judged: number; readonly shifts: number };
+  readonly lastSummary: ShiftSummary | null;
+}

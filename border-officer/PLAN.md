@@ -1,0 +1,36 @@
+# PLAN — Gümrük Memuru / Border Officer
+
+Hedef: 15 günlük, çevrimdışı, iki dilli, test edilmiş ilk sürüm. Android öncelikli, dikey ekran.
+
+## Mimari
+
+```
+src/engine/    Saf TypeScript karar oyunu motoru. React, Expo ve oyun içeriği bilmez.
+src/content/   Bu oyunun verisi: eşyalar, kurallar, yolcu tipleri, günler, hikâyeler, metinler.
+src/state/     Motoru arayüze bağlayan depo (store) ve cihaz kaydı.
+src/services/  Reklam, satın alma, titreşim, depolama arayüzleri ve uygulamaları.
+src/ui/        SVG çizimler, tema, ortak bileşenler.
+src/app/       Expo Router ekranları.
+```
+
+Bağımlılık yönü tek yönlü: `app → ui/state → services/content → engine`. Lint kuralı motorun dışarıdan
+bir şey içe aktarmasını engeller.
+
+## Çözülebilirlik nasıl garanti ediliyor
+
+1. Üretici önce tutarlı, masum bir yolcu kurar.
+2. Üzerine bildirimsel bir senaryo uygular ("ihlal" veya "yanıltıcı ipucu") ve hangi kuralı bozduğunu yazar.
+3. Ayrı bir değerlendirici, yalnızca oyuncunun görebildiği kanıttan (`Evidence`) kuralları hesaplar.
+4. Niyet ile değerlendirme aynı değilse test kırılır. 1.000 rastgele yolcu bu şekilde denetlenir.
+
+## Adımlar
+
+- [ ] 1. Proje iskeleti (Expo SDK 58, TypeScript strict, Expo Router, Jest, ESLint)
+- [ ] 2. Çekirdek: tek yolcu baştan sona (motor + inceleme masası + sonuç)
+- [ ] 3. İçerik: 12 kural, 40 eşya, 12 yolcu tipi, 15 gün, 5 hikâye, TR/EN metinler
+- [ ] 4. Vardiya, ekonomi, itibar, geliştirmeler, kayıt, eğitim
+- [ ] 5. Reklam ve satın alma servisleri, kullanıcı onayı
+- [ ] 6. Kalan ekranlar, küçük ekran ve erişilebilirlik kontrolü
+- [ ] 7. Testler: motor, 1.000 yolcu, metin bütünlüğü, kayıt, arayüz; tarayıcıda 15 gün oynatma
+- [ ] 8. Tip kontrolü, lint, Android paket ve derleme
+- [ ] 9. README, DECISIONS, kapanış raporu

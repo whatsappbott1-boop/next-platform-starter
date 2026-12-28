@@ -1,0 +1,4 @@
+{
+  "android": { "app_name": "Border Officer" },
+  "ios": { "CFBundleDisplayName": "Border Officer" }
+}

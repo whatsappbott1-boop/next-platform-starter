@@ -1,0 +1,133 @@
+import { Redirect, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { canTakeSecondChance, currentCase } from '@/engine';
+import { useBuzz, useGame, useStore, useTranslator } from '@/state/GameProvider';
+import { Backdrop } from '@/ui/art/Backdrop';
+import { Glyph } from '@/ui/art/Glyph';
+import { iconShapes } from '@/ui/art/iconShapes';
+import { Traveler } from '@/ui/art/Traveler';
+import { Button } from '@/ui/Button';
+import { Card } from '@/ui/Card';
+import { Explanation } from '@/ui/Explanation';
+import { RewardOffer } from '@/ui/RewardOffer';
+import { DecisionChip } from '@/ui/RuleRow';
+import { Screen } from '@/ui/Screen';
+import { Text } from '@/ui/Text';
+import { colors } from '@/ui/theme';
+import { useBack } from '@/ui/useBack';
+
+const signed = (value: number) => (value > 0 ? `+${value}` : value < 0 ? `−${-value}` : '0');
+
+export default function ResultScreen() {
+  const store = useStore();
+  const { pack } = store;
+  const { t } = useTranslator();
+  const router = useRouter();
+  const buzz = useBuzz();
+  const shift = useGame((state) => state.shift);
+  const paidOut = useGame((state) => state.career.lastSummary !== null);
+  const [accepted, setAccepted] = useState(false);
+  useBack(() => router.dismissTo('/'));
+
+  const verdict = shift?.phase === 'verdict' ? shift.verdicts.at(-1) : undefined;
+  const correct = verdict?.correct;
+  useEffect(() => {
+    if (correct !== undefined) buzz(correct ? 'success' : 'error');
+  }, [buzz, correct]);
+
+  if (!shift || !verdict) {
+    return (
+      <>
+        <Backdrop />
+        <Redirect href={shift ? '/desk' : paidOut ? '/summary' : '/'} />
+      </>
+    );
+  }
+
+  const person = currentCase(shift);
+  // The explanation would give the answer away, so the offer comes first.
+  const offering = !accepted && canTakeSecondChance(pack, shift);
+  const last = shift.reputation <= 0 || shift.index + 1 >= shift.cases.length;
+
+  return (
+    <Screen
+      testID="result"
+      footer={
+        offering ? (
+          <Button tone="secondary" label={t('offer.second.skip')} onPress={() => setAccepted(true)} testID="accept" />
+        ) : (
+          <Button label={t(last ? 'result.finish' : 'result.next')} onPress={() => void store.next()} testID="next" />
+        )
+      }
+    >
+      <View style={styles.hero}>
+        <Traveler seed={person.lookSeed} look={person.look} mood={person.mood} size={96} />
+        <View style={styles.verdict}>
+          <View style={[styles.stamp, { backgroundColor: correct ? colors.goodTint : colors.badTint }]}>
+            <Glyph shape={iconShapes[correct ? 'check' : 'cross']} size={26} color={correct ? colors.good : colors.bad} contrast="#FFFFFF" />
+            <Text variant="title" color={correct ? colors.good : colors.bad} accessibilityRole="header" testID="verdict" style={styles.shrink}>
+              {t(correct ? 'result.correct' : 'result.wrong')}
+            </Text>
+          </View>
+          <Text variant="strong">{person.name}</Text>
+        </View>
+      </View>
+
+      {offering ? (
+        <RewardOffer title={t('offer.second.title')} text={t('offer.second.text')} onWatch={store.watchForSecondChance} testID="watch-second" />
+      ) : (
+        <>
+          <Card>
+            {verdict.mistake && <Text variant="strong">{t(`result.mistake.${verdict.mistake}`)}</Text>}
+            <View style={styles.row}>
+              <Text variant="small" color={colors.inkSoft} style={styles.grow}>
+                {t('result.chosen')}
+              </Text>
+              <DecisionChip decision={verdict.decision} />
+            </View>
+            {!verdict.correct && (
+              <View style={styles.row}>
+                <Text variant="small" color={colors.inkSoft} style={styles.grow}>
+                  {t('result.expected')}
+                </Text>
+                <DecisionChip decision={verdict.correctDecision} />
+              </View>
+            )}
+            <View style={styles.row}>
+              <View style={styles.gain} accessible accessibilityLabel={t('status.money', { n: signed(verdict.money + verdict.speedBonus) })}>
+                <Glyph shape={iconShapes.coin} size={18} color="#E0A21B" contrast="#FFE9AE" />
+                <Text variant="strong" color={verdict.money < 0 ? colors.bad : colors.good}>
+                  {signed(verdict.money)}
+                </Text>
+                {verdict.speedBonus > 0 && (
+                  <Text variant="small" color={colors.good}>
+                    {`${signed(verdict.speedBonus)} ${t('result.speed')}`}
+                  </Text>
+                )}
+              </View>
+              <View style={styles.gain} accessible accessibilityLabel={`${t('status.reputation')}: ${signed(verdict.reputation)}`}>
+                <Glyph shape={iconShapes.shield} size={18} color={verdict.reputation < 0 ? '#D93562' : '#1FAF82'} contrast="#FFFFFF" />
+                <Text variant="strong" color={verdict.reputation < 0 ? colors.bad : colors.good}>
+                  {signed(verdict.reputation)}
+                </Text>
+              </View>
+            </View>
+          </Card>
+          <Explanation person={person} />
+        </>
+      )}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  hero: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  verdict: { flex: 1, gap: 6 },
+  stamp: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8 },
+  shrink: { flexShrink: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12 },
+  grow: { flex: 1 },
+  gain: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+});

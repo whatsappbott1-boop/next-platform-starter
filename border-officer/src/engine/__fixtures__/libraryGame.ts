@@ -1,0 +1,98 @@
+import type { ContentPack } from '../types';
+
+/**
+ * A tiny second game: a librarian checks returned books. It proves that the engine carries
+ * no airport knowledge. It is also a good starting point for a new game.
+ */
+export const libraryGame: ContentPack = {
+  id: 'library',
+  version: 1,
+  decisions: [
+    { id: 'thank', severity: 0 },
+    { id: 'charge', severity: 1 },
+    { id: 'ban', severity: 2 },
+  ],
+  documents: [{ id: 'card', fields: [{ id: 'reader', format: 'text' }, { id: 'due', format: 'date' }] }],
+  items: [
+    { id: 'novel', tags: ['clean'], material: 'paper', value: 1 },
+    { id: 'atlas', tags: ['clean'], material: 'paper', value: 1 },
+    { id: 'soggy_novel', tags: ['damaged'], material: 'paper', value: 0 },
+  ],
+  questions: [
+    { id: 'condition', lines: { fine: ['Spotless!'], damaged: ['The dog was thirsty.'] } },
+    { id: 'mood', lines: {} },
+  ],
+  rules: [
+    {
+      id: 'late',
+      decision: 'charge',
+      tags: [],
+      station: 'card',
+      brokenWhen: { compare: [{ doc: 'card', field: 'due' }, 'lt', { world: 'today' }] },
+    },
+    {
+      id: 'lied_about_damage',
+      decision: 'ban',
+      tags: ['lie'],
+      station: 'talk',
+      brokenWhen: {
+        all: [{ hasItem: { tag: 'damaged' } }, { compare: [{ answer: 'condition' }, 'eq', { value: 'fine' }] }],
+      },
+    },
+  ],
+  archetypes: [
+    { id: 'reader', minDay: 1, purposes: [], items: ['novel', 'atlas'], greetings: ['Hello'], look: {} },
+  ],
+  scenarios: [
+    {
+      id: 'overdue', kind: 'violation', about: 'late', breaks: ['late'], needs: ['late'], unless: [],
+      group: 'due', minDay: 1, weight: 1,
+      ops: [{ setField: { doc: 'card', field: 'due' }, to: { sum: [{ world: 'today' }, { value: -3 }] } }],
+    },
+    {
+      id: 'denied_damage', kind: 'violation', about: 'lied_about_damage', breaks: ['lied_about_damage'],
+      needs: ['lied_about_damage'], unless: [], group: 'damage', minDay: 1, weight: 1,
+      ops: [{ addItem: 'damaged' }, { setAnswer: 'condition', to: { value: 'fine' } }],
+    },
+    {
+      id: 'honest_damage', kind: 'decoy', about: 'lied_about_damage', breaks: [], needs: [], unless: [],
+      group: 'damage', minDay: 1, weight: 1,
+      ops: [{ addItem: 'damaged' }, { setAnswer: 'condition', to: { value: 'damaged' } }],
+    },
+  ],
+  stories: [],
+  days: [
+    { day: 1, newRule: 'late', guilty: [2, 2], itemCount: [1, 2], comboChance: 0, fixed: [] },
+    { day: 2, newRule: 'lied_about_damage', guilty: [2, 3], itemCount: [1, 2], comboChance: 0.5, fixed: [] },
+  ],
+  afterLastDay: { guilty: [2, 3], itemCount: [1, 2], comboChance: 0.5 },
+  upgrades: [],
+  economy: {
+    casesPerShift: 5,
+    startMoney: 0,
+    startReputation: 10,
+    maxReputation: 10,
+    minShiftReputation: 5,
+    correct: { money: 1, reputation: 1 },
+    wrong: {
+      accusedInnocent: { money: 0, reputation: -3 },
+      missed: { money: 0, reputation: -2 },
+      wrongSanction: { money: 0, reputation: -1 },
+    },
+    speed: { bonus: 0, fullUntilMs: 0, zeroAtMs: 1 },
+    offers: { firstDay: 99, secondChancesPerShift: 0, hintsPerCase: 0 },
+  },
+  mood: { innocent: [1], guilty: [1], question: 'mood', calmLines: ['Fine.'], nervousLines: ['Eek.'] },
+  guide: [],
+  pools: { readers: ['Ada', 'Ben'] },
+  tables: {},
+  world: { today: { base: 100, perDay: 1 } },
+  baseline: {
+    vars: [['reader', { pick: 'readers' }]],
+    nameVar: 'reader',
+    documents: { card: { reader: { var: 'reader' }, due: { sum: [{ world: 'today' }, { int: [1, 9] }] } } },
+    answers: { condition: { value: 'fine' } },
+    safeTag: 'clean',
+  },
+  deception: { ruleBroken: 'lie' },
+};

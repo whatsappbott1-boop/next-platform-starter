@@ -1,0 +1,70 @@
+import type { ExpoConfig } from 'expo/config';
+
+/** Permanent once the app is in the store. Change it before the first upload, not after. */
+const APP_ID = 'com.cloudmere.borderofficer';
+
+/**
+ * AdMob app ids (they contain a "~"). These are Google's public TEST ids.
+ * Real ids: see "Gerçek reklam kimlikleri" in README.md.
+ */
+const ADMOB_APP_ID = {
+  android: 'ca-app-pub-3940256099942544~3347511713',
+  ios: 'ca-app-pub-3940256099942544~1458002511',
+};
+
+const config: ExpoConfig = {
+  name: 'Border Officer',
+  slug: 'border-officer',
+  scheme: 'borderofficer',
+  version: '1.0.0',
+  orientation: 'portrait',
+  userInterfaceStyle: 'light',
+  backgroundColor: '#BFE4FF',
+  icon: './assets/images/icon.png',
+  locales: { en: './languages/en.json', tr: './languages/tr.json' },
+  android: {
+    package: APP_ID,
+    versionCode: 1,
+    predictiveBackGestureEnabled: false,
+    adaptiveIcon: {
+      backgroundColor: '#5A45E8',
+      backgroundImage: './assets/images/android-icon-background.png',
+      foregroundImage: './assets/images/android-icon-foreground.png',
+      monochromeImage: './assets/images/android-icon-monochrome.png',
+    },
+    // Added by default, but the game neither records nor draws over other apps.
+    blockedPermissions: [
+      'android.permission.SYSTEM_ALERT_WINDOW',
+      'android.permission.READ_EXTERNAL_STORAGE',
+      'android.permission.WRITE_EXTERNAL_STORAGE',
+    ],
+  },
+  ios: {
+    bundleIdentifier: APP_ID,
+    supportsTablet: false,
+    infoPlist: { CFBundleAllowMixedLocalizations: true },
+  },
+  web: { output: 'single', favicon: './assets/images/favicon.png' },
+  plugins: [
+    'expo-router',
+    ['expo-localization', { supportedLocales: ['en', 'tr'], supportsRTL: false }],
+    ['expo-splash-screen', { backgroundColor: '#BFE4FF', image: './assets/images/splash-icon.png', imageWidth: 180 }],
+    [
+      'react-native-google-mobile-ads',
+      {
+        androidAppId: ADMOB_APP_ID.android,
+        iosAppId: ADMOB_APP_ID.ios,
+        // Nothing is measured before the player has answered the consent form.
+        delayAppMeasurementInit: true,
+      },
+    ],
+    [
+      'expo-build-properties',
+      // Keeps Google's consent form working if code shrinking is ever switched on.
+      { android: { extraProguardRules: '-keep class com.google.android.gms.internal.consent_sdk.** { *; }' } },
+    ],
+  ],
+  experiments: { typedRoutes: true, reactCompiler: true },
+};
+
+export default config;
