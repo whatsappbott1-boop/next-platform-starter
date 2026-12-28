@@ -32,5 +32,5 @@ bir şey içe aktarmasını engeller.
 - [x] 5. Reklam ve satın alma servisleri, kullanıcı onayı
 - [x] 6. Kalan ekranlar, küçük ekran ve erişilebilirlik kontrolü
 - [x] 7. Testler: motor, 1.000 yolcu, metin bütünlüğü, kayıt, arayüz; tarayıcıda 15 gün oynatma
-- [ ] 8. Tip kontrolü, lint, Android paket ve derleme
+- [x] 8. Tip kontrolü, lint, imzalı Android AAB; yayın sürümü emülatörde açıldı ve oynandı
 - [x] 9. README, DECISIONS, kapanış raporu
