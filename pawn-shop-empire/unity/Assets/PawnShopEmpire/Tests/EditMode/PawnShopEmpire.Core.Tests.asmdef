@@ -1,0 +1,10 @@
+{
+  "name": "PawnShopEmpire.Core.Tests",
+  "rootNamespace": "PawnShopEmpire.Core.Tests",
+  "references": ["PawnShopEmpire.Core", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+  "includePlatforms": ["Editor"],
+  "overrideReferences": true,
+  "precompiledReferences": ["nunit.framework.dll", "Newtonsoft.Json.dll"],
+  "autoReferenced": false,
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

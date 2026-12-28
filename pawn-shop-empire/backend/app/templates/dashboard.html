@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pawn Shop Empire · Operations</title>
+<style>
+:root{--bg:#15130f;--card:#201d17;--line:#38332a;--ink:#efe9dc;--dim:#a79f8d;--gold:#d9a441;--bad:#e0745c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+main{max-width:1200px;margin:auto;padding:24px}h1{font-size:20px;margin:0 0 2px}h2{font-size:14px;margin:0 0 10px;color:var(--gold)}
+.dim{color:var(--dim)}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
+.kpi,section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}.kpi b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:12px}section{overflow-x:auto}.wide{grid-column:1/-1}
+table{border-collapse:collapse;width:100%}th{text-align:left;color:var(--dim);font-weight:500}td,th{padding:5px 10px 5px 0;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+td.msg{white-space:normal;word-break:break-word}.bad{color:var(--bad)}
+</style></head><body><main>
+{% macro table(rows, empty="Nothing yet") %}{% if rows %}<table><tr>{% for k in rows[0] %}<th>{{ k|replace("_"," ") }}</th>{% endfor %}</tr>
+{% for r in rows %}<tr>{% for k, v in r.items() %}<td class="{{ 'msg' if k == 'message' }}">{{ "–" if v is none else v }}</td>{% endfor %}</tr>{% endfor %}</table>{% else %}<p class="dim">{{ empty }}</p>{% endif %}{% endmacro %}
+<h1>Pawn Shop Empire</h1><div class="dim">Operations · {{ now.strftime("%Y-%m-%d %H:%M") }} UTC</div>
+<div class="kpis">
+<div class="kpi"><b>{{ totals.players }}</b>players</div><div class="kpi"><b>{{ totals.new_today }}</b>new, 24 h</div>
+<div class="kpi"><b>{{ totals.dau }}</b>active, 24 h</div><div class="kpi"><b>{{ totals.mau }}</b>active, 30 d</div>
+<div class="kpi"><b>${{ "%.2f"|format(totals.revenue_cents / 100) }}</b>IAP list price, 30 d</div>
+<div class="kpi"><b class="{{ 'bad' if totals.flagged }}">{{ totals.flagged }}</b>flagged accounts</div></div>
+<div class="grid">
+<section class="wide"><h2>Last 14 days (UTC)</h2>{{ table(data.daily) }}</section>
+<section><h2>Retention by install day</h2>{{ table(data.retention) }}</section>
+<section><h2>Funnel, 30 days</h2>{{ table(data.funnel) }}</section>
+<section><h2>Purchases</h2>{{ table(data.iap, "No production purchases yet") }}</section>
+<section><h2>Economy flow, 7 days</h2>{{ table(data.economy) }}</section>
+<section><h2>Players per level</h2>{{ table(data.levels) }}</section>
+<section><h2>Config versions</h2><table><tr><th>version</th><th>state</th><th>note</th><th>created</th></tr>
+{% for c in configs %}<tr><td>{{ c.version }}</td><td>{{ "active" if c.active else "retired" }}</td><td>{{ c.note }}</td><td>{{ c.created_at.strftime("%Y-%m-%d %H:%M") }}</td></tr>{% endfor %}</table></section>
+<section class="wide"><h2>Crashes, 14 days</h2>{{ table(data.crashes, "No crashes reported") }}</section>
+<section class="wide"><h2>Flagged accounts</h2>{{ table(data.flagged, "None") }}</section>
+</div></main></body></html>

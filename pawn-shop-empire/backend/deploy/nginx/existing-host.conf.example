@@ -1,0 +1,17 @@
+# For a VPS that already runs nginx. Copy to /etc/nginx/sites-available/, adjust the name, then:
+#   sudo nginx -t && sudo systemctl reload nginx && sudo certbot --nginx -d api.example.com
+limit_req_zone $binary_remote_addr zone=pse:10m rate=20r/s;
+server {
+    listen 80;
+    server_name api.example.com;
+    client_max_body_size 1m;
+    location ~ ^/(v1/|admin/|healthz$) {
+        limit_req zone=pse burst=40 nodelay;
+        proxy_pass http://127.0.0.1:8090;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Request-ID $request_id;
+    }
+    location / { return 404; }
+}

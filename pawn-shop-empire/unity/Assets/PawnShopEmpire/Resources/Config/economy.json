@@ -1,0 +1,625 @@
+{
+  "schema_version": 1,
+  "config_version": 1,
+  "start": {"cash": 1000, "gems": 20, "reputation": 100},
+  "categories": ["electronics", "jewelry", "collectibles", "antiques", "music"],
+  "valuation": {
+    "condition_floor_bp": 2500,
+    "condition_slope_bp": 85,
+    "rarity_bp": {"common": 10000, "uncommon": 14000, "rare": 22000, "epic": 38000, "legendary": 75000},
+    "counterfeit_value_bp": 400,
+    "trend_min_bp": 8000,
+    "trend_max_bp": 12500,
+    "estimate_spread_bp": [4000, 3200, 2500, 1800, 1200, 800]
+  },
+  "rarity_tables": {
+    "tech": {"common": 700, "uncommon": 240, "rare": 60, "epic": 0, "legendary": 0},
+    "std": {"common": 600, "uncommon": 270, "rare": 100, "epic": 27, "legendary": 3},
+    "old": {"common": 520, "uncommon": 300, "rare": 130, "epic": 42, "legendary": 8}
+  },
+  "products": [
+    {
+      "id": "phone_basic",
+      "category": "electronics",
+      "base_value": 140,
+      "min_level": 1,
+      "rarity_table": "tech",
+      "weight": 14,
+      "fake_bp": 500,
+      "checks": ["screen", "battery", "serial"]
+    },
+    {
+      "id": "earbuds",
+      "category": "electronics",
+      "base_value": 70,
+      "min_level": 1,
+      "rarity_table": "tech",
+      "weight": 12,
+      "fake_bp": 1200,
+      "checks": ["surface", "battery", "serial"]
+    },
+    {
+      "id": "headphones_studio",
+      "category": "electronics",
+      "base_value": 160,
+      "min_level": 1,
+      "rarity_table": "tech",
+      "weight": 12,
+      "fake_bp": 900,
+      "checks": ["surface", "sound", "serial"]
+    },
+    {
+      "id": "tablet_slate",
+      "category": "electronics",
+      "base_value": 260,
+      "min_level": 2,
+      "rarity_table": "tech",
+      "weight": 11,
+      "fake_bp": 400,
+      "checks": ["screen", "battery", "board"]
+    },
+    {
+      "id": "laptop_office",
+      "category": "electronics",
+      "base_value": 420,
+      "min_level": 3,
+      "rarity_table": "tech",
+      "weight": 10,
+      "fake_bp": 300,
+      "checks": ["screen", "battery", "board"]
+    },
+    {
+      "id": "handheld_console",
+      "category": "electronics",
+      "base_value": 240,
+      "min_level": 2,
+      "rarity_table": "tech",
+      "weight": 10,
+      "fake_bp": 400,
+      "checks": ["screen", "sound", "board"]
+    },
+    {
+      "id": "phone_flagship",
+      "category": "electronics",
+      "base_value": 780,
+      "min_level": 5,
+      "rarity_table": "tech",
+      "weight": 9,
+      "fake_bp": 1300,
+      "checks": ["screen", "battery", "board", "serial"]
+    },
+    {
+      "id": "camera_digital",
+      "category": "electronics",
+      "base_value": 900,
+      "min_level": 7,
+      "rarity_table": "tech",
+      "weight": 8,
+      "fake_bp": 500,
+      "checks": ["surface", "lens", "board"]
+    },
+    {
+      "id": "laptop_gaming",
+      "category": "electronics",
+      "base_value": 1350,
+      "min_level": 9,
+      "rarity_table": "tech",
+      "weight": 7,
+      "fake_bp": 500,
+      "checks": ["screen", "battery", "board", "serial"]
+    },
+    {
+      "id": "camera_rangefinder",
+      "category": "electronics",
+      "base_value": 2400,
+      "min_level": 13,
+      "rarity_table": "old",
+      "weight": 5,
+      "fake_bp": 1200,
+      "checks": ["surface", "lens", "serial"]
+    },
+    {
+      "id": "ring_gold_band",
+      "category": "jewelry",
+      "base_value": 320,
+      "min_level": 1,
+      "rarity_table": "std",
+      "weight": 12,
+      "fake_bp": 1200,
+      "checks": ["hallmark", "weight", "acid"]
+    },
+    {
+      "id": "necklace_chain",
+      "category": "jewelry",
+      "base_value": 480,
+      "min_level": 3,
+      "rarity_table": "std",
+      "weight": 10,
+      "fake_bp": 1500,
+      "checks": ["hallmark", "weight", "acid"]
+    },
+    {
+      "id": "watch_field",
+      "category": "jewelry",
+      "base_value": 220,
+      "min_level": 1,
+      "rarity_table": "std",
+      "weight": 12,
+      "fake_bp": 800,
+      "checks": ["surface", "movement", "serial"]
+    },
+    {
+      "id": "watch_diver",
+      "category": "jewelry",
+      "base_value": 1900,
+      "min_level": 8,
+      "rarity_table": "std",
+      "weight": 8,
+      "fake_bp": 2000,
+      "checks": ["surface", "movement", "serial", "weight"]
+    },
+    {
+      "id": "ring_signet",
+      "category": "jewelry",
+      "base_value": 650,
+      "min_level": 5,
+      "rarity_table": "std",
+      "weight": 9,
+      "fake_bp": 1200,
+      "checks": ["hallmark", "weight", "acid"]
+    },
+    {
+      "id": "necklace_pearl",
+      "category": "jewelry",
+      "base_value": 1100,
+      "min_level": 7,
+      "rarity_table": "std",
+      "weight": 8,
+      "fake_bp": 1500,
+      "checks": ["surface", "hallmark", "pearl_uv"]
+    },
+    {
+      "id": "watch_dress_gold",
+      "category": "jewelry",
+      "base_value": 4200,
+      "min_level": 14,
+      "rarity_table": "old",
+      "weight": 5,
+      "fake_bp": 2200,
+      "checks": ["movement", "serial", "hallmark", "weight"]
+    },
+    {
+      "id": "ring_diamond",
+      "category": "jewelry",
+      "base_value": 3200,
+      "min_level": 11,
+      "rarity_table": "std",
+      "weight": 6,
+      "fake_bp": 1800,
+      "checks": ["hallmark", "gem_uv", "weight"]
+    },
+    {
+      "id": "coin_silver_dollar",
+      "category": "collectibles",
+      "base_value": 90,
+      "min_level": 1,
+      "rarity_table": "old",
+      "weight": 13,
+      "fake_bp": 900,
+      "checks": ["edge", "weight", "surface"]
+    },
+    {
+      "id": "trading_card",
+      "category": "collectibles",
+      "base_value": 120,
+      "min_level": 2,
+      "rarity_table": "old",
+      "weight": 12,
+      "fake_bp": 1400,
+      "checks": ["surface", "card_uv", "edge"]
+    },
+    {
+      "id": "toy_robot",
+      "category": "collectibles",
+      "base_value": 190,
+      "min_level": 3,
+      "rarity_table": "old",
+      "weight": 10,
+      "fake_bp": 700,
+      "checks": ["surface", "joints", "maker_mark"]
+    },
+    {
+      "id": "model_car",
+      "category": "collectibles",
+      "base_value": 150,
+      "min_level": 2,
+      "rarity_table": "old",
+      "weight": 11,
+      "fake_bp": 500,
+      "checks": ["surface", "joints", "maker_mark"]
+    },
+    {
+      "id": "medal_service",
+      "category": "collectibles",
+      "base_value": 380,
+      "min_level": 6,
+      "rarity_table": "old",
+      "weight": 9,
+      "fake_bp": 900,
+      "checks": ["surface", "maker_mark", "edge"]
+    },
+    {
+      "id": "coin_gold_sovereign",
+      "category": "collectibles",
+      "base_value": 1250,
+      "min_level": 8,
+      "rarity_table": "old",
+      "weight": 7,
+      "fake_bp": 1700,
+      "checks": ["edge", "weight", "acid"]
+    },
+    {
+      "id": "coin_ancient",
+      "category": "collectibles",
+      "base_value": 2800,
+      "min_level": 12,
+      "rarity_table": "old",
+      "weight": 5,
+      "fake_bp": 2400,
+      "checks": ["edge", "patina_uv", "weight"]
+    },
+    {
+      "id": "compass_brass",
+      "category": "antiques",
+      "base_value": 130,
+      "min_level": 1,
+      "rarity_table": "old",
+      "weight": 12,
+      "fake_bp": 700,
+      "checks": ["surface", "maker_mark", "joints"]
+    },
+    {
+      "id": "candlestick_brass",
+      "category": "antiques",
+      "base_value": 180,
+      "min_level": 2,
+      "rarity_table": "old",
+      "weight": 11,
+      "fake_bp": 700,
+      "checks": ["surface", "maker_mark", "weight"]
+    },
+    {
+      "id": "oil_lamp",
+      "category": "antiques",
+      "base_value": 240,
+      "min_level": 4,
+      "rarity_table": "old",
+      "weight": 10,
+      "fake_bp": 600,
+      "checks": ["surface", "joints", "patina_uv"]
+    },
+    {
+      "id": "typewriter",
+      "category": "antiques",
+      "base_value": 460,
+      "min_level": 5,
+      "rarity_table": "old",
+      "weight": 9,
+      "fake_bp": 300,
+      "checks": ["surface", "joints", "serial"]
+    },
+    {
+      "id": "mantel_clock",
+      "category": "antiques",
+      "base_value": 850,
+      "min_level": 7,
+      "rarity_table": "old",
+      "weight": 8,
+      "fake_bp": 900,
+      "checks": ["movement", "maker_mark", "patina_uv"]
+    },
+    {
+      "id": "vase_porcelain",
+      "category": "antiques",
+      "base_value": 1700,
+      "min_level": 10,
+      "rarity_table": "old",
+      "weight": 6,
+      "fake_bp": 2200,
+      "checks": ["surface", "maker_mark", "patina_uv"]
+    },
+    {
+      "id": "gramophone",
+      "category": "antiques",
+      "base_value": 2300,
+      "min_level": 12,
+      "rarity_table": "old",
+      "weight": 6,
+      "fake_bp": 1100,
+      "checks": ["sound", "joints", "maker_mark"]
+    },
+    {"id": "harmonica", "category": "music", "base_value": 65, "min_level": 1, "rarity_table": "std", "weight": 12, "fake_bp": 400, "checks": ["surface", "sound", "maker_mark"]},
+    {
+      "id": "guitar_acoustic",
+      "category": "music",
+      "base_value": 340,
+      "min_level": 3,
+      "rarity_table": "std",
+      "weight": 10,
+      "fake_bp": 500,
+      "checks": ["joints", "finish_uv", "sound"]
+    },
+    {
+      "id": "trumpet",
+      "category": "music",
+      "base_value": 560,
+      "min_level": 5,
+      "rarity_table": "std",
+      "weight": 9,
+      "fake_bp": 500,
+      "checks": ["surface", "sound", "serial"]
+    },
+    {
+      "id": "guitar_electric",
+      "category": "music",
+      "base_value": 1250,
+      "min_level": 9,
+      "rarity_table": "std",
+      "weight": 7,
+      "fake_bp": 1400,
+      "checks": ["joints", "finish_uv", "serial", "sound"]
+    },
+    {
+      "id": "violin",
+      "category": "music",
+      "base_value": 3600,
+      "min_level": 15,
+      "rarity_table": "old",
+      "weight": 5,
+      "fake_bp": 2300,
+      "checks": ["joints", "finish_uv", "maker_mark", "sound"]
+    }
+  ],
+  "checks": {
+    "surface": {"tool": "eye", "authenticity": false, "defects": true},
+    "screen": {"tool": "eye", "authenticity": false, "defects": true},
+    "sound": {"tool": "eye", "authenticity": false, "defects": true},
+    "joints": {"tool": "eye", "authenticity": false, "defects": true},
+    "lens": {"tool": "loupe", "authenticity": false, "defects": true},
+    "battery": {"tool": "tester", "authenticity": false, "defects": true},
+    "board": {"tool": "tester", "authenticity": true, "defects": true},
+    "serial": {"tool": "loupe", "authenticity": true, "defects": false},
+    "hallmark": {"tool": "loupe", "authenticity": true, "defects": false},
+    "movement": {"tool": "loupe", "authenticity": true, "defects": true},
+    "edge": {"tool": "loupe", "authenticity": true, "defects": true},
+    "maker_mark": {"tool": "loupe", "authenticity": true, "defects": false},
+    "weight": {"tool": "gold_kit", "authenticity": true, "defects": false},
+    "acid": {"tool": "gold_kit", "authenticity": true, "defects": false},
+    "gem_uv": {"tool": "uv_lamp", "authenticity": true, "defects": true},
+    "pearl_uv": {"tool": "uv_lamp", "authenticity": true, "defects": false},
+    "card_uv": {"tool": "uv_lamp", "authenticity": true, "defects": true},
+    "patina_uv": {"tool": "uv_lamp", "authenticity": true, "defects": true},
+    "finish_uv": {"tool": "uv_lamp", "authenticity": true, "defects": true}
+  },
+  "defects": {
+    "deep_scratches": {"check": "surface", "penalty_bp": 900},
+    "dead_pixels": {"check": "screen", "penalty_bp": 1800},
+    "rattle": {"check": "sound", "penalty_bp": 1500},
+    "loose_joint": {"check": "joints", "penalty_bp": 1400},
+    "lens_fungus": {"check": "lens", "penalty_bp": 2500},
+    "worn_battery": {"check": "battery", "penalty_bp": 1500},
+    "water_damage": {"check": "board", "penalty_bp": 3000},
+    "replaced_movement": {"check": "movement", "penalty_bp": 2500},
+    "cleaned_edge": {"check": "edge", "penalty_bp": 2200},
+    "fracture_filled": {"check": "gem_uv", "penalty_bp": 3000},
+    "trimmed_card": {"check": "card_uv", "penalty_bp": 3500},
+    "hidden_restoration": {"check": "patina_uv", "penalty_bp": 2500},
+    "refinished": {"check": "finish_uv", "penalty_bp": 2200}
+  },
+  "defect_chance_bp": 3200,
+  "tools": [
+    {"id": "eye", "cost": 0, "min_level": 1, "accuracy_bp": 7000},
+    {"id": "loupe", "cost": 250, "min_level": 1, "accuracy_bp": 7200},
+    {"id": "tester", "cost": 600, "min_level": 2, "accuracy_bp": 7400},
+    {"id": "gold_kit", "cost": 900, "min_level": 3, "accuracy_bp": 7800},
+    {"id": "uv_lamp", "cost": 1500, "min_level": 5, "accuracy_bp": 7800}
+  ],
+  "inspection": {"bench_accuracy_bonus_bp": 450, "max_accuracy_bp": 9800, "false_alarm_bp": 700, "expert_gem_cost": 3},
+  "upgrades": [
+    {"id": "cabinets", "min_levels": [1, 2, 4, 7, 10, 14], "costs": [400, 1200, 3600, 9500, 24000, 60000], "values": [4, 6, 9, 12, 16, 20, 24]},
+    {"id": "storage", "min_levels": [1, 3, 5, 8, 11, 15], "costs": [300, 900, 2800, 7500, 19000, 48000], "values": [8, 12, 16, 22, 28, 36, 48]},
+    {"id": "bench", "min_levels": [2, 4, 7, 10, 14], "costs": [700, 2200, 6500, 17000, 45000], "values": [0, 1, 2, 3, 4, 5]},
+    {"id": "signage", "min_levels": [2, 5, 8, 12, 16], "costs": [800, 2600, 8000, 21000, 55000], "values": [0, 1, 2, 3, 4, 5]},
+    {"id": "lounge", "min_levels": [3, 6, 10, 15], "costs": [1000, 3800, 14000, 40000], "values": [0, 1, 2, 3, 4]},
+    {"id": "market_guide", "min_levels": [2, 4, 7, 11, 16], "costs": [500, 1800, 6000, 18000, 50000], "values": [0, 1, 2, 3, 4, 5]}
+  ],
+  "day": {"customers_base": 7, "customers_per_signage": 1, "rent_base": 25, "rent_per_level": 18, "bailout_threshold": 120, "bailout_cash": 400},
+  "personalities": [
+    {
+      "id": "friendly",
+      "ask_bp": [9000, 11500],
+      "reserve_bp": [5200, 6600],
+      "buy_max_bp": [10500, 12500],
+      "open_bp": [7800, 8800],
+      "patience": [4, 6],
+      "concession_bp": 4500,
+      "insult_bp": 5500,
+      "fake_mult_bp": 7000
+    },
+    {
+      "id": "desperate",
+      "ask_bp": [8000, 10000],
+      "reserve_bp": [4000, 5200],
+      "buy_max_bp": [11000, 13000],
+      "open_bp": [8000, 9200],
+      "patience": [4, 6],
+      "concession_bp": 5500,
+      "insult_bp": 4000,
+      "fake_mult_bp": 9000
+    },
+    {
+      "id": "stubborn",
+      "ask_bp": [11000, 13500],
+      "reserve_bp": [6800, 8000],
+      "buy_max_bp": [9800, 11200],
+      "open_bp": [7000, 8000],
+      "patience": [4, 5],
+      "concession_bp": 2200,
+      "insult_bp": 7000,
+      "fake_mult_bp": 8000
+    },
+    {
+      "id": "savvy",
+      "ask_bp": [10000, 12000],
+      "reserve_bp": [6400, 7600],
+      "buy_max_bp": [10200, 11600],
+      "open_bp": [7200, 8200],
+      "patience": [4, 6],
+      "concession_bp": 3000,
+      "insult_bp": 6500,
+      "fake_mult_bp": 6000
+    },
+    {
+      "id": "impatient",
+      "ask_bp": [9000, 11500],
+      "reserve_bp": [5000, 6400],
+      "buy_max_bp": [10800, 12600],
+      "open_bp": [8200, 9200],
+      "patience": [2, 3],
+      "concession_bp": 6000,
+      "insult_bp": 6000,
+      "fake_mult_bp": 9000
+    },
+    {
+      "id": "collector",
+      "ask_bp": [10500, 12500],
+      "reserve_bp": [6200, 7400],
+      "buy_max_bp": [11500, 13500],
+      "open_bp": [8000, 9000],
+      "patience": [5, 7],
+      "concession_bp": 3500,
+      "insult_bp": 6000,
+      "fake_mult_bp": 4000
+    },
+    {
+      "id": "shady",
+      "ask_bp": [7000, 9500],
+      "reserve_bp": [3800, 5000],
+      "buy_max_bp": [9800, 11200],
+      "open_bp": [7000, 8000],
+      "patience": [3, 4],
+      "concession_bp": 5000,
+      "insult_bp": 4500,
+      "fake_mult_bp": 36000
+    }
+  ],
+  "customers": [
+    {"id": "c01", "name": "Marcus Bell", "gender": "m", "personality": "friendly", "likes": ["music", "electronics"]},
+    {"id": "c02", "name": "Elena Vogel", "gender": "f", "personality": "savvy", "likes": ["jewelry", "antiques"]},
+    {"id": "c03", "name": "Deniz Aydin", "gender": "m", "personality": "desperate", "likes": ["electronics", "music"]},
+    {"id": "c04", "name": "Priya Nair", "gender": "f", "personality": "collector", "likes": ["collectibles", "jewelry"]},
+    {"id": "c05", "name": "Walter Finch", "gender": "m", "personality": "collector", "likes": ["antiques", "collectibles"]},
+    {"id": "c06", "name": "Rosa Marchetti", "gender": "f", "personality": "friendly", "likes": ["jewelry", "antiques"]},
+    {"id": "c07", "name": "Vince Doyle", "gender": "m", "personality": "shady", "likes": ["jewelry", "electronics"]},
+    {"id": "c08", "name": "Amara Okafor", "gender": "f", "personality": "impatient", "likes": ["electronics", "jewelry"]},
+    {"id": "c09", "name": "Hank Novak", "gender": "m", "personality": "stubborn", "likes": ["music", "antiques"]},
+    {"id": "c10", "name": "Mei Tanaka", "gender": "f", "personality": "stubborn", "likes": ["collectibles", "electronics"]}
+  ],
+  "negotiation": {
+    "min_buy_bp": 3300,
+    "max_sell_bp": 17500,
+    "tactic_defect_bp": 6000,
+    "smalltalk_patience": 1,
+    "walkaway_success_bp": 4500,
+    "relationship_step": 5,
+    "relationship_max": 100,
+    "relationship_reserve_bp_per_10": 100,
+    "buyer_share_bp": 4500,
+    "fake_detect_bp": 4500
+  },
+  "reputation": {
+    "deal": 3,
+    "good_deal": 2,
+    "walkout": -2,
+    "fake_called": 8,
+    "false_accusation": -20,
+    "fake_exposed": -35,
+    "max": 1000,
+    "rarity_bonus_bp_per_100": 600,
+    "fake_fine_bp": 3000
+  },
+  "xp": {
+    "thresholds": [0, 120, 310, 600, 1020, 1580, 2310, 3220, 4340, 5700, 7310, 9200, 11380, 13880, 16730, 19940, 23540, 27540, 31970, 36860],
+    "buy": 8,
+    "sell": 12,
+    "fake_called": 20,
+    "upgrade": 25,
+    "boost_bp": 15000,
+    "boost_minutes": 30
+  },
+  "level_rewards": {"gems": 3, "milestones": {"5": {"cash": 1500, "gems": 10}, "10": {"cash": 8000, "gems": 20}, "15": {"cash": 30000, "gems": 35}, "20": {"cash": 100000, "gems": 75}}},
+  "missions": {
+    "per_day": 3,
+    "pool": [
+      {"id": "buy_items", "stat": "bought", "target": 5, "cash": 150, "gems": 1},
+      {"id": "sell_items", "stat": "sold", "target": 4, "cash": 200, "gems": 1},
+      {"id": "spot_fake", "stat": "fakes_called", "target": 1, "cash": 250, "gems": 2},
+      {"id": "inspect_items", "stat": "inspections", "target": 12, "cash": 150, "gems": 1},
+      {"id": "earn_profit", "stat": "profit", "target": 600, "cash": 200, "gems": 1},
+      {"id": "finish_days", "stat": "days", "target": 2, "cash": 200, "gems": 1},
+      {"id": "buy_jewelry", "stat": "bought_jewelry", "target": 2, "cash": 200, "gems": 1},
+      {"id": "buy_electronics", "stat": "bought_electronics", "target": 2, "cash": 150, "gems": 1},
+      {"id": "sell_antiques", "stat": "sold_antiques", "target": 1, "cash": 200, "gems": 1},
+      {"id": "find_defects", "stat": "defects_found", "target": 3, "cash": 200, "gems": 1}
+    ],
+    "level_cash_bp": 2500
+  },
+  "achievements": [
+    {"id": "first_deal", "stat": "bought", "target": 1, "gems": 2},
+    {"id": "first_sale", "stat": "sold", "target": 1, "gems": 2},
+    {"id": "buyer_50", "stat": "bought", "target": 50, "gems": 8},
+    {"id": "buyer_250", "stat": "bought", "target": 250, "gems": 20},
+    {"id": "seller_50", "stat": "sold", "target": 50, "gems": 8},
+    {"id": "seller_250", "stat": "sold", "target": 250, "gems": 20},
+    {"id": "fake_hunter_1", "stat": "fakes_called", "target": 1, "gems": 3},
+    {"id": "fake_hunter_25", "stat": "fakes_called", "target": 25, "gems": 15},
+    {"id": "profit_10k", "stat": "profit", "target": 10000, "gems": 8},
+    {"id": "profit_100k", "stat": "profit", "target": 100000, "gems": 20},
+    {"id": "profit_1m", "stat": "profit", "target": 1000000, "gems": 50},
+    {"id": "inspector_200", "stat": "inspections", "target": 200, "gems": 10},
+    {"id": "rare_find", "stat": "bought_rare", "target": 1, "gems": 4},
+    {"id": "legendary_find", "stat": "bought_legendary", "target": 1, "gems": 25},
+    {"id": "days_30", "stat": "days", "target": 30, "gems": 10},
+    {"id": "renovator", "stat": "upgrades", "target": 10, "gems": 10}
+  ],
+  "daily_rewards": [
+    {"cash": 150, "gems": 1},
+    {"cash": 250, "gems": 1},
+    {"cash": 350, "gems": 2},
+    {"cash": 500, "gems": 2},
+    {"cash": 700, "gems": 3},
+    {"cash": 900, "gems": 3},
+    {"cash": 1500, "gems": 8}
+  ],
+  "gem_exchange": [{"id": "cash_s", "gems": 10, "cash": 1200}, {"id": "cash_m", "gems": 40, "cash": 5600}, {"id": "cash_l", "gems": 120, "cash": 19000}],
+  "ads": {
+    "rewarded": {
+      "double_sale": {"daily_cap": 10, "max_bonus": 20000},
+      "free_inspection": {"daily_cap": 8},
+      "extra_customer": {"daily_cap": 5},
+      "xp_boost": {"daily_cap": 3},
+      "gems": {"daily_cap": 3, "gems": 2}
+    },
+    "interstitial": {"enabled": true, "min_interval_seconds": 240, "daily_cap": 8, "min_shop_day": 3, "min_level": 2},
+    "require_ssv": ["gems"]
+  },
+  "iap": [
+    {"id": "starter_pack", "kind": "consumable", "usd": 0.99, "cash": 2000, "gems": 80, "once": true, "entitlement": null},
+    {"id": "value_pack", "kind": "consumable", "usd": 2.99, "cash": 0, "gems": 280, "once": false, "entitlement": null},
+    {"id": "mega_pack", "kind": "consumable", "usd": 9.99, "cash": 0, "gems": 1100, "once": false, "entitlement": null},
+    {"id": "ultimate_pack", "kind": "consumable", "usd": 19.99, "cash": 0, "gems": 2500, "once": false, "entitlement": null},
+    {"id": "no_ads", "kind": "non_consumable", "usd": 4.99, "cash": 0, "gems": 0, "once": true, "entitlement": "no_ads"},
+    {"id": "welcome_bundle", "kind": "consumable", "usd": 2.99, "cash": 6000, "gems": 220, "once": true, "entitlement": null}
+  ],
+  "limits": {"min_seconds_per_deal": 6, "deal_burst": 40, "max_ops_per_sync": 500}
+}
