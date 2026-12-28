@@ -42,3 +42,4 @@ Görevde açık bırakılan noktalarda ne seçtim ve neden. Değiştirmek isters
 - **Kayıtta yolcular yok, tohum var.** Yolcular tohumdan yeniden kuruluyor. İçerik değişirse `pack.version` artırılmalı; yarım kalan vardiya o zaman baştan başlar, ilerleme kalır.
 - **Okunamayan kayıt silinmez**, ayrı bir anahtara taşınır.
 - **Ses yok, sistem yazı tipi var.** İkisi de telif ve boyut sorusu açıyordu; titreşim var.
+- **`npm audit` uyarıları duruyor.** `react-native-svg` ve jest'in alt paketlerinden geliyor; dışarıdan gelen SVG ya da CSS ayrıştırılırken önemli. Oyun yalnızca kendi çizimlerini kullanıyor. `npm audit fix --force` SVG paketini çok eski bir sürüme düşürür, çalıştırma.
