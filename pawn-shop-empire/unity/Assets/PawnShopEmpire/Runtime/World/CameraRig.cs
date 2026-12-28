@@ -12,6 +12,7 @@ namespace PawnShopEmpire.World
     {
         private const float BlendSeconds = 0.85f;
 
+        [SerializeField] private BakedLight _light;
         private readonly Dictionary<string, CameraShot> _shots = new Dictionary<string, CameraShot>();
         private Camera _camera;
         private CameraShot _shot;
@@ -36,6 +37,7 @@ namespace PawnShopEmpire.World
             _shot = shot;
             _zoom = 1f;
             Aim(cut);
+            _light.Show(id, cut);
         }
 
         /// <summary>Left, top, right and bottom edge of the uncovered part of the screen, 0..1 from the top left.</summary>
@@ -79,6 +81,8 @@ namespace PawnShopEmpire.World
             _aspect = Camera.aspect;
             transform.SetPositionAndRotation(_pos, _rot);
             float authored = Current == "negotiation" || Current == "inspection" ? 1.2f : _portrait ? 0.47f : 2f;
+            // Level of detail and culling distances go by this value.
+            Camera.fieldOfView = _fov;
             Camera.projectionMatrix = Projection(_fov, _aspect, _frameNow, authored, _zoom, Camera.nearClipPlane, Camera.farClipPlane);
         }
 

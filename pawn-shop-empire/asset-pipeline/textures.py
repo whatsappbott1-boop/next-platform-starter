@@ -215,7 +215,24 @@ def hair(n=512):
     write("hair", np.dstack([0.45 + 0.55 * s] * 3), s, 1.6, 0, 0.42 + 0.12 * s)
 
 
+def sky(w=1024):
+    """Dusk over the street: a panorama whose warm side lies behind the shop. Colour only, no other maps."""
+    v, u = np.mgrid[0 : w // 2, 0:w]
+    up = 1 - (v + 0.5) / (w // 4)  # 1 overhead, 0 horizon, below that the street hides it
+    lon = ((u + 0.5) / w - 0.5) * 2 * np.pi
+    h = np.clip(up, 0, 1)
+    west = 0.5 + 0.5 * np.cos(lon - np.pi / 2)  # three quarters across is -Z in Unity's panorama sky
+    col = lerp(hexc("#32456f"), hexc("#141d3a"), smoothstep(0.1, 0.9, h))
+    col = lerp(col, lerp(hexc("#56608a"), hexc("#d98a5e"), west), (1 - h) ** 5)
+    cloud = noise(w, 1.7, 160, ax=0.3, ay=1.0)[: w // 2]
+    seam = np.minimum(1, np.minimum(u, w - 1 - u) / 60)
+    band = smoothstep(0.38, 0.62, cloud) * smoothstep(0.02, 0.2, up) * (1 - smoothstep(0.45, 0.8, up)) * seam
+    col = lerp(col, lerp(hexc("#6a6480"), hexc("#e8a57c"), west), band * 0.55)
+    save_rgb(np.where(up[..., None] > 0, col, hexc("#2a2d3a")), TEX / "Library" / "sky_A.jpg")
+
+
 JOBS = [
+    (sky, {}),
     (metal_polished, {}), (metal_brushed, {}), (metal_aged, {}), (leather, {}), (plastic, {}), (velvet, {}), (weave, {}), (denim, {}), (planks, {}), (plaster, {}),
     (damask, {}), (concrete, {}), (brick, {}), (asphalt, {}), (cardboard, {}), (rug, {}), (skin, {}), (hair, {}),
     (wood, dict(name="wood_walnut", dark="#2e1a10", light="#7a4c2e", seed=20)),

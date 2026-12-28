@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Named like the real assembly, because Unity opens some internals to that name. -->
+  <PropertyGroup><AssemblyName>Unity.ScriptableBuildPipeline.Editor</AssemblyName><AllowUnsafeBlocks>true</AllowUnsafeBlocks><GenerateAssemblyInfo>false</GenerateAssemblyInfo><DefineConstants>$(DefineConstants);UNITY_EDITOR;ENABLE_TYPE_HASHING;NONRECURSIVE_DEPENDENCY_DATA;BUILD_OPTIONS_RECURSE_DEPENDENCIES_2023_3</DefineConstants><NoWarn>$(NoWarn);CS0618;CS0612;CS0067;CS0162;CS0219;CS0168;CS0672;CS0114;CS0108;CS1591;CS1998;CS0252;CS0253</NoWarn></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Pk)/com.unity.scriptablebuildpipeline-2.6.2/package/Editor/**/*.cs;$(Pk)/com.unity.scriptablebuildpipeline-2.6.2/package/Runtime/**/*.cs" />
+    <Reference Include="$(Managed)/UnityEngine/UnityEditor*.dll" Private="false" />
+  </ItemGroup>
+</Project>

@@ -18,6 +18,11 @@ namespace PawnShopEmpire.Services
         , IDetailedStoreListener
 #endif
     {
+#if PSE_IAP
+        public static bool Installed { get { return true; } }
+#else
+        public static bool Installed { get { return false; } }
+#endif
         private readonly GameConfig _cfg;
         private readonly Action<string, string> _log;
         private Func<PendingPurchase, System.Threading.Tasks.Task<PurchaseResult>> _verify;

@@ -153,7 +153,10 @@ async def test_code_guessing_is_rate_limited(client):
 
 async def test_account_export_and_deletion(player, client):
     await player.sync(player.buy("a"), player.met())
+    event = {"id": secrets.token_hex(8), "name": "product_sold", "ts": int(time.time()), "session": "s", "props": {"price": 10}}
+    await client.post("/v1/analytics/events", json={"events": [event]}, headers=player.headers)
     data = (await client.get("/v1/me/export", headers=player.headers)).json()
+    assert [e["name"] for e in data["statistics"]] == ["product_sold"]
     assert data["state"]["items"]["a"]["product_id"] == "phone_basic"
     assert (await client.delete("/v1/me", headers=player.headers)).status_code == 204
     assert (await client.get("/v1/save", headers=player.headers)).status_code == 401
@@ -201,3 +204,26 @@ async def test_admin_area(client, cfg, player):
         assert statuses(await player.sync(player.buy("cfg"), player.met())) == ["applied"] * 2
     finally:
         assert (await client.post("/admin/config/1/activate", auth=auth)).status_code == 200
+
+
+async def test_legal_pages_need_the_operator_and_then_speak_three_languages(client, monkeypatch):
+    from app.routers import legal
+    from app.settings import get_settings
+
+    s = get_settings()
+    legal.page.cache_clear()
+    assert (await client.get("/privacy")).status_code == 503
+    assert (await client.get("/app-ads.txt")).status_code == 404
+    for name, value in dict(operator_name="Test & Co", operator_address="1 Test Street", operator_country="Testland", contact_email="help@example.org", admob_publisher_id="pub-123").items():
+        monkeypatch.setattr(s, name, value)
+    try:
+        for page in ("privacy", "terms", "delete-account"):
+            for lang, word in (("en", "server"), ("de", "Server"), ("tr", "sunucu")):
+                r = await client.get(f"/{page}?lang={lang}")
+                assert r.status_code == 200 and word in r.text and f'<html lang="{lang}">' in r.text
+                assert "Test &amp; Co" in r.text and "help@example.org" in r.text and "**" not in r.text and "{" not in r.text.split("<main>")[1]
+        assert '<html lang="de">' in (await client.get("/privacy", headers={"Accept-Language": "de-DE,de;q=0.9"})).text
+        assert '<html lang="en">' in (await client.get("/privacy", headers={"Accept-Language": "fr"})).text
+        assert (await client.get("/app-ads.txt")).text == "google.com, pub-123, DIRECT, f08c47fec0942fa0\n"
+    finally:
+        legal.page.cache_clear()

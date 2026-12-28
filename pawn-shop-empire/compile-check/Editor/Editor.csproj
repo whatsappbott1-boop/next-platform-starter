@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblyName>PawnShopEmpire.Editor</AssemblyName><DefineConstants>$(DefineConstants);UNITY_EDITOR;UNITY_6000_3_OR_NEWER</DefineConstants></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Game)/Editor/*.cs" />
+    <ProjectReference Include="../Game/Game.csproj" />
+    <ProjectReference Include="../AddressablesEditor/AddressablesEditor.csproj" />
+    <Reference Include="$(Managed)/UnityEngine/UnityEditor*.dll;$(UNITY_REF)/ScriptAssemblies/Unity.RenderPipelines.Core.Runtime.dll;$(UNITY_REF)/ScriptAssemblies/Unity.RenderPipelines.Universal.Runtime.dll;$(UNITY_REF)/ScriptAssemblies/Unity.RenderPipelines.Core.Editor.dll;$(UNITY_REF)/ScriptAssemblies/Unity.RenderPipelines.Universal.Editor.dll" Private="false" />
+  </ItemGroup>
+</Project>

@@ -4,7 +4,7 @@
   "references": [
     "PawnShopEmpire.Core", "PawnShopEmpire.UI", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime",
     "Unity.Addressables", "Unity.ResourceManager", "UnityEngine.Purchasing", "UnityEngine.Purchasing.Stores",
-    "GoogleMobileAds", "GoogleMobileAds.Core", "GoogleMobileAds.Common", "GoogleMobileAds.Ump", "GoogleMobileAds.Ump.Api", "GoogleMobileAds.Ump.Core"
+    "GoogleMobileAds", "GoogleMobileAds.Api", "GoogleMobileAds.Api.Mediation", "GoogleMobileAds.Core", "GoogleMobileAds.Common", "GoogleMobileAds.Ump", "GoogleMobileAds.Ump.Api", "GoogleMobileAds.Ump.Core"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

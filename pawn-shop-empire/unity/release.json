@@ -1,0 +1,24 @@
+{
+  "company": "Pawn Shop Empire",
+  "product": "Pawn Shop Empire",
+  "app_id": "com.pawnshopempire.game",
+  "version": "1.0.0",
+  "build": 1,
+  "api_url": "",
+  "privacy_url": "",
+  "terms_url": "",
+  "apple_team_id": "",
+  "ios_tracking_text": "This lets us show ads that fit your interests. The game works the same either way.",
+  "admob": {
+    "android": {
+      "app": "ca-app-pub-3940256099942544~3347511713",
+      "rewarded": "ca-app-pub-3940256099942544/5224354917",
+      "interstitial": "ca-app-pub-3940256099942544/1033173712"
+    },
+    "ios": {
+      "app": "ca-app-pub-3940256099942544~1458002511",
+      "rewarded": "ca-app-pub-3940256099942544/1712485313",
+      "interstitial": "ca-app-pub-3940256099942544/4411468910"
+    }
+  }
+}

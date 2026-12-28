@@ -1,0 +1,159 @@
+name: Pawn Shop Empire - Unity build
+
+# Started by hand: Actions > this workflow > Run workflow. Needs the secrets UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD.
+# docs/DEPLOYMENT.md in pawn-shop-empire explains each secret.
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: What to make
+        type: choice
+        options: [Android, iOS, tests only]
+        default: Android
+      store:
+        description: Store build (signed, real ads). Off gives a test app.
+        type: boolean
+        default: false
+      upload:
+        description: iOS store build only - send it to App Store Connect
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  PROJECT: pawn-shop-empire/unity
+
+jobs:
+  tests:
+    name: Import and play-mode tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - &space
+        name: Make room for the Unity image
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.PROJECT }}/Library
+          key: pse-library-tests-${{ hashFiles('pawn-shop-empire/unity/Assets/**', 'pawn-shop-empire/unity/Packages/**') }}
+          restore-keys: pse-library-tests-
+      - uses: game-ci/unity-test-runner@bc6f9fd0366fedf9f18b938c5e7a8e9d9714269a # v4.4.1
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: ${{ env.PROJECT }}
+          testMode: all
+          coverageEnabled: false
+          artifactsPath: test-results
+          githubToken: ""
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: test-results
+          path: |
+            test-results
+            ${{ env.PROJECT }}/Screenshots
+
+  build:
+    name: Build
+    needs: tests
+    if: inputs.platform != 'tests only'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v5
+      - *space
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.PROJECT }}/Library
+          key: pse-library-${{ inputs.platform }}-${{ hashFiles('pawn-shop-empire/unity/Assets/**', 'pawn-shop-empire/unity/Packages/**') }}
+          restore-keys: pse-library-${{ inputs.platform }}-
+      - name: Upload key
+        if: inputs.platform == 'Android' && inputs.store
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEYSTORE" || { echo "::error::The secret ANDROID_KEYSTORE_BASE64 is missing"; exit 1; }
+          printf %s "$KEYSTORE" | base64 --decode > "$PROJECT/upload.keystore"
+      - uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00 # v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: ${{ env.PROJECT }}
+          targetPlatform: ${{ inputs.platform }}
+          buildName: PawnShopEmpire
+          buildMethod: PawnShopEmpire.EditorTools.Builder.${{ inputs.platform == 'iOS' && 'Ios' || 'Android' }}
+          customParameters: -pseBuild ${{ github.run_number }} ${{ inputs.store && '-pseRelease 1' || '' }}
+          versioning: None
+          allowDirtyBuild: true
+          androidExportType: ${{ inputs.store && 'androidAppBundle' || 'androidPackage' }}
+          androidKeystoreName: ${{ inputs.platform == 'Android' && inputs.store && 'upload.keystore' || '' }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          androidKeyaliasName: ${{ secrets.ANDROID_KEY_ALIAS }}
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEY_PASS }}
+      - name: Remove the upload key
+        if: always()
+        run: sudo rm -f "$PROJECT/upload.keystore"
+      # One archive, because single files would lose their executable flags.
+      - run: tar -czf build.tar.gz -C build .
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ inputs.platform }}
+          path: build.tar.gz
+
+  ios:
+    name: Sign for the App Store
+    needs: build
+    if: inputs.platform == 'iOS' && inputs.store
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v6
+        with: { name: iOS }
+      - name: Archive
+        env:
+          KEY: ${{ secrets.APPLE_API_KEY_P8 }}
+          KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
+          DESTINATION: ${{ inputs.upload && 'upload' || 'export' }}
+        run: |
+          set -euo pipefail
+          test -n "$KEY" || { echo "::error::The secrets APPLE_API_KEY_P8, APPLE_API_KEY_ID and APPLE_API_ISSUER_ID are missing"; exit 1; }
+          TEAM=$(python3 -c "import json; print(json.load(open('$PROJECT/release.json'))['apple_team_id'])")
+          test -n "$TEAM" || { echo "::error::release.json has no apple_team_id"; exit 1; }
+          mkdir -p xcode && tar -xzf build.tar.gz -C xcode
+          PROJ=$(dirname "$(find xcode -maxdepth 4 -name Unity-iPhone.xcodeproj | head -1)")
+          printf %s "$KEY" > "$RUNNER_TEMP/key.p8"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/key.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
+          if [ -d "$PROJ/Unity-iPhone.xcworkspace" ]; then WHAT=(-workspace "$PROJ/Unity-iPhone.xcworkspace"); else WHAT=(-project "$PROJ/Unity-iPhone.xcodeproj"); fi
+          xcodebuild "${WHAT[@]}" -scheme Unity-iPhone -configuration Release -destination generic/platform=iOS -archivePath out/game.xcarchive \
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic "${AUTH[@]}" archive
+          cat > options.plist <<P
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>$DESTINATION</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>automatic</string>
+          </dict></plist>
+          P
+          xcodebuild -exportArchive -archivePath out/game.xcarchive -exportPath out -exportOptionsPlist options.plist "${AUTH[@]}"
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/key.p8"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: iOS-signed
+          path: |
+            out/*.ipa
+            out/game.xcarchive/dSYMs
+          if-no-files-found: ignore

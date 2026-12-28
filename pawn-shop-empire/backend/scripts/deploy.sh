@@ -17,4 +17,5 @@ compose up -d --remove-orphans --wait || { compose logs --tail 60 migrate api; d
 port=$(env_value PSE_LOCAL_PORT)
 curl -fsS "http://127.0.0.1:${port:-8090}/readyz" && echo
 docker compose exec -T api python -c "from app.settings import get_settings as g; import os; s=g(); missing=[f for f in (s.google_service_account_file, s.apple_private_key_file, s.apple_root_cert_file) if f and not os.access(f, os.R_OK)]; raise SystemExit(f'configured but unreadable: {missing}' if missing else 0)" || die "Fix the store credential paths in .env"
+for v in PSE_OPERATOR_NAME PSE_OPERATOR_ADDRESS PSE_OPERATOR_COUNTRY PSE_CONTACT_EMAIL; do [ -n "$(env_value $v)" ] || say "$v is empty: the privacy policy and terms stay offline until it is set."; done
 say "Deployed."

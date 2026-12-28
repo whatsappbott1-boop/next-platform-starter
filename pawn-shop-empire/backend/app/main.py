@@ -10,7 +10,7 @@ from fastapi import FastAPI, Request
 from redis.asyncio import Redis
 
 from . import db
-from .routers import admin, auth, misc, purchases, sync
+from .routers import admin, auth, legal, misc, purchases, sync
 from .services.admob import SsvVerifier
 from .services.receipts import ReceiptVerifier
 from .settings import get_settings
@@ -48,7 +48,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="Pawn Shop Empire API", version="1.0.0", lifespan=lifespan)
-for module in (misc, auth, sync, purchases, admin):
+for module in (misc, auth, sync, purchases, admin, legal):
     app.include_router(module.router)
 
 access = logging.getLogger("pse.access")

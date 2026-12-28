@@ -31,6 +31,18 @@ class Settings(BaseSettings):
     offline_grace_days: int = 30
     config_grace_days: int = 14
     analytics_retention_days: int = 400
+    backup_keep_days: int = 14
+
+    # Who runs the game: shown on the public privacy, terms and account deletion pages.
+    operator_name: str = ""
+    operator_address: str = ""
+    operator_country: str = ""
+    contact_email: str = ""
+    admob_publisher_id: str = Field("", pattern=r"^(pub-\d+)?$")
+
+    @property
+    def operator_ready(self) -> bool:
+        return all((self.operator_name, self.operator_address, self.operator_country, self.contact_email))
 
     @field_validator("jwt_secret")
     @classmethod

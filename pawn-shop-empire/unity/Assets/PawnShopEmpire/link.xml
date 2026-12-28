@@ -1,0 +1,7 @@
+<linker>
+  <!-- Save files, server answers and layout data are read by reflection, so nothing here may be stripped. -->
+  <assembly fullname="PawnShopEmpire.Core" preserve="all"/>
+  <assembly fullname="PawnShopEmpire.UI" preserve="all"/>
+  <assembly fullname="PawnShopEmpire.Game" preserve="all"/>
+  <assembly fullname="Newtonsoft.Json" preserve="all"/>
+</linker>

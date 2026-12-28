@@ -1096,6 +1096,9 @@ if __name__ == "__main__":
             total += t
             print(f"{n:22} {t:6} mats {len(o.data.materials)}")
         print("total", total)
+        import bake  # here, because bake imports this file
+
+        bake.unwrap(objs)
         export_fbx(list(objs.values()), ART / "Models" / "Shop" / "shop.fbx")
         kit.reset()
         p = props()

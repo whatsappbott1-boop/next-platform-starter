@@ -2,6 +2,8 @@ limit_req_zone $binary_remote_addr zone=api:10m rate=20r/s;
 limit_req_zone $binary_remote_addr zone=login:10m rate=5r/s;
 limit_req_status 429;
 server_tokens off;
+# The API writes its own request log, without addresses.
+access_log off;
 
 server {
     listen 80;
@@ -24,10 +26,11 @@ server {
     add_header X-Content-Type-Options nosniff always;
     client_max_body_size 1m;
     gzip on;
-    gzip_types application/json;
+    gzip_types application/json text/plain;
 
     location /v1/auth/ { limit_req zone=login burst=20 nodelay; include /etc/nginx/proxy.inc; }
     location /v1/ { limit_req zone=api burst=40 nodelay; include /etc/nginx/proxy.inc; }
+    location ~ ^/(privacy|terms|delete-account|app-ads\.txt)$ { limit_req zone=api burst=40 nodelay; include /etc/nginx/proxy.inc; }
     location = /healthz { include /etc/nginx/proxy.inc; }
     # Uncomment and set your own address to hide the dashboard from everyone else.
     # location /admin/ { allow 203.0.113.7; deny all; include /etc/nginx/proxy.inc; }

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The play-mode tests and the class that prepares a fresh project for them. -->
+  <PropertyGroup>
+    <AssemblyName>PawnShopEmpire.PlayTests</AssemblyName>
+    <DefineConstants>$(DefineConstants);UNITY_EDITOR</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Game)/Tests/PlayMode/*.cs;$(Game)/Tests/Setup/*.cs" />
+    <ProjectReference Include="../Editor/Editor.csproj" />
+    <Reference Include="$(UNITY_REF)/ScriptAssemblies/UnityEngine.TestRunner.dll;$(Managed)/UnityEngine/UnityEditor*.dll" Private="false" />
+    <Reference Include="$(UNITY_REF)/pk/com.unity.ext.nunit/**/unity-custom/nunit.framework.dll" Private="false" />
+  </ItemGroup>
+</Project>

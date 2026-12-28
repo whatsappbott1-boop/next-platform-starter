@@ -5,7 +5,8 @@ server {
     listen 80;
     server_name api.example.com;
     client_max_body_size 1m;
-    location ~ ^/(v1/|admin/|healthz$) {
+    access_log off;  # the API writes its own request log, without addresses
+    location ~ ^/(v1/|admin/|(healthz|privacy|terms|delete-account|app-ads\.txt)$) {
         limit_req zone=pse burst=40 nodelay;
         proxy_pass http://127.0.0.1:8090;
         proxy_set_header Host $host;

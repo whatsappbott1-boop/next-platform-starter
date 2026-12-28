@@ -6,7 +6,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select, update
 
-from ..models import PlayerProfile, PurchaseReceipt, RefreshToken, Transaction, User, UserDevice
+from ..models import AnalyticsEvent, PlayerProfile, PurchaseReceipt, RefreshToken, Transaction, User, UserDevice
 from ..security import CurrentUser, Session, SettingsDep, issue_tokens, limit_ip, limit_user, sha256
 from ..services import players
 
@@ -92,10 +92,12 @@ async def export(user: CurrentUser, s: Session) -> dict:
     profile = (await s.scalars(select(PlayerProfile).where(PlayerProfile.user_id == user.id))).one()
     tx = await s.scalars(select(Transaction).where(Transaction.user_id == user.id).order_by(Transaction.id.desc()).limit(5000))
     receipts = await s.scalars(select(PurchaseReceipt).where(PurchaseReceipt.user_id == user.id))
+    events = await s.scalars(select(AnalyticsEvent).where(AnalyticsEvent.user_id == user.id).order_by(AnalyticsEvent.occurred_at.desc()).limit(5000))
     return {
         "player_id": str(user.id), "created_at": user.created_at, "last_seen_at": user.last_seen_at, "state": await players.load(s, user.id), "client_blob": profile.client_blob,
         "transactions": [{"type": t.type, "at": t.created_at, "cash": t.cash_delta, "gems": t.gems_delta} for t in tx],
         "purchases": [{"product_id": r.product_id, "store": r.store, "at": r.created_at} for r in receipts],
+        "statistics": [{"name": e.name, "at": e.occurred_at, "props": e.props} for e in events],
     }
 
 

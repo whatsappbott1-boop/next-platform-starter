@@ -182,6 +182,11 @@ class Kit:
             faces = [bm.faces.new([bm.verts.new((x, y, -depth / 2)) for x, y in poly])]
         up = bmesh.ops.extrude_face_region(bm, geom=faces)["geom"]
         bmesh.ops.translate(bm, vec=(0, 0, depth), verts=[g for g in up if isinstance(g, bmesh.types.BMVert)])
+        # The extrusion returns its faces in a different order on every run; the light layout needs the same one each time.
+        bm.verts.index_update()
+        bm.faces.index_update()
+        place = {i: k for k, (_, i) in enumerate(sorted((sorted(v.index for v in f.verts), f.index) for f in bm.faces))}
+        bm.faces.sort(key=lambda f: place[f.index])
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
         if bevel:
             rim = [e for e in bm.edges if len(e.link_faces) == 2 and abs(e.verts[0].co.z - e.verts[1].co.z) < 1e-6 and e.calc_face_angle(0) > 1.0]

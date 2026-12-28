@@ -194,8 +194,9 @@ namespace PawnShopEmpire.Core.Tests
         public async Task RemoteConfigIsServed()
         {
             Device d = NewDevice();
-            Assert.IsNotNull(await d.Api.FetchConfig(0));
-            Assert.IsNull(await d.Api.FetchConfig(1), "304 when current");
+            GameConfig live = await d.Api.FetchConfig(0);
+            Assert.IsNotNull(live);
+            Assert.IsNull(await d.Api.FetchConfig(live.ConfigVersion), "304 when current");
         }
 
         /// <summary>Key order carries no meaning in JSON objects.</summary>

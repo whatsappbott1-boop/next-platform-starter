@@ -16,6 +16,11 @@ namespace PawnShopEmpire.Services
     /// </summary>
     public sealed class AdsService
     {
+#if PSE_ADMOB
+        public static bool Installed { get { return true; } }
+#else
+        public static bool Installed { get { return false; } }
+#endif
         private readonly GameSettings.AdUnits _units;
         private readonly Func<string> _playerId;
         private readonly Action<string, string> _log;
