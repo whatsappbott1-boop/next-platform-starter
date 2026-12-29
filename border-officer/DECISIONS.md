@@ -49,7 +49,7 @@ Görevde açık bırakılan noktalarda ne seçtim ve neden. Değiştirmek isters
 - **İçerik kod değil, veri.** Kurallar küçük bir koşul diliyle yazılıyor (`all`, `any`, `not`, `compare`, `hasItem`, `ruleBroken`). Böylece motor, bir vakayı hem üretip hem bağımsız olarak çözebiliyor.
 - **Kayıtta yolcular yok, tohum var.** Yolcular tohumdan yeniden kuruluyor. İçerik değişirse `pack.version` artırılmalı; yarım kalan vardiya o zaman baştan başlar, ilerleme kalır.
 - **Okunamayan kayıt silinmez**, ayrı bir anahtara taşınır.
-- **Sesler ve müzik koddan üretilir.** Örnek kayıt yok, telif sorusu yok (`scripts/generate-audio.mjs`). Başka uygulamanın müziğini kesmez, sessiz moda uyar, arka planda susar. Mikrofon izni derlemeden çıkarıldı.
+- **Sesler ve müzik koddan üretilir.** Örnek kayıt yok, telif sorusu yok (`scripts/generate-audio.mjs`). Başka uygulamanın müziğini kesmez, sessiz moda uyar, arka planda susar. Mikrofon izni derlemeden çıkarıldı. Bilinen kısıt: `expo-audio` her oynatıcı için bir medya oturumu açıyor; oyun açıkken kulaklığın durdur düğmesi oyunun müziğini durdurur.
 - **Yazı tipi sistemden.** Boyut ve telif sorusu açmasın diye.
 - **Hata ekranı oyundan bağımsız.** Beklenmeyen bir hatada beyaz sayfa yerine açıklama çıkar. "Bugünkü vardiyayı baştan başlat", bozuk bir vardiyanın oyunu açılmaz hâle getirmesini önler.
 - **720 dp'den geniş ekranda iki sütun.** Büyük ekranlarda yeni Android sürümleri dikey kilidi dinlemeyebilir; yatay tablet de test ediliyor. Masada belgeler hep açık kalır.
