@@ -35,9 +35,14 @@ jobs:
       - run: npm run verify:bundle
 
   play:
-    name: play every day in a browser
+    # One computer for every language. Together they are too much for one, and the tests run out of time.
+    name: play every day in a browser (${{ matrix.language }})
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [tr, en, de, es]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -48,4 +53,4 @@ jobs:
       - run: npm ci
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
+      - run: npm run e2e -- -t "in ${{ matrix.language }} at"

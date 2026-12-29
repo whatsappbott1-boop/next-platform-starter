@@ -1,41 +1,39 @@
-# Eklenebilecekler
+# Fikirler
 
-Eksikleri giderirken aklıma gelenler. **Hiçbiri yapılmadı.** Sıra, benim önceliğim: oyuncuya kattığı ÷ emeği.
-Emek: **S** bir oturum, **M** birkaç oturum, **L** ayrı bir proje.
+İlk listedeki 19 maddeden **hepsi yapıldı**. İkisi kod olarak hazır ama kapalı, çünkü senin hesabını bekliyor: Reklamsız satın alımı (Play ürün kimliği) ve hata e-postası (senin adresin). iOS derleniyor, gerçek iPhone'da denenmedi.
 
-## Önce bunlar
+## Yapılanlar
 
-1. **Günün vardiyası (S).** Herkese aynı tohum, günde bir deneme, sonunda paylaşılabilir metin: "🟩🟩🟥🟩🟩🟩🟩🟩 7/8". Motor zaten tohumla çalışıyor ve sunucu gerekmiyor. Hem geri gelme sebebi hem bedava tanıtım; listedeki en iyi iş bu.
-2. **Tekrar izle (S).** Vardiya özetindeki yanlış yolcuya dokununca o masa yeniden açılsın, kanıt işaretli olsun. Hatayı görmek, okumaktan iyi öğretir.
-3. **Yolcu albümü (S).** Tanışılan 12 tip, 5 hikâye yolcusu, 40 eşya. Bavulda ilk kez görülen eşya albüme girsin. Toplama isteği, kutu açtırmadan.
-4. **Zorluk seçimi (S).** "Acemi / Memur / Müfettiş". Bütün sayılar tek dosyada duruyor (`economy.ts`). Simülasyonda %70 isabetli oyuncu 40 günde 15 vardiya kaybediyor; ona yumuşak bir seçenek gerekli.
+| | Ne | Nerede |
+|---|---|---|
+| 1 | Günün vardiyası ve paylaşılabilir sonuç | Ana menü |
+| 2 | Yanlış yolcuya yeniden bakma | Vardiya özeti |
+| 3 | Yolcu ve eşya albümü | Ana menü |
+| 4 | Üç zorluk | Ayarlar |
+| 5 | "Emin misiniz?" | Konuş sekmesi, 5. günden sonra |
+| 6 | İki kişilik yolcular | 10. günden sonra |
+| 7 | Amirin istekleri | 9. günden sonra |
+| 8 | Hikâye finali | 26-30. günler |
+| 9 | Vardiya olayları | 8. günden sonra |
+| 10 | İkinci havalimanı | 15. günden sonra |
+| 11 | Haftalık hedef | Ana menü |
+| 12 | Başarımlar | Albüm |
+| 13 | Ofis renkleri | Geliştirmeler → Ofisim |
+| 14 | Röntgende malzeme desenleri | Bavul sekmesi |
+| 15 | Almanca ve İspanyolca | Ayarlar |
+| 16 | iOS yapılandırması ve simülatör denetimi | GitHub Actions |
+| 17 | Mağaza metinleri, görseller, fragman | `store/` |
+| 18 | Reklamsız satın alımı (kapalı) | `src/config/shop.ts` |
+| 19 | Hata e-postası (kapalı) | `src/config/legal.ts` |
 
-## Oyunu derinleştirenler
+## Sıradaki için önerim
 
-5. **İkinci soru hakkı (M).** Cevaba itiraz: "Emin misiniz?" Yalancı düzeltir ya da batar. Sorguyu listeden konuşmaya çevirir. Kural: yeni bilgi yine kanıta yazılmalı, yoksa yolcu çözülebilir olmaktan çıkar.
-6. **Bagajsız ve gruplu yolcular (M).** Aile, okul gezisi, birbirinin cevabını yalanlayan çift. Aynı masada iki pasaport, yeni bir çelişki türü.
-7. **Amirle gerilim (M).** Bazen amir yanlış kararı ister. Kurala uyarsan para, amire uyarsan rahatlık kaybedersin. Hikâyeye omurga verir.
-8. **Yeni hikâye yayı (M).** 5 dönen yolcunun üçüncü ziyareti ve ortak bir final, örneğin 30. gün.
-9. **Vardiya içi olaylar (M).** Elektrik kesilir, röntgen iki yolcu boyunca kapanır; kaçan bir keçi belgeleri yer.
-10. **Yeni havalimanı (L).** Başka kurallar, eşyalar ve yolcularla ikinci 15 gün. Motor hazır; iş neredeyse tamamen metin ve çizim.
+Yeni özellik değil, **gerçek oyuncu**. Oyunda artık elli günden fazla içerik var ve hiçbirini bir yabancı oynamadı. Kapalı testteki 12 kişiyi izle, sonra karar ver:
 
-## Geri getirenler
-
-11. **Haftalık hedef (S).** "Bu hafta 5 yalanı sorguda yakala." Ödülü ofise bir süs. Kaçırınca ceza ya da geri sayım olmasın.
-12. **Başarımlar (S).** Önce cihazda; istenirse sonra Play Games.
-13. **Ofis renkleri (S).** Duvar ve zemin seçimi. Fazla mesaide biriken paraya ikinci bir hedef.
-
-## Erişim
-
-14. **Renk körlüğü denetimi (S).** Kararlar simge ve yazı da taşıyor, ama röntgendeki malzeme renkleri tek işaret. Desen eklenmeli.
-15. **Almanca ve İspanyolca (M).** Metin altyapısı hazır. Makine çevirisi mizahı öldürür; anadili olan biri gözden geçirmeli.
-16. **iOS sürümü (M).** Kod ortak. Eksikler: Apple hesabı, takip izni ekranı, simge ve iPhone denemesi.
-
-## Yayın ve gelir
-
-17. **Mağaza sayfası (S).** Ekran görüntüleri, kısa video, iki dilde açıklama. Yayından önce zaten gerekecek; tarayıcı testi görüntüleri kendisi üretebilir.
-18. **Gerçek "Reklamsız" satın alımı (M).** Arayüz hazır. Önce ödüllü reklamların izlenip izlenmediğine bak; izlenmiyorsa kimse reklamsızı da almaz.
-19. **Hata raporu (S).** Oyuncu isterse, hata ekranından e-posta taslağı açılsın. Sunucu ve izleme hizmeti gerektirmez.
+- 1. günü bitiremeyen varsa eğitim uzun ya da belirsizdir. Başka her şeyden önce onu düzelt.
+- 3. günden sonra bırakan çoksa tempo sorunu vardır; üçüncü havalimanı bunu çözmez.
+- Ödüllü reklamı kimse izlemiyorsa "Reklamsız"ı da kimse almaz. O zaman satışı açma.
+- Günün vardiyasını paylaşan varsa oraya yatırım yap: bedava tanıtım oradan gelir.
 
 ## Eklemezdim
 

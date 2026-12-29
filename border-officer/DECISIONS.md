@@ -31,6 +31,14 @@ Görevde açık bırakılan noktalarda ne seçtim ve neden. Değiştirmek isters
 - **Kaybedilen gün.** Para ödemez, aynı gün başka yolcularla ve 45 itibarla yeniden başlar. Birikim ve geliştirmeler kalır.
 - **Geliştirmeler yalnızca zaman kazandırır.** Hiçbir yolcu geliştirme istemez.
 - **15. günden sonra fazla mesai.** Her gün bir genelge çıkar: bir kural askıya alınır, bir suç türü artar ya da ödeme değişir. 12 genelge bitmeden hiçbiri tekrarlanmaz. Beş hikâye yolcusu 17-25. günlerde döner ve ilk seferi hatırlar.
+- **Günün vardiyası herkeste aynı.** Yolcular tarihten türetilir, sunucu yok. Kurallar 8. günün kuralları, zorluk hep aynı; yoksa sonuçlar karşılaştırılamazdı. Hep Bulutova'da geçer. Günde bir deneme, kaçırınca ceza yok.
+- **Zorluk yolcuları değiştirmez.** Yalnızca hatanın bedeli, kazanç, süre primi ve ipucu sayısı değişir. Her düzeyde aynı adalet testi geçerli.
+- **"Emin misiniz?" bilgi değil, ödül verir.** Yalan, ilk cevap belgeyle çelişince zaten bellidir. Üstüne gitmek yalancıyı bocalatır, 10 kredi ve 1 itibar kazandırır; dürüst yolcu alınır, 3 itibar gider. Yolcu başına bir kez. Çözülebilirlik buna bağlı değil.
+- **Amir bazen haklıdır.** Dokuz isteğinden ikisi kurallarla aynı yönde; yoksa "amir ne derse tersi" bir ipucu olurdu. Yanlış isteğe uymak 40 kredi kazandırır, 10 itibar götürür; reddetmek 15 krediye mal olur. Doğru karar yine tektir.
+- **Olayın sakladığı şey kimseye karşı kullanılmaz.** Elektrik kesilince bavul görünmez, ama bavula bakan kurallar da o yolcular için askıya alınır. Keçi formu yerse formla ilgili kurallar da düşer.
+- **Haftalık hedef kaçırılırsa bir şey olmaz.** Geri sayım yok, seri yok. Ödülü yalnızca görünüştür.
+- **İkinci havalimanı ayrı bir kariyer.** 15. günden sonra açılır, parası ve geliştirmeleri kendine ait. Böylece ekonomi baştan dengeli kalır; aynı motor, aynı testler.
+- **"İlerlemeyi sıfırla"** kariyerleri siler; albüm, başarımlar ve ödüller kalır.
 - **Süsler hiçbir şeyi değiştirmez.** Geliştirmeler bitince para için bir hedef olsunlar diye varlar. Hatıralar satın alınmaz, doğru kararla kazanılır.
 
 ## Gelir
@@ -42,7 +50,9 @@ Görevde açık bırakılan noktalarda ne seçtim ve neden. Değiştirmek isters
 - **Her bekleme sınırlı.** Reklam 8 saniyede yüklenmezse oyun ödülsüz devam eder (`src/config/ads.ts`).
 - **"Reklamsız" sürümde** ödüller reklam izlemeden verilir.
 - **Sahte mağaza** yalnızca geliştirme derlemesinde var. `npm run verify:bundle` üretim paketinde bulunmadığını denetler.
-- **Uygulama takip izni (iOS ATT) yok.** Öncelik Android. iOS yayınından önce eklenmeli.
+- **Takip izni (iOS ATT) istenmez.** Bir kutucuk daha sormak yerine kişisel olmayan reklam gösterilir. Geliri biraz düşürür, oyunun "yalnızca sen istersen" sözünü korur.
+- **Gerçek satın alma, ürün kimliği girilene kadar kapalı.** `expo-iap` 6.7.4 sürümüne sabitlendi; daha yenisi yalnızca birkaç günlüktü. Kitaplık oyunun geri kalanından tek dosyayla ayrılır (`createStore.native.ts`).
+- **Mağaza yanıt vermezse son bilinen yanıt geçerli.** İnterneti olmayan oyuncu satın aldığını kaybetmez. İade ancak mağaza açıkça söylerse işlenir.
 
 ## Teknik
 
@@ -50,7 +60,11 @@ Görevde açık bırakılan noktalarda ne seçtim ve neden. Değiştirmek isters
 - **Kayıtta yolcular yok, tohum var.** Yolcular tohumdan yeniden kuruluyor. İçerik değişirse `pack.version` artırılmalı; yarım kalan vardiya o zaman baştan başlar, ilerleme kalır.
 - **Okunamayan kayıt silinmez**, ayrı bir anahtara taşınır.
 - **Sesler ve müzik koddan üretilir.** Örnek kayıt yok, telif sorusu yok (`scripts/generate-audio.mjs`). Başka uygulamanın müziğini kesmez, sessiz moda uyar, arka planda susar. Mikrofon izni derlemeden çıkarıldı. Bilinen kısıt: `expo-audio` her oynatıcı için bir medya oturumu açıyor; oyun açıkken kulaklığın durdur düğmesi oyunun müziğini durdurur.
-- **Yazı tipi sistemden.** Boyut ve telif sorusu açmasın diye.
+- **Yazı tipi sistemden.** Boyut ve telif sorusu açmasın diye. Yalnızca mağaza görsellerini çeken betik Roboto'yu (OFL lisanslı) kullanır; uygulamaya girmez.
+- **Uzun sözcük bölünmez, küçülür.** Almanca karar düğmeleri ve başlıklar sığmazsa yazı biraz küçülür; metin içindeki uzun adlar tireyle kırılır. Tarayıcı testi bölünen her sözcüğü bildirir.
+- **Röntgende renk tek işaret değil.** Organik düz, plastik noktalı, metal çizgili.
+- **Hata bildirimi oyuncunun kendi postasıyla.** Taslakta sürüm, sistem ve hatanın ilk satırları var; göndermek ona kalır. `legal.ts` içindeki e-posta boşken düğme yok.
+- **iPhone sürümü GitHub'ın macOS makinesinde derlenir.** Burada Mac yok. Denetim simülatörde açıldığını kanıtlar, gerçek cihazı değil.
 - **Hata ekranı oyundan bağımsız.** Beklenmeyen bir hatada beyaz sayfa yerine açıklama çıkar. "Bugünkü vardiyayı baştan başlat", bozuk bir vardiyanın oyunu açılmaz hâle getirmesini önler.
 - **720 dp'den geniş ekranda iki sütun.** Büyük ekranlarda yeni Android sürümleri dikey kilidi dinlemeyebilir; yatay tablet de test ediliyor. Masada belgeler hep açık kalır.
 - **Küçültücü kuralları.** Yayın sürümü ilk denemede açılışta çöktü: AdMob'un getirdiği eski WorkManager, adıyla oluşturduğu sınıfların kurucusunu yeni R8'de kaybediyordu. `app.config.ts` içindeki `SHRINKER_RULES` bunu korur; silme.

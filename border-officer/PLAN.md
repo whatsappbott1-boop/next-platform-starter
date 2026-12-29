@@ -41,3 +41,11 @@ bir şey içe aktarmasını engeller.
 - [x] 2. Replik destesi, itibar primi, ofis ve hatıralar, fazla mesai genelgeleri, dönen hikâye yolcuları
 - [x] 3. Yaş ekranı, gizlilik politikası, yalnızca kaydı kapsayan yedek, yayın denetimi
 - [x] 4. Ses ve müzik, hata listeli özet, hata ekranı, tablet düzeni, GitHub denetimleri
+
+## Üçüncü tur: fikir listesinin yapılması
+
+- [x] 1. Günün vardiyası, tekrar izleme, albüm, zorluk, haftalık hedef, başarımlar, ofis renkleri, röntgen desenleri
+- [x] 2. "Emin misiniz?", iki kişilik yolcular, amirin istekleri, vardiya olayları, 30. gün finali
+- [x] 3. İkinci havalimanı: Ayazburnu, 15 gün, kendi kuralları, eşyaları ve yolcuları
+- [x] 4. Almanca ve İspanyolca
+- [x] 5. Gerçek satın alma kodu (kapalı), hata e-postası (kapalı), iOS yapılandırması, mağaza sayfası
