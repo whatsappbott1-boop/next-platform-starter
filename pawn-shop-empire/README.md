@@ -11,6 +11,7 @@ Customers walk in with goods to sell or a wish to buy. You inspect each piece, s
 | `backend/` | Server, database migrations, Docker set-up, deployment scripts, tests |
 | `asset-pipeline/` | Scripts that generate every model, texture, animation, sound and image |
 | `localization/` | All texts in English, German and Turkish |
+| `preview-app/` | An installable Android preview made without Unity: same rules, pages, models and light |
 | `core-tests/`, `ui-tests/`, `compile-check/` | Tests that run without Unity |
 | `store/` | Store texts and graphics |
 | `docs/` | Design, architecture, API, database, deployment, assets, test report, release checklist |
@@ -26,5 +27,8 @@ Customers walk in with goods to sell or a wish to buy. You inspect each piece, s
 
     # Every page of the interface as pictures, in three languages and eleven screen shapes
     cd ui-tests/Tests && dotnet test && cd ../.. && python3 ui-tests/preview.py
+
+    # Android preview (needs .NET 8, Node, JDK 21 and Python 3.13 with asset-pipeline/requirements.txt)
+    cd preview-app && python assets.py && python build.py && python apk.py
 
 Builds, signing and the server are covered in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).

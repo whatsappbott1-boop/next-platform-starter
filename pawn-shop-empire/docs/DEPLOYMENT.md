@@ -107,8 +107,8 @@ The store build stops with a list if test ads, addresses, packages or the key ar
 
 ### On GitHub, without a powerful computer or a Mac
 
-The workflow **Pawn Shop Empire - Unity build** imports the project, runs the play-mode tests and builds. GitHub lists it only once the file is on the
-default branch (`main`). Add these secrets under *Settings > Secrets and variables > Actions*:
+The workflow **Pawn Shop Empire - Unity build** imports the project, runs the play-mode tests and builds. Add these secrets under
+*Settings > Secrets and variables > Actions*:
 
 | Secret | For | Content |
 | --- | --- | --- |
@@ -118,4 +118,20 @@ default branch (`main`). Add these secrets under *Settings > Secrets and variabl
 
 A run with *Store* on gives a signed `.aab` for Google Play, or a signed iOS app that it can send straight to App Store Connect.
 
-Start with *tests only*, then an Android build without *Store*, and install that APK on a real phone.
+**The first APK, step by step:**
+
+1. Install [Unity Hub](https://unity.com/download) on any computer and sign in. *Preferences > Licenses > Add > Get a free personal license*.
+2. Open the file `Unity_lic.ulf` with a text editor. Windows: `C:\ProgramData\Unity\`, Mac: `/Library/Application Support/Unity/`.
+3. Create the secrets `UNITY_LICENSE` (the whole text of that file), `UNITY_EMAIL` and `UNITY_PASSWORD`.
+4. *Actions > Pawn Shop Empire - Unity build > the latest run > Re-run all jobs*. Changing the number in `unity/build-request.txt` does the same.
+5. Download **PawnShopEmpire-test-apk** at the bottom of the finished run and install it on a phone.
+
+Without the secrets the run ends after a few seconds and names what is missing. A test app is built even if a play-mode test fails; a store build is
+not. The button *Run workflow*, with a choice of platform and *Store*, appears once the file is on the default branch (`main`).
+
+### Preview without Unity
+
+`preview-app/` packs the game's own C# rules and pages, compiled to WebAssembly, with the same models, textures and baked light into an Android app.
+Use it to try the game and to show it around. **It is not the product:** no ads, no purchases, no cloud save, and the shop is drawn by WebGL and not by
+Unity. The workflow **Pawn Shop Empire - preview app** builds it and plays it in an Android emulator. Each signing key counts as another app maker:
+if Android refuses an update, uninstall the old preview first, which also deletes its save.

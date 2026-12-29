@@ -15,7 +15,7 @@ nav.achievements|Awards|Erfolge|Başarılar
 nav.store|Store|Shop|Mağaza
 nav.settings|Settings|Optionen|Ayarlar
 hud.day|Day {0}|Tag {0}|{0}. gün
-hud.next_customer|Next customer ({0} left)|Nächste Kundschaft (noch {0})|Sıradaki müşteri ({0} kaldı)
+hud.next_customer|Next customer ({0} left)|Nächste Kundschaft ({0})|Sıradaki müşteri ({0} kaldı)
 hud.arriving|Someone is coming in…|Jemand kommt herein …|Biri içeri giriyor…
 hud.end_day|Close for the day|Feierabend machen|Günü kapat
 hud.extra_customer|One more customer|Noch eine Kundschaft|Bir müşteri daha

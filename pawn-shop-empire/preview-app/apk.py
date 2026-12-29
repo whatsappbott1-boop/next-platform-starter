@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Packs dist/web into dist/PawnShopPreview.apk: python3 apk.py  (after build.py; needs a JDK 17 or newer)
+"""Packs dist/web into dist/PawnShopPreview.apk: python3 apk.py  (after build.py; needs a JDK 21 or newer, because the Android 16 classes are made for it)
 
 Uses only the open source parts of the Android tools from Google's and Maven's repositories, no Android SDK. The signing key is made on the first
 run and stays in preview.keystore, which is not in the repository. A phone accepts an update only if it is signed with the same key."""

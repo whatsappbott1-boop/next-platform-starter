@@ -15,7 +15,7 @@
 "nav.store": "Shop",
 "nav.settings": "Optionen",
 "hud.day": "Tag {0}",
-"hud.next_customer": "Nächste Kundschaft (noch {0})",
+"hud.next_customer": "Nächste Kundschaft ({0})",
 "hud.arriving": "Jemand kommt herein …",
 "hud.end_day": "Feierabend machen",
 "hud.extra_customer": "Noch eine Kundschaft",
