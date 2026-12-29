@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { useBuzz, useTranslator } from '@/state/GameProvider';
+import { useFeedback, useTranslator } from '@/state/GameProvider';
 
 import { iconShapes } from '../art/iconShapes';
 import { Glyph } from '../art/Glyph';
@@ -13,7 +13,7 @@ const tabs: readonly DeskTab[] = ['docs', 'bag', 'talk', 'rules'];
 
 export function TabBar({ active, onSelect }: { readonly active: DeskTab; readonly onSelect: (tab: DeskTab) => void }) {
   const { t } = useTranslator();
-  const buzz = useBuzz();
+  const feedback = useFeedback();
   return (
     <View style={styles.bar} accessibilityRole="tablist">
       {tabs.map((tab) => {
@@ -27,7 +27,7 @@ export function TabBar({ active, onSelect }: { readonly active: DeskTab; readonl
               aria-selected={selected}
               testID={`tab-${tab}`}
               onPress={() => {
-                buzz('tap');
+                feedback('paper');
                 onSelect(tab);
               }}
               style={[styles.tab, selected && styles.selected]}

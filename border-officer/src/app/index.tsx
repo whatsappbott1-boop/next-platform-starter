@@ -7,10 +7,12 @@ import { Glyph } from '@/ui/art/Glyph';
 import { iconShapes } from '@/ui/art/iconShapes';
 import { Traveler } from '@/ui/art/Traveler';
 import { Button, ButtonRow } from '@/ui/Button';
+import { MyOffice } from '@/ui/MyOffice';
 import { Screen } from '@/ui/Screen';
 import { Money, Reputation } from '@/ui/Status';
 import { Text } from '@/ui/Text';
 import { colors } from '@/ui/theme';
+import { useSouvenirs } from '@/ui/useSouvenirs';
 
 /** Three regulars of the arrivals hall. */
 const queue = [
@@ -25,6 +27,7 @@ export default function MenuScreen() {
   const router = useRouter();
   const career = useGame((state) => state.career);
   const shift = useGame((state) => state.shift);
+  const hasOffice = [...career.decorations, ...useSouvenirs().filter(({ earned }) => earned)].length > 0;
 
   const label = shift
     ? t('menu.resume')
@@ -64,14 +67,22 @@ export default function MenuScreen() {
         <Text variant="heading" color={colors.violetDark} center>
           {t('app.tagline')}
         </Text>
-        <View style={styles.queue}>
-          {queue.map((person) => (
-            <View key={person.seed} style={styles.person}>
-              <Traveler {...person} size={112} />
+        {hasOffice ? (
+          <View style={styles.office}>
+            <MyOffice />
+          </View>
+        ) : (
+          <View style={styles.hall}>
+            <View style={styles.queue}>
+              {queue.map((person) => (
+                <View key={person.seed} style={styles.person}>
+                  <Traveler {...person} size={112} />
+                </View>
+              ))}
             </View>
-          ))}
-        </View>
-        <View style={styles.counter} />
+            <View style={styles.counter} />
+          </View>
+        )}
         {career.totals.shifts > 0 && (
           <View style={styles.status}>
             <Money amount={career.money} />
@@ -95,8 +106,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
+  office: { alignSelf: 'stretch', maxWidth: 480, width: '100%', marginHorizontal: 'auto', marginTop: 6 },
+  hall: { alignSelf: 'center', width: '100%', maxWidth: 520 },
   queue: { flexDirection: 'row', justifyContent: 'center', alignSelf: 'stretch', marginTop: 10 },
   person: { marginHorizontal: -9 },
-  counter: { alignSelf: 'stretch', height: 16, marginTop: -12, borderRadius: 8, backgroundColor: colors.violet, borderBottomWidth: 5, borderBottomColor: colors.violetDark },
+  counter: { alignSelf: 'stretch', height: 16, marginTop: -2, borderRadius: 8, backgroundColor: colors.violet, borderBottomWidth: 5, borderBottomColor: colors.violetDark },
   status: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 6 },
 });

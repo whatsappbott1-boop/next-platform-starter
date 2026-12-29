@@ -24,6 +24,7 @@ export const iconShapes = {
   pause: { body: [box(11, 8, 9, 32, 2), box(28, 8, 9, 32, 2)] },
   mail: { body: [box(4, 9, 40, 30, 4)], lines: [['M6 13l18 14 18-14', 4]] },
   up: { body: ['M24 4l18 19H31v21H17V23H6Z'] },
+  eye: { body: ['M3 24Q24 2 45 24 24 46 3 24Z'], cut: [circle(24, 24, 9)], strokes: [['M24 24h.1', 9]] },
   retry: { body: ['M36 3v16H20Z'], strokes: [['M34 13a16 16 0 1 0 5 15', 6]] },
 } satisfies Record<string, Shape>;
 

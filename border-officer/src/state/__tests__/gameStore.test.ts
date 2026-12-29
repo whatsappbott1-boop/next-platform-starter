@@ -1,11 +1,13 @@
 import { pack } from '@/content';
 import { currentCase, newCareer, startShift } from '@/engine';
 import type { AdsService, RewardOutcome } from '@/services/ads/types';
+import type { AgeGroup } from '@/services/age';
+import type { AudioService } from '@/services/audio/types';
 import { unavailableAds } from '@/services/ads/unavailableAds';
 import { closedShop, type PurchaseService } from '@/services/purchases';
 import type { KeyValueStorage } from '@/services/storage';
 
-import { BROKEN_SAVE_KEY, createGameStore, SAVE_KEY, type GameStore } from '../gameStore';
+import { BROKEN_SAVE_KEY, createGameStore, dropSavedShift, mustAskAge, rewardsAreFree, SAVE_KEY, type GameStore } from '../gameStore';
 import { DEFAULT_SETTINGS, parseSave, serializeSave } from '../save';
 
 function memory(initial: Record<string, string> = {}) {
@@ -30,14 +32,16 @@ const adsThat = (outcome: RewardOutcome) => {
   return { ads, calls };
 };
 
+const silence: AudioService = { play: () => {}, setMusic: () => {} };
+
 async function open(storage: KeyValueStorage, ads: AdsService = unavailableAds, purchases: PurchaseService = closedShop) {
-  const store = createGameStore(pack, { storage, ads, purchases, entropy: () => 42 });
+  const store = createGameStore(pack, { storage, ads, purchases, audio: silence, entropy: () => 42 });
   await store.load();
   return store;
 }
 
-const saveOn = (day: number, extra = {}) =>
-  serializeSave(pack, { career: { ...newCareer(pack, 3), day, ...extra }, shift: null, guide: [], settings: DEFAULT_SETTINGS });
+const saveOn = (day: number, extra = {}, ageGroup: AgeGroup | null = 'adult') =>
+  serializeSave(pack, { career: { ...newCareer(pack, 3), day, ...extra }, shift: null, guide: [], settings: DEFAULT_SETTINGS, ageGroup });
 
 const right = (store: GameStore) => {
   const { shift } = store.getState();
@@ -118,15 +122,40 @@ describe('progress', () => {
   });
 });
 
+describe('a shift that breaks the game', () => {
+  it('can be dropped without losing the career', async () => {
+    const { data, storage } = memory({ [SAVE_KEY]: saveOn(9, { money: 700 }) });
+    const store = await open(storage);
+    store.beginShift();
+    await store.flush();
+    await dropSavedShift(storage);
+    expect((await open(storage)).getState()).toMatchObject({ career: { day: 9, money: 700 }, shift: null, ageGroup: 'adult' });
+    data.clear();
+    await dropSavedShift(storage);
+    expect(data.size).toBe(0);
+  });
+});
+
 describe('save files', () => {
   const career = { ...newCareer(pack, 3), day: 5, money: 120 };
-  const base = { career, shift: null, guide: [], settings: DEFAULT_SETTINGS };
+  const base = { career, shift: null, guide: [], settings: DEFAULT_SETTINGS, ageGroup: null };
 
   it('stay small and rebuild the same people', () => {
     const shift = startShift(pack, career);
     const raw = serializeSave(pack, { ...base, shift });
     expect(raw.length).toBeLessThan(2_000);
     expect(parseSave(pack, raw)?.shift).toEqual(shift);
+  });
+
+  it('of the first version still open, with everything new at its start', () => {
+    const old = JSON.parse(serializeSave(pack, { ...base, career: { ...career, decorations: ['mug'] } }));
+    delete old.career.decorations;
+    delete old.ageGroup;
+    old.settings = { language: 'en', haptics: false, timer: true };
+    old.career.lastSummary = { day: 4, correct: 7, total: 8, failed: false, earnings: 200, speedBonus: 20, reputationChange: 5, averageMs: 21_000, doubled: false };
+    const save = parseSave(pack, JSON.stringify(old));
+    expect(save).toMatchObject({ career: { day: 5, money: 120, decorations: [] }, ageGroup: null });
+    expect(save?.settings).toEqual({ ...DEFAULT_SETTINGS, language: 'en', haptics: false });
   });
 
   it('drop a running shift when the content has changed', () => {
@@ -162,9 +191,45 @@ describe('ads', () => {
       store.prepareAds();
       finishShift(store);
     }
-    expect(calls).toEqual({ prepare: 0, show: 0 });
+    // Day 3, but nobody has said how old they are.
     store.prepareAds();
+    expect(calls).toEqual({ prepare: 0, show: 0 });
+    store.setAgeGroup('adult');
     expect(calls).toEqual({ prepare: 1, show: 0 });
+  });
+
+  it('need the age first, which is asked once and only where ads are near', async () => {
+    const { storage } = memory({ [SAVE_KEY]: saveOn(2, {}, null) });
+    const store = await open(storage);
+    expect(mustAskAge(pack, store.getState())).toBe(false);
+    finishShift(store);
+    expect(mustAskAge(pack, store.getState())).toBe(true);
+    store.setAgeGroup('child');
+    store.resetCareer();
+    await store.flush();
+    const again = await open(storage);
+    expect(again.getState()).toMatchObject({ ageGroup: 'child', career: { day: 1 } });
+    expect(mustAskAge(pack, { ...again.getState(), career: { ...newCareer(pack, 1), day: 5 } })).toBe(false);
+  });
+
+  it('never start for children, who get the rewards without them', async () => {
+    const { ads, calls } = adsThat('dismissed');
+    const store = await open(memory({ [SAVE_KEY]: saveOn(4, {}, 'child') }).storage, ads);
+    expect(rewardsAreFree(store.getState())).toBe(true);
+    store.prepareAds();
+    store.beginShift();
+    expect(await store.watchForHint()).toBe('earned');
+    expect(store.getState().shift?.hintedCases).toEqual([0]);
+    expect(calls).toEqual({ prepare: 0, show: 0 });
+  });
+
+  it('never start without an answer', async () => {
+    const { ads, calls } = adsThat('earned');
+    const store = await open(memory({ [SAVE_KEY]: saveOn(4, {}, null) }).storage, ads);
+    store.prepareAds();
+    store.beginShift();
+    expect(await store.watchForHint()).toBe('unavailable');
+    expect(calls).toEqual({ prepare: 0, show: 0 });
   });
 
   it.each(['dismissed', 'unavailable'] as const)('give nothing and block nothing when %s', async (outcome) => {

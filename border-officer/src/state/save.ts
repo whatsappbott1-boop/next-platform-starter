@@ -1,19 +1,24 @@
 import {
   buildShiftCases,
   newCareer,
+  shiftContext,
   type Career,
   type ContentPack,
+  type MistakeNote,
   type ShiftState,
   type ShiftSummary,
   type Verdict,
 } from '@/engine';
 import type { Language } from '@/i18n';
+import type { AgeGroup } from '@/services/age';
 
 export interface Settings {
   /** `null` follows the device. */
   readonly language: Language | null;
   readonly haptics: boolean;
   readonly timer: boolean;
+  readonly sound: boolean;
+  readonly music: boolean;
 }
 
 export interface SaveData {
@@ -22,9 +27,11 @@ export interface SaveData {
   /** Finished tutorial steps of the running shift. */
   readonly guide: readonly string[];
   readonly settings: Settings;
+  /** Answer of the age screen, without the birth year. `null` until it has been asked. */
+  readonly ageGroup: AgeGroup | null;
 }
 
-export const DEFAULT_SETTINGS: Settings = { language: null, haptics: true, timer: true };
+export const DEFAULT_SETTINGS: Settings = { language: null, haptics: true, timer: true, sound: true, music: true };
 
 const SCHEMA = 1;
 
@@ -45,12 +52,24 @@ function readSummary(value: unknown): ShiftSummary | null {
   const numbers = ['day', 'correct', 'total', 'earnings', 'speedBonus', 'reputationBefore', 'reputationAfter', 'elapsedMs'];
   if (!numbers.every((key) => Number.isFinite(value[key]))) return null;
   if (typeof value['failed'] !== 'boolean' || typeof value['doubled'] !== 'boolean') return null;
-  return value as unknown as ShiftSummary;
+  // Older saves have no list of mistakes and no bonus for trust.
+  const notes = Array.isArray(value['mistakes']) ? value['mistakes'] : [];
+  const trustBonus = Number.isFinite(value['trustBonus']) ? Number(value['trustBonus']) : 0;
+  return { ...(value as unknown as ShiftSummary), trustBonus, mistakes: notes.filter(isMistake) };
+}
+
+function isMistake(value: unknown): value is MistakeNote {
+  return (
+    isRecord(value) &&
+    ['name', 'archetypeId', 'kind', 'decision', 'correctDecision'].every((key) => typeof value[key] === 'string') &&
+    ['storyId', 'ruleId'].every((key) => value[key] === null || typeof value[key] === 'string') &&
+    isCount(value['lookSeed'])
+  );
 }
 
 function readCareer(pack: ContentPack, value: unknown): Career | null {
   if (!isRecord(value)) return null;
-  const { seed, day, attempt, money, reputation, upgrades, stories, guideDone, totals, lastSummary } = value;
+  const { seed, day, attempt, money, reputation, upgrades, decorations, stories, guideDone, totals, lastSummary } = value;
   if (!isCount(seed) || !isCount(day) || day < 1 || !isCount(attempt) || !isCount(money) || !isCount(reputation)) return null;
   const fresh = newCareer(pack, seed);
   return {
@@ -67,6 +86,7 @@ function readCareer(pack: ContentPack, value: unknown): Career | null {
           }),
         )
       : fresh.upgrades,
+    decorations: isStrings(decorations) ? pack.decorations.flatMap(({ id }) => (decorations.includes(id) ? [id] : [])) : [],
     stories: isRecord(stories)
       ? Object.fromEntries(Object.entries(stories).filter((entry): entry is [string, boolean] => typeof entry[1] === 'boolean'))
       : fresh.stories,
@@ -100,7 +120,7 @@ function readShift(pack: ContentPack, value: unknown, career: Career): ShiftStat
   if (phase !== 'inspecting' && phase !== 'verdict') return null;
   if (!isCount(startReputation) || !isCount(reputation) || !isCount(secondChancesUsed)) return null;
   if (verdicts.length !== index + (phase === 'verdict' ? 1 : 0)) return null;
-  const cases = buildShiftCases(pack, day, seed);
+  const cases = buildShiftCases(pack, day, seed, shiftContext(career));
   if (index >= cases.length) return null;
   const { hintedCases, chargesUsed, chargedCases } = value;
   return {
@@ -134,7 +154,12 @@ export function parseSave(pack: ContentPack, raw: string): SaveData | null {
   const career = readCareer(pack, value['career']);
   if (!career) return null;
   const settings = isRecord(value['settings']) ? value['settings'] : {};
-  const { language, haptics, timer } = settings;
+  const flag = (key: 'haptics' | 'timer' | 'sound' | 'music') => {
+    const chosen = settings[key];
+    return typeof chosen === 'boolean' ? chosen : DEFAULT_SETTINGS[key];
+  };
+  const { language } = settings;
+  const { ageGroup } = value;
   // A shift that was started with older content could contain different people. Start the day again.
   const shift = value['contentVersion'] === pack.version ? readShift(pack, value['shift'], career) : null;
   return {
@@ -143,8 +168,11 @@ export function parseSave(pack: ContentPack, raw: string): SaveData | null {
     guide: shift && isStrings(value['guide']) ? value['guide'] : [],
     settings: {
       language: language === 'tr' || language === 'en' ? language : null,
-      haptics: typeof haptics === 'boolean' ? haptics : DEFAULT_SETTINGS.haptics,
-      timer: typeof timer === 'boolean' ? timer : DEFAULT_SETTINGS.timer,
+      haptics: flag('haptics'),
+      timer: flag('timer'),
+      sound: flag('sound'),
+      music: flag('music'),
     },
+    ageGroup: ageGroup === 'child' || ageGroup === 'adult' ? ageGroup : null,
   };
 }

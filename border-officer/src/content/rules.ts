@@ -1,4 +1,4 @@
-import type { Condition, DecisionDef, RuleDef } from '@/engine';
+import type { Condition, DecisionDef, RuleDef, TellsDef } from '@/engine';
 
 export const decisions: readonly DecisionDef[] = [
   { id: 'pass', severity: 0 },
@@ -18,6 +18,10 @@ const form = (field: string) => ({ doc: 'form', field });
 const notCovered = (tag: string, doc: string, field: string): Condition => ({
   hasItem: { tag, notListedIn: { doc, field } },
 });
+
+const deniesTheBag: Condition = {
+  all: [{ compare: [{ answer: 'contents' }, 'eq', { value: 'deny' }] }, { ruleBroken: BAG }],
+};
 
 export const rules: readonly RuleDef[] = [
   {
@@ -53,8 +57,11 @@ export const rules: readonly RuleDef[] = [
     decision: 'fine',
     tags: [LIE],
     station: 'talk',
+    // Three ways to break it, and the reason to talk to people before lying about the bag counts.
+    weight: 5,
     brokenWhen: {
       any: [
+        { compare: [{ answer: 'origin' }, 'neq', passport('country')] },
         { compare: [{ answer: 'purpose' }, 'neq', form('purpose')] },
         { compare: [{ answer: 'stay' }, 'neq', form('stay')] },
       ],
@@ -93,7 +100,7 @@ export const rules: readonly RuleDef[] = [
     decision: 'detain',
     tags: [LIE],
     station: 'talk',
-    brokenWhen: { all: [{ compare: [{ answer: 'contents' }, 'eq', { value: 'deny' }] }, { ruleBroken: BAG }] },
+    brokenWhen: deniesTheBag,
   },
   {
     id: 'living_things',
@@ -112,9 +119,19 @@ export const rules: readonly RuleDef[] = [
 ];
 
 /** Answers "were they lying?", which is a different question from "which rule was broken?". */
-export const deception: Condition = {
-  any: [
-    { ruleBroken: LIE },
-    { all: [{ compare: [{ answer: 'contents' }, 'eq', { value: 'deny' }] }, { ruleBroken: BAG }] },
-  ],
+export const deception: Condition = { any: [{ ruleBroken: LIE }, deniesTheBag] };
+
+/** Liars give themselves away more often than honest people, but far from always. */
+export const tells: TellsDef = {
+  // The day on which answers begin to count.
+  firstDay: 3,
+  lying: 0.65,
+  honest: 0.12,
+  lies: {
+    origin: { compare: [{ answer: 'origin' }, 'neq', passport('country')] },
+    purpose: { compare: [{ answer: 'purpose' }, 'neq', form('purpose')] },
+    stay: { compare: [{ answer: 'stay' }, 'neq', form('stay')] },
+    contents: deniesTheBag,
+  },
+  lines: Array.from({ length: 8 }, (_, index) => `tell.${index + 1}`),
 };

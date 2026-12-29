@@ -13,10 +13,12 @@ interface TravelerStageProps {
   readonly person: GameCase;
   readonly line: Line;
   readonly size: number;
+  /** Speech above the traveler instead of next to them. For wide screens. */
+  readonly tall?: boolean;
 }
 
 /** The traveler at the counter, what they just said, and how they look saying it. */
-export function TravelerStage({ person, line, size }: TravelerStageProps) {
+export function TravelerStage({ person, line, size, tall = false }: TravelerStageProps) {
   const { say, content } = useTranslator();
   const reducedMotion = useReducedMotion();
   const [entrance] = useState(() => new Animated.Value(0));
@@ -40,7 +42,7 @@ export function TravelerStage({ person, line, size }: TravelerStageProps) {
   }, [person.mood, reducedMotion, shake]);
 
   return (
-    <View style={styles.stage}>
+    <View style={[styles.stage, tall && styles.tallStage]}>
       <Animated.View
         style={{
           transform: [
@@ -51,10 +53,10 @@ export function TravelerStage({ person, line, size }: TravelerStageProps) {
       >
         <Traveler seed={person.lookSeed} look={person.look} mood={person.mood} size={size} />
       </Animated.View>
-      <View style={styles.side}>
+      <View style={[styles.side, tall && styles.tallSide]}>
         <View style={styles.bubble} accessibilityLiveRegion="polite" testID="speech">
-          <View style={styles.tail} />
-          <Text variant="small">{say(line)}</Text>
+          <View style={[styles.tail, tall && styles.tallTail]} />
+          <Text variant={tall ? 'body' : 'small'}>{say(line)}</Text>
         </View>
         <View style={styles.tags}>
           <Text variant="label" style={styles.tag} testID="mood">
@@ -71,6 +73,9 @@ export function TravelerStage({ person, line, size }: TravelerStageProps) {
 
 const styles = StyleSheet.create({
   stage: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 10, overflow: 'hidden' },
+  tallStage: { flex: 1, flexDirection: 'column-reverse', alignItems: 'center', justifyContent: 'flex-start', gap: 14 },
+  tallSide: { flex: 0, alignSelf: 'stretch', paddingLeft: 0 },
+  tallTail: { left: '50%', bottom: -6 },
   side: { flex: 1, gap: 6, alignSelf: 'center', paddingLeft: 4 },
   bubble: { backgroundColor: colors.paper, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 9 },
   tail: {

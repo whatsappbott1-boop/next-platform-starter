@@ -1,6 +1,7 @@
 import { buildCase, buildStoryCase, intendedDecision } from './caseBuilder';
-import { activeRules, getDay } from './days';
+import { activeRules, circularOn, getDay } from './days';
 import { findRule } from './evaluate';
+import { createLineDeck } from './lines';
 import { createRng, hashSeed, type Rng } from './rng';
 import type { ContentPack, GameCase, ScenarioDef } from './types';
 
@@ -30,21 +31,20 @@ function pickViolation(
   used: ReadonlyMap<string, number>,
   rng: Rng,
 ): ScenarioDef {
-  // Decision first, then rule, then scenario: otherwise decisions with many scenarios dominate.
+  // The rule first, then the scenario: otherwise rules with many scenarios dominate.
   const byRule = new Map<string, ScenarioDef[]>();
   for (const scenario of pool) {
-    const ruleId = decisiveRule(pack, scenario, active);
+    const ruleId = scenario.about ?? '';
     byRule.set(ruleId, [...(byRule.get(ruleId) ?? []), scenario]);
   }
-  const decisions = [...new Set([...byRule.keys()].map((ruleId) => findRule(pack, ruleId).decision))];
-  const decision = rng.pick(decisions);
-  const ruleId = rng.pick([...byRule.keys()].filter((entry) => findRule(pack, entry).decision === decision));
+  const timesUsed = (ruleId: string) => (byRule.get(ruleId) ?? []).reduce((sum, { id }) => sum + (used.get(id) ?? 0), 0);
+  const ruleId = rng.weighted([...byRule.keys()], (id) => (findRule(pack, id).weight ?? 1) / (1 + timesUsed(id)));
   return rng.weighted(byRule.get(ruleId) ?? [], (scenario) => scenario.weight / (1 + 3 * (used.get(scenario.id) ?? 0)));
 }
 
 /**
  * Decides who is guilty of what on one day. Returns one list of scenarios per free slot.
- * A day that introduces a rule always shows that rule being broken twice.
+ * A day that introduces a rule, or an order that puts the focus on one, shows it being broken twice.
  */
 function planScenarios(pack: ContentPack, day: number, slots: number, rng: Rng): ScenarioDef[][] {
   const definition = getDay(pack, day);
@@ -61,10 +61,14 @@ function planScenarios(pack: ContentPack, day: number, slots: number, rng: Rng):
     rng.weighted(pool, (scenario) => scenario.weight / (1 + 3 * (used.get(scenario.id) ?? 0)));
 
   const guilty = Math.min(slots, rng.int(definition.guilty[0], definition.guilty[1]));
-  const { newRule } = definition;
+  const newRule = definition.newRule ?? circularOn(pack, day)?.focus ?? null;
   if (newRule) {
     const showcase = violations.filter((scenario) => decisiveRule(pack, scenario, active) === newRule);
-    for (let i = 0; i < Math.min(2, guilty); i++) {
+    // A story person who breaks the rule is one of the two.
+    const told = definition.fixed.filter(({ story }) =>
+      pack.stories.some((entry) => entry.id === story && entry.breaks.includes(newRule)),
+    ).length;
+    for (let i = 0; i < Math.min(2 - told, guilty); i++) {
       add(rng.weighted(showcase, (scenario) => scenario.weight / (1 + 3 * (used.get(scenario.id) ?? 0))));
     }
   }
@@ -75,7 +79,12 @@ function planScenarios(pack: ContentPack, day: number, slots: number, rng: Rng):
     else add(main);
   }
 
-  const lookalikes = decoys.filter((scenario) => newRule !== null && scenario.about === newRule);
+  // Something that looks like today's news but is fine: close to the new rule, or allowed for a day.
+  const suspended = circularOn(pack, day)?.suspends ?? [];
+  const lookalikes = decoys.filter(
+    (scenario) =>
+      (newRule !== null && scenario.about === newRule) || scenario.unless.some((ruleId) => suspended.includes(ruleId)),
+  );
   if (lookalikes.length > 0 && plan.length < slots) add(rng.pick(lookalikes));
   while (plan.length < slots) {
     if (decoys.length === 0 || !rng.chance(0.7)) {
@@ -90,8 +99,22 @@ function planScenarios(pack: ContentPack, day: number, slots: number, rng: Rng):
   return rng.shuffle(plan);
 }
 
-/** All people of one shift, in order of appearance. Deterministic for a given seed. */
-export function buildShiftCases(pack: ContentPack, day: number, seed: number): GameCase[] {
+/** What a shift remembers of the career so far. Changes only words, never who is guilty. */
+export interface ShiftContext {
+  readonly deckSeed: number;
+  /** Number of shifts played before this one. */
+  readonly turn: number;
+  /** How earlier story people were judged. */
+  readonly past: Readonly<Record<string, boolean>>;
+}
+
+/** All people of one shift, in order of appearance. Deterministic for a given seed and context. */
+export function buildShiftCases(
+  pack: ContentPack,
+  day: number,
+  seed: number,
+  context: ShiftContext = { deckSeed: seed, turn: day, past: {} },
+): GameCase[] {
   const definition = getDay(pack, day);
   const active = activeRules(pack, day);
   const total = pack.economy.casesPerShift;
@@ -99,6 +122,7 @@ export function buildShiftCases(pack: ContentPack, day: number, seed: number): G
 
   const plan = planScenarios(pack, day, total - definition.fixed.length, rng.fork('plan'));
   const people = rng.fork('people');
+  const deck = createLineDeck(context.deckSeed, context.turn);
   const crowd = people.shuffle(pack.archetypes.filter((archetype) => archetype.minDay <= day));
 
   return Array.from({ length: total }, (_, slot) => {
@@ -108,7 +132,7 @@ export function buildShiftCases(pack: ContentPack, day: number, seed: number): G
     if (fixed) {
       const story = pack.stories.find((entry) => entry.id === fixed.story);
       if (!story) throw new Error(`Unknown story "${fixed.story}"`);
-      return buildStoryCase(pack, story, { id, day, seed: caseSeed, activeRules: active });
+      return buildStoryCase(pack, story, { id, day, seed: caseSeed, activeRules: active, deck, past: context.past });
     }
     const archetype = crowd[slot % crowd.length];
     if (!archetype) throw new Error('No archetype is available');
@@ -120,6 +144,7 @@ export function buildShiftCases(pack: ContentPack, day: number, seed: number): G
       itemCount: definition.itemCount,
       scenarios: plan.pop() ?? [],
       activeRules: active,
+      deck,
     });
   });
 }

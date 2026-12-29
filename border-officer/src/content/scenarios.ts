@@ -41,7 +41,10 @@ const inBag = (
     [...ops, { setAnswer: 'contents', to: { value: 'admit' }, ...(admission ? { line: admission } : {}) }],
     options,
   ),
-  violation(`${id}_denied`, 'bag', [...breaks, 'denied_bag'], [...ops, { setAnswer: 'contents', to: { value: 'deny' } }], options),
+  violation(`${id}_denied`, 'bag', [...breaks, 'denied_bag'], [...ops, { setAnswer: 'contents', to: { value: 'deny' } }], {
+    ...options,
+    weight: (options.weight ?? 1) * 1.3,
+  }),
 ];
 
 const decoy = (
@@ -118,12 +121,21 @@ export const scenarios: readonly ScenarioDef[] = [
   violation('other_stay', 'stay', ['story_mismatch'], [
     { setAnswer: 'stay', to: { sum: [{ field: { doc: 'form', field: 'stay' } }, { int: [4, 25] }] } },
   ]),
+  violation('other_origin', 'origin', ['story_mismatch'], [
+    { setAnswer: 'origin', to: { pickOther: 'countries', than: { field: { doc: 'passport', field: 'country' } } } },
+  ]),
   violation('other_purpose', 'purpose', ['story_mismatch'], [
     { setAnswer: 'purpose', to: { pickOther: 'purposes', than: { field: { doc: 'form', field: 'purpose' } } } },
   ]),
 
   // ── Decoys: suspicious at first glance, fine on a second look ──
-  decoy('nervous_wreck', 'mood', null, [{ setMood: 3 }], { weight: 1.5 }),
+  decoy('nervous_wreck', 'mood', null, [{ setMood: 3 }], { weight: 0.25 }),
+  // Same words as a real confession, about something harmless. Same group as the real ones,
+  // because two confessions from one person would contradict each other.
+  decoy('harmless_confession', 'bag', null, [
+    { addItem: 'everyday' },
+    { setAnswer: 'contents', to: { value: 'admit' } },
+  ], { weight: 1.5 }),
   decoy('expires_soon', 'expiry', 'expired_passport', [
     { setField: { doc: 'passport', field: 'expiry' }, to: { sum: [{ world: 'today' }, { int: [2, 9] }] } },
   ]),

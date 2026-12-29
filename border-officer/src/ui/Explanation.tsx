@@ -47,6 +47,7 @@ export function Explanation({ person }: { readonly person: GameCase }) {
   const sanctions = new Set(findings.map((finding) => finding.decision));
   const decoys = new Set(person.truth.scenarios.filter((id) => pack.scenarios.some((entry) => entry.id === id && entry.kind === 'decoy')));
   if (person.mood === 3) decoys.add('nervous_wreck');
+  if (!lied && Object.keys(person.tells).length > 0) decoys.add('honest_tell');
 
   return (
     <Card style={styles.card}>

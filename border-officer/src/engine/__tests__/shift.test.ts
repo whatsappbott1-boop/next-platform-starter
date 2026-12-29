@@ -1,6 +1,7 @@
 import { pack } from '@/content';
 
 import {
+  buyDecoration,
   buyUpgrade,
   canDoubleEarnings,
   canTakeHint,
@@ -9,7 +10,7 @@ import {
   currentCase,
   detectItems,
   doubleEarnings,
-  hintRule,
+  hintFor,
   isCareerComplete,
   newCareer,
   reduceShift,
@@ -17,6 +18,7 @@ import {
   settleShift,
   speedBonus,
   startShift,
+  storySolved,
   summarize,
   upgradeEffect,
   type Career,
@@ -41,7 +43,7 @@ describe('a shift', () => {
     const shift = startShift(pack, careerOn(1));
     expect(shift.cases).toHaveLength(8);
     const done = playAll(shift, right);
-    expect(summarize(done)).toMatchObject({ correct: 8, total: 8, failed: false });
+    expect(summarize(pack, done)).toMatchObject({ correct: 8, total: 8, failed: false });
     const career = settleShift(pack, careerOn(1), done);
     expect(career.day).toBe(2);
     expect(career.money).toBe(8 * (economy.correct.money + speedBonus(pack, 30_000)));
@@ -110,7 +112,7 @@ describe('optional offers', () => {
       expect(canTakeHint(pack, shift)).toBe(false);
       expect(canTakeSecondChance(pack, missed)).toBe(false);
       expect(reduceShift(pack, missed, { type: 'secondChance' })).toBe(missed);
-      expect(canDoubleEarnings(pack, summarize(playAll(shift, right)))).toBe(false);
+      expect(canDoubleEarnings(pack, summarize(pack, playAll(shift, right)))).toBe(false);
     }
   });
 
@@ -138,14 +140,30 @@ describe('optional offers', () => {
     expect(saved.reputation).toBeGreaterThan(0);
   });
 
-  it('allow one hint per person and point at the decisive rule', () => {
+  it('allow one hint per person and two per shift', () => {
     let shift = startShift(pack, careerOn(6));
-    while (right(shift) === 'pass') shift = next(decide(shift, 'pass'));
-    expect(canTakeHint(pack, shift)).toBe(true);
-    shift = reduceShift(pack, shift, { type: 'hint' });
+    for (let taken = 0; taken < economy.offers.hintsPerShift; taken++) {
+      expect(canTakeHint(pack, shift)).toBe(true);
+      shift = reduceShift(pack, shift, { type: 'hint' });
+      expect(canTakeHint(pack, shift)).toBe(false);
+      expect(reduceShift(pack, shift, { type: 'hint' })).toBe(shift);
+      shift = next(decide(shift, right(shift)));
+    }
     expect(canTakeHint(pack, shift)).toBe(false);
-    const rule = hintRule(pack, currentCase(shift));
-    expect(pack.rules.find((entry) => entry.id === rule)?.decision).toBe(right(shift));
+    expect(reduceShift(pack, shift, { type: 'hint' })).toBe(shift);
+  });
+
+  it('never lie in a hint and never give the answer away', () => {
+    const stations: Record<string, readonly string[]> = { docs: ['docs'], bag: ['bag'], talk: ['talk'] };
+    for (let day = economy.offers.firstDay; day <= 27; day++) {
+      for (const person of startShift(pack, careerOn(day)).cases) {
+        const { clear, ruledOut } = hintFor(pack, person);
+        expect(ruledOut).not.toBe(person.truth.decision);
+        // Ruling out "let them in" would say that something is wrong, which is half the answer.
+        expect(ruledOut).not.toBe('pass');
+        if (clear !== null) expect(Object.keys(stations)).toContain(clear);
+      }
+    }
   });
 
   it('double the pay exactly once', () => {
@@ -153,6 +171,67 @@ describe('optional offers', () => {
     const doubled = doubleEarnings(pack, career);
     expect(doubled.money).toBe(career.money * 2);
     expect(doubleEarnings(pack, doubled)).toBe(doubled);
+  });
+});
+
+describe('reputation as currency', () => {
+  it('adds a share of the pay for a trusted officer, and nothing below', () => {
+    const { from, rate } = economy.trust;
+    const trusted = playAll(startShift(pack, careerOn(6, { reputation: 100 })), right);
+    const summary = summarize(pack, trusted);
+    const pay = trusted.verdicts.reduce((sum, verdict) => sum + verdict.money, 0);
+    expect(summary.trustBonus).toBe(Math.round(pay * rate));
+    expect(summary.earnings).toBe(pay + summary.speedBonus + summary.trustBonus);
+    const known = playAll(startShift(pack, careerOn(9, { reputation: from - 1 - 8 * economy.veteran.reputation })), right);
+    expect(known.reputation).toBeLessThan(from);
+    expect(summarize(pack, known).trustBonus).toBe(0);
+  });
+
+  it('comes in smaller steps for a veteran', () => {
+    const gain = (day: number) => {
+      const shift = startShift(pack, careerOn(day));
+      return decide(shift, right(shift)).reputation - shift.reputation;
+    };
+    expect(gain(economy.veteran.fromDay - 1)).toBe(economy.correct.reputation);
+    expect(gain(economy.veteran.fromDay)).toBe(economy.veteran.reputation);
+  });
+});
+
+describe('the summary', () => {
+  it('names everybody who was misjudged and why', () => {
+    const start = startShift(pack, careerOn(9, { reputation: 100 }));
+    let shift = start;
+    let number = 0;
+    while (shift.phase !== 'finished') shift = next(decide(shift, number++ < 2 ? wrong(shift) : right(shift)));
+    const { mistakes, correct } = summarize(pack, shift);
+    expect(correct).toBe(6);
+    expect(mistakes).toHaveLength(2);
+    mistakes.forEach((mistake, index) => {
+      const person = start.cases[index] as (typeof start.cases)[0];
+      expect(mistake).toMatchObject({ name: person.name, correctDecision: person.truth.decision, decision: person.truth.decision === 'pass' ? 'fine' : 'pass' });
+      const rule = pack.rules.find(({ id }) => id === mistake.ruleId);
+      expect(rule?.decision ?? 'pass').toBe(person.truth.decision);
+    });
+  });
+});
+
+describe('the office', () => {
+  it('sells every decoration once, and only for enough money', () => {
+    const [cheap] = pack.decorations;
+    if (!cheap) throw new Error('No decorations');
+    const poor = careerOn(5, { money: cheap.cost - 1 });
+    expect(buyDecoration(pack, poor, cheap.id)).toBe(poor);
+    const owner = buyDecoration(pack, careerOn(5, { money: cheap.cost * 3 }), cheap.id);
+    expect(owner).toMatchObject({ money: cheap.cost * 2, decorations: [cheap.id] });
+    expect(buyDecoration(pack, owner, cheap.id)).toBe(owner);
+    expect(buyDecoration(pack, owner, 'throne')).toBe(owner);
+  });
+
+  it('gets a souvenir on the first visit of a special traveler or on the second', () => {
+    expect(storySolved(pack, careerOn(20), 'granny')).toBe(false);
+    expect(storySolved(pack, careerOn(20, { stories: { granny: false } }), 'granny')).toBe(false);
+    expect(storySolved(pack, careerOn(20, { stories: { granny: true } }), 'granny')).toBe(true);
+    expect(storySolved(pack, careerOn(20, { stories: { granny: false, granny_again: true } }), 'granny')).toBe(true);
   });
 });
 
@@ -169,11 +248,11 @@ describe('upgrades', () => {
   });
 
   it('let the scanner check only what it can and what is in force', () => {
-    const career = careerOn(7, { upgrades: { scanner: 3 } });
+    const career = careerOn(11, { upgrades: { scanner: 3 } });
     const effect = upgradeEffect(pack, career, 'scanner');
     const { cases } = startShift(pack, career);
     for (const person of cases) {
-      const checks = runChecks(pack, person.evidence, 7, effect);
+      const checks = runChecks(pack, person.evidence, 11, effect);
       expect(checks.map((check) => check.ruleId)).toEqual(['expired_passport', 'name_mismatch', 'forged_seal']);
       for (const { ruleId, passed } of checks) expect(passed).toBe(!person.truth.brokenRules.includes(ruleId));
     }

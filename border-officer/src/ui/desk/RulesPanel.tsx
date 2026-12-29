@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { activeRules, findRule } from '@/engine';
 import { useStore, useTranslator } from '@/state/GameProvider';
 
+import { CircularNote } from '../CircularNote';
 import { RuleRow } from '../RuleRow';
 import { Text } from '../Text';
 import { colors } from '../theme';
@@ -14,6 +15,7 @@ export function RulesPanel({ day }: { readonly day: number }) {
   const rules = [...activeRules(pack, day)].reverse().map((ruleId) => findRule(pack, ruleId));
   return (
     <View style={styles.panel}>
+      <CircularNote day={day} />
       {rules.map((rule) => (
         <RuleRow key={rule.id} rule={rule} />
       ))}

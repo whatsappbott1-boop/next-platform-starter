@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { chargesLeft, findItem, upgradeEffect, type CaseItem, type ShiftState } from '@/engine';
-import { useBuzz, useGame, useStore, useTranslator } from '@/state/GameProvider';
+import { useFeedback, useGame, useStore, useTranslator } from '@/state/GameProvider';
 
 import { iconShapes } from '../art/iconShapes';
 import { Glyph } from '../art/Glyph';
@@ -27,7 +27,7 @@ export function BagPanel({ shift, items, identified, onIdentify, sniffed, onSnif
   const store = useStore();
   const { pack } = store;
   const { t, content, number } = useTranslator();
-  const buzz = useBuzz();
+  const feedback = useFeedback();
   const career = useGame((state) => state.career);
   const [selected, setSelected] = useState<string | null>(null);
   // Long Turkish names need wide cells on small phones.
@@ -56,7 +56,7 @@ export function BagPanel({ shift, items, identified, onIdentify, sniffed, onSnif
           accessibilityState={{ selected: selected === itemId }}
           testID={`item-${itemId}`}
           onPress={() => {
-            buzz('tap');
+            feedback('tap');
             setSelected(itemId);
             onIdentify(itemId);
           }}
@@ -141,7 +141,7 @@ export function BagPanel({ shift, items, identified, onIdentify, sniffed, onSnif
             onPress={() => {
               const found = store.sniff();
               if (found) {
-                buzz('tap');
+                feedback('tap');
                 onSniff(found);
               }
             }}

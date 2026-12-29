@@ -1,8 +1,21 @@
-import { activeRules, buildShiftCases, newCareer, reduceShift, settleShift, startShift, currentCase, speedBonus, validateContent } from '@/engine';
+import {
+  activeRules,
+  buildShiftCases,
+  circularOn,
+  currentCase,
+  lastDay,
+  newCareer,
+  reduceShift,
+  settleShift,
+  speedBonus,
+  startShift,
+  validateContent,
+  type Career,
+} from '@/engine';
 
 import { pack } from '..';
 import { rankFor } from '../ranks';
-import { specials } from '../stories';
+import { sequels, specials } from '../stories';
 
 describe('content', () => {
   it('has no broken references', () => {
@@ -28,9 +41,39 @@ describe('content', () => {
     }
   });
 
-  it('shows every story once', () => {
-    const met = pack.days.flatMap(({ day }) => buildShiftCases(pack, day, 99).flatMap(({ storyId }) => storyId ?? []));
+  it('shows every story once, and lets every special traveler come back later', () => {
+    const until = Math.max(...pack.visits.map(({ day }) => day));
+    const met = Array.from({ length: until }, (_, index) => index + 1).flatMap((day) => buildShiftCases(pack, day, 99).flatMap(({ storyId }) => storyId ?? []));
     expect([...met].sort()).toEqual(pack.stories.map(({ id }) => id).sort());
+    expect(sequels.map(({ sequel }) => sequel?.of).sort()).toEqual(specials.map(({ id }) => id).sort());
+  });
+
+  it('lets a special traveler remember how the first meeting went', () => {
+    for (const { story, day } of pack.visits) {
+      const def = pack.stories.find(({ id }) => id === story);
+      const greetings = [true, false].map((good) => {
+        const career: Career = { ...newCareer(pack, 5), day, stories: { [def?.sequel?.of ?? '']: good } };
+        return startShift(pack, career).cases.find(({ storyId }) => storyId === story)?.greeting.text;
+      });
+      expect(greetings).toEqual([def?.sequel?.good, def?.sequel?.bad]);
+    }
+  });
+
+  it('has a new order for every day of overtime until all have been used', () => {
+    const first = lastDay(pack) + 1;
+    const round = (start: number) => pack.circulars.map((_, index) => circularOn(pack, start + index)?.id);
+    expect(circularOn(pack, first - 1)).toBeNull();
+    for (const start of [first, first + pack.circulars.length]) expect(new Set(round(start)).size).toBe(pack.circulars.length);
+    for (let day = first; day < first + pack.circulars.length; day++) {
+      for (const rule of circularOn(pack, day)?.suspends ?? []) expect(activeRules(pack, day)).not.toContain(rule);
+    }
+  });
+
+  it('never suspends the rule that a returning traveler breaks', () => {
+    for (const { story, day } of pack.visits) {
+      const { breaks } = pack.stories.find(({ id }) => id === story) ?? { breaks: [] };
+      expect(activeRules(pack, day)).toEqual(expect.arrayContaining([...breaks]));
+    }
   });
 
   it('uses every item and every type of traveler', () => {
@@ -46,23 +89,34 @@ describe('content', () => {
     expect(items.size).toBe(40);
   });
 
-  it('lets a decent player afford a good part of the upgrades in fifteen days', () => {
+  /** One mistake a day and thirty seconds per person: seven of eight right. */
+  const decentCareer = (days: number): Career => {
     let career = newCareer(pack, 5);
-    for (let day = 1; day <= 15; day++) {
+    while (career.day <= days) {
       let shift = startShift(pack, career);
       while (shift.phase !== 'finished') {
         const right = currentCase(shift).truth.decision;
-        // One mistake a day and thirty seconds per person.
         const decision = shift.index === 3 ? (right === 'pass' ? 'fine' : 'pass') : right;
         shift = reduceShift(pack, reduceShift(pack, shift, { type: 'decide', decision, elapsedMs: 30_000 }), { type: 'next' });
       }
       career = settleShift(pack, career, shift);
     }
-    const everything = pack.upgrades.flatMap(({ levels }) => levels).reduce((sum, { cost }) => sum + cost, 0);
-    expect(career.day).toBe(16);
-    expect(career.money).toBeGreaterThan(everything * 0.6);
-    expect(career.money).toBeLessThan(everything);
+    return career;
+  };
+  const price = (costs: readonly { readonly cost: number }[]) => costs.reduce((sum, { cost }) => sum + cost, 0);
+
+  it('lets a decent player afford a good part of the upgrades in fifteen days', () => {
+    const { money, totals } = decentCareer(15);
+    const everything = price(pack.upgrades.flatMap(({ levels }) => levels));
+    expect(totals.shifts).toBe(15);
+    expect(money).toBeGreaterThan(everything * 0.6);
+    expect(money).toBeLessThan(everything);
     expect(speedBonus(pack, 30_000)).toBeGreaterThan(0);
+  });
+
+  it('still has something to save up for after thirty days', () => {
+    const everything = price([...pack.upgrades.flatMap(({ levels }) => levels), ...pack.decorations]);
+    expect(decentCareer(30).money).toBeLessThan(everything);
   });
 
   it('gives a rank for every result', () => {

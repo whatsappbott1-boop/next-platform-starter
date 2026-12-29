@@ -2,8 +2,8 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { canTakeHint, currentCase, currentStep, hintRule, offersEnabled, type Line, type ShiftState } from '@/engine';
-import { useBuzz, useGame, useStore, useTranslator } from '@/state/GameProvider';
+import { canTakeHint, currentCase, currentStep, hintFor, offersEnabled, type Line, type ShiftState } from '@/engine';
+import { useFeedback, useGame, useStore, useTranslator } from '@/state/GameProvider';
 
 import { Button, IconButton } from '../Button';
 import { Dialog } from '../Dialog';
@@ -13,6 +13,7 @@ import { Reputation } from '../Status';
 import { Text } from '../Text';
 import { colors } from '../theme';
 import { useBack } from '../useBack';
+import { useWide } from '../useWide';
 import { BagPanel } from './BagPanel';
 import { BonusTimer } from './BonusTimer';
 import { DecisionBar } from './DecisionBar';
@@ -32,9 +33,10 @@ export function Desk({ shift }: { readonly shift: ShiftState }) {
   const store = useStore();
   const { pack } = store;
   const { t, content } = useTranslator();
-  const buzz = useBuzz();
+  const feedback = useFeedback();
   const router = useRouter();
   const { width, height } = useWindowDimensions();
+  const wide = useWide();
   const person = currentCase(shift);
 
   const timed = useGame((state) => state.settings.timer);
@@ -52,7 +54,8 @@ export function Desk({ shift }: { readonly shift: ShiftState }) {
   useBack(() => setDialog((open) => (open ? null : 'pause')));
 
   const hinted = shift.hintedCases.includes(shift.index);
-  const hintFor = hintRule(pack, person);
+  const hint = hinted ? hintFor(pack, person) : null;
+  const { hintsPerShift } = pack.economy.offers;
 
   const panel = () => {
     switch (tab) {
@@ -90,6 +93,37 @@ export function Desk({ shift }: { readonly shift: ShiftState }) {
     }
   };
 
+  const stage = (size: number) => <TravelerStage person={person} line={line} size={size} tall={wide} />;
+  const paperwork = (
+    <>
+      <TabBar
+        active={tab}
+        onSelect={(next) => {
+          setTab(next);
+          store.guideEvent(`tab:${next}`);
+        }}
+      />
+      <View style={[styles.sheet, wide && styles.wideSheet]}>
+        <ScrollView key={tab} contentContainerStyle={styles.panel} testID={`panel-${tab}`}>
+          {panel()}
+        </ScrollView>
+      </View>
+    </>
+  );
+  const verdict = (
+    <View style={[styles.decisions, wide && styles.wideDecisions]}>
+      {step && <GuideBanner stepId={step.id} />}
+      <DecisionBar
+        day={shift.day}
+        onDecide={(decision) => {
+          feedback('stamp');
+          store.guideEvent(`decide:${decision}`);
+          store.decide(decision, Math.round(stopwatch.read()));
+        }}
+      />
+    </View>
+  );
+
   return (
     <HighlightContext value={step ? guideTarget(step, tab) : null}>
       <Screen scroll={false} testID="desk">
@@ -103,32 +137,21 @@ export function Desk({ shift }: { readonly shift: ShiftState }) {
         </View>
         {timed && <BonusTimer stopwatch={stopwatch} />}
 
-        <TravelerStage person={person} line={line} size={height < 620 ? 92 : height < 740 ? 116 : height < 860 ? 150 : 190} />
-
-        <TabBar
-          active={tab}
-          onSelect={(next) => {
-            setTab(next);
-            store.guideEvent(`tab:${next}`);
-          }}
-        />
-        <View style={styles.sheet}>
-          <ScrollView key={tab} contentContainerStyle={styles.panel} testID={`panel-${tab}`}>
-            {panel()}
-          </ScrollView>
-        </View>
-
-        <View style={styles.decisions}>
-          {step && <GuideBanner stepId={step.id} />}
-          <DecisionBar
-            day={shift.day}
-            onDecide={(decision) => {
-              buzz('tap');
-              store.guideEvent(`decide:${decision}`);
-              store.decide(decision, Math.round(stopwatch.read()));
-            }}
-          />
-        </View>
+        {wide ? (
+          <View style={styles.wide}>
+            <View style={styles.counter}>
+              {stage(Math.min(300, height * 0.36))}
+              {verdict}
+            </View>
+            <View style={styles.paperwork}>{paperwork}</View>
+          </View>
+        ) : (
+          <>
+            {stage(height < 620 ? 92 : height < 740 ? 116 : height < 860 ? 150 : 190)}
+            {paperwork}
+            {verdict}
+          </>
+        )}
       </Screen>
 
       {dialog === 'pause' && (
@@ -139,16 +162,28 @@ export function Desk({ shift }: { readonly shift: ShiftState }) {
       )}
       {dialog === 'hint' && (
         <Dialog title={t('desk.hint')} onClose={() => setDialog(null)} testID="hint-dialog">
-          {canTakeHint(pack, shift) ? (
-            <RewardOffer title={t('offer.hint.title')} text={t('offer.hint.text')} onWatch={store.watchForHint} testID="watch-hint" />
-          ) : (
-            hinted && (
-              <Text center testID="hint-text">
-                {hintFor ? content(`rule.${hintFor}.hint`) : t('desk.hint.clean')}
-              </Text>
-            )
+          {hint && (
+            <View style={styles.hint} testID="hint-text">
+              <Text center>{hint.clear === null ? t('desk.hint.none') : content(`hint.clear.${hint.clear}`)}</Text>
+              {hint.ruledOut !== null && (
+                <Text center>{t('desk.hint.ruledOut', { decision: content(`decision.${hint.ruledOut}`) })}</Text>
+              )}
+            </View>
           )}
-          <Button tone="secondary" label={t(hinted ? 'common.close' : 'offer.no')} onPress={() => setDialog(null)} testID="close-hint" />
+          {canTakeHint(pack, shift) && (
+            <RewardOffer
+              title={t('offer.hint.title')}
+              text={t('offer.hint.text', { n: hintsPerShift - shift.hintedCases.length })}
+              onWatch={store.watchForHint}
+              testID="watch-hint"
+            />
+          )}
+          {!hint && !canTakeHint(pack, shift) && (
+            <Text center testID="hint-used">
+              {t('desk.hint.used')}
+            </Text>
+          )}
+          <Button tone="secondary" label={t(canTakeHint(pack, shift) ? 'offer.no' : 'common.close')} onPress={() => setDialog(null)} testID="close-hint" />
         </Dialog>
       )}
     </HighlightContext>
@@ -160,4 +195,10 @@ const styles = StyleSheet.create({
   sheet: { flex: 1, backgroundColor: colors.paper },
   panel: { padding: 12 },
   decisions: { backgroundColor: '#D8D0FA', paddingTop: 2 },
+  hint: { gap: 6 },
+  wide: { flex: 1, flexDirection: 'row', gap: 16, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24 },
+  counter: { flex: 1, justifyContent: 'space-between', gap: 16 },
+  paperwork: { flex: 1.35 },
+  wideSheet: { borderBottomLeftRadius: 20, borderBottomRightRadius: 20 },
+  wideDecisions: { borderRadius: 20 },
 });

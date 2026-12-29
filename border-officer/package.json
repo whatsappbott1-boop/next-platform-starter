@@ -12,6 +12,9 @@
     "test": "jest",
     "e2e": "expo export --platform web --dev --output-dir dist-e2e && jest --config e2e/jest.config.js",
     "assets": "node scripts/generate-assets.mjs",
+    "audio": "node scripts/generate-audio.mjs",
+    "privacy": "node scripts/privacy-page.mjs",
+    "release:check": "node scripts/release-check.mjs",
     "verify:bundle": "node scripts/verify-bundle.mjs",
     "check": "npm run typecheck && npm run lint && npm run test"
   },
@@ -27,6 +30,7 @@
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~58.1.5",
+    "expo-audio": "~58.0.12",
     "expo-build-properties": "~58.0.12",
     "expo-constants": "~58.0.16",
     "expo-dev-client": "~58.0.23",

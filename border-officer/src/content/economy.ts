@@ -5,15 +5,17 @@ export const economy: EconomyDef = {
   startMoney: 0,
   startReputation: 60,
   maxReputation: 100,
-  minShiftReputation: 50,
+  minShiftReputation: 45,
   correct: { money: 30, reputation: 3 },
+  veteran: { fromDay: 8, reputation: 2 },
+  trust: { from: 90, rate: 0.2 },
   wrong: {
     accusedInnocent: { money: -25, reputation: -20 },
-    missed: { money: -20, reputation: -16 },
-    wrongSanction: { money: -10, reputation: -10 },
+    missed: { money: -20, reputation: -18 },
+    wrongSanction: { money: -10, reputation: -13 },
   },
   speed: { bonus: 15, fullUntilMs: 20_000, zeroAtMs: 40_000 },
-  offers: { firstDay: 3, secondChancesPerShift: 1, hintsPerCase: 1 },
+  offers: { firstDay: 3, secondChancesPerShift: 1, hintsPerCase: 1, hintsPerShift: 2 },
 };
 
 /**

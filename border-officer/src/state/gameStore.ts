@@ -1,5 +1,6 @@
 import {
   advanceGuide,
+  buyDecoration,
   buyUpgrade,
   chargesLeft,
   currentCase,
@@ -16,6 +17,8 @@ import {
   type ShiftAction,
 } from '@/engine';
 import type { AdsService, RewardOutcome } from '@/services/ads/types';
+import type { AgeGroup } from '@/services/age';
+import type { AudioService } from '@/services/audio/types';
 import type { Product, PurchaseService } from '@/services/purchases';
 import type { KeyValueStorage } from '@/services/storage';
 
@@ -33,10 +36,28 @@ export interface GameState extends SaveData {
   readonly removeAds: Product | null;
 }
 
+/** Players without ads get the same rewards, just as often, for nothing. */
+export function rewardsAreFree(state: Pick<GameState, 'adFree' | 'ageGroup'>): boolean {
+  return state.adFree || state.ageGroup === 'child';
+}
+
+/** The age is asked before the first ad could be prepared, and never if there will be none. */
+export function mustAskAge(pack: ContentPack, state: GameState): boolean {
+  return state.ageGroup === null && !state.adFree && offersEnabled(pack, state.career.day);
+}
+
+/** Forgets a running shift. A way out if a shift ever stops the game from opening. */
+export async function dropSavedShift(storage: KeyValueStorage): Promise<void> {
+  const raw = await storage.getItem(SAVE_KEY);
+  if (raw === null) return;
+  await storage.setItem(SAVE_KEY, JSON.stringify({ ...(JSON.parse(raw) as object), shift: null, guide: [] }));
+}
+
 export interface GameServices {
   readonly storage: KeyValueStorage;
   readonly ads: AdsService;
   readonly purchases: PurchaseService;
+  readonly audio: AudioService;
   /** Source of the career seed. */
   readonly entropy: () => number;
 }
@@ -54,6 +75,7 @@ export function createGameStore(pack: ContentPack, services: GameServices) {
     shift: null,
     guide: [],
     settings: DEFAULT_SETTINGS,
+    ageGroup: null,
     adBusy: false,
     adFree: false,
     removeAds: null,
@@ -62,8 +84,8 @@ export function createGameStore(pack: ContentPack, services: GameServices) {
   let writing: Promise<void> = Promise.resolve();
 
   const save = () => {
-    const { career, shift, guide, settings } = state;
-    const data = serializeSave(pack, { career, shift, guide, settings });
+    const { career, shift, guide, settings, ageGroup } = state;
+    const data = serializeSave(pack, { career, shift, guide, settings, ageGroup });
     // One write after the other, so an older state can never overwrite a newer one.
     writing = writing.then(() => storage.setItem(SAVE_KEY, data)).catch(() => {});
   };
@@ -71,7 +93,7 @@ export function createGameStore(pack: ContentPack, services: GameServices) {
   const update = (change: Partial<GameState>) => {
     const before = state;
     state = { ...state, ...change };
-    const mustSave = (['career', 'shift', 'guide', 'settings'] as const).some((key) => before[key] !== state[key]);
+    const mustSave = (['career', 'shift', 'guide', 'settings', 'ageGroup'] as const).some((key) => before[key] !== state[key]);
     if (mustSave && state.ready) save();
     for (const listener of [...listeners]) listener();
   };
@@ -80,18 +102,22 @@ export function createGameStore(pack: ContentPack, services: GameServices) {
     if (state.shift) update({ shift: reduceShift(pack, state.shift, action) });
   };
 
-  /** Consent, SDK and first ad. Called where no clock is running, because it may open a form. */
+  /**
+   * Consent, SDK and first ad. Called where no clock is running, because it may open a form.
+   * For children none of it ever starts.
+   */
   const prepareAds = () => {
-    if (!state.adFree && offersEnabled(pack, state.career.day)) void ads.prepare();
+    if (state.ageGroup === 'adult' && !state.adFree && offersEnabled(pack, state.career.day)) void ads.prepare();
   };
 
   /** Runs `grant` once the player has earned it. Every other outcome leaves the game as it was. */
   const reward = async (grant: () => void): Promise<RewardOutcome> => {
     if (state.adBusy) return 'unavailable';
-    if (state.adFree) {
+    if (rewardsAreFree(state)) {
       grant();
       return 'earned';
     }
+    if (state.ageGroup !== 'adult') return 'unavailable';
     update({ adBusy: true });
     const outcome = await ads.showRewarded().catch((): RewardOutcome => 'unavailable');
     update({ adBusy: false });
@@ -110,6 +136,7 @@ export function createGameStore(pack: ContentPack, services: GameServices) {
   return {
     pack,
     ads,
+    audio: services.audio,
     getState: () => state,
     subscribe: (listener: () => void) => {
       listeners.add(listener);
@@ -171,6 +198,12 @@ export function createGameStore(pack: ContentPack, services: GameServices) {
     watchForSecondChance: () => reward(() => act({ type: 'secondChance' })),
     watchForDoublePay: () => reward(() => update({ career: doubleEarnings(pack, state.career) })),
 
+    setAgeGroup: (ageGroup: AgeGroup) => {
+      update({ ageGroup });
+      prepareAds();
+    },
+
+    decorate: (decorationId: string) => update({ career: buyDecoration(pack, state.career, decorationId) }),
     buy: (upgradeId: string) => update({ career: buyUpgrade(pack, state.career, upgradeId) }),
 
     guideEvent: (event: string) => {

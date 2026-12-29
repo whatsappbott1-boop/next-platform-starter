@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { GameCase } from '@/engine';
-import { useBuzz, useStore, useTranslator } from '@/state/GameProvider';
+import { useFeedback, useStore, useTranslator } from '@/state/GameProvider';
 
 import { iconShapes } from '../art/iconShapes';
 import { Glyph } from '../art/Glyph';
@@ -18,12 +18,13 @@ interface TalkPanelProps {
 export function TalkPanel({ person, asked, onAsk }: TalkPanelProps) {
   const { pack } = useStore();
   const { content, say } = useTranslator();
-  const buzz = useBuzz();
+  const feedback = useFeedback();
   return (
     <View style={styles.panel}>
       {pack.questions.map(({ id }) => {
         const answer = person.answers[id];
         const known = asked.has(id) && answer !== undefined;
+        const tell = known ? person.tells[id] : undefined;
         return (
           <Highlight key={id} id={`ask:${id}`}>
             <Pressable
@@ -31,7 +32,7 @@ export function TalkPanel({ person, asked, onAsk }: TalkPanelProps) {
               accessibilityLabel={content(`question.${id}`)}
               testID={`ask-${id}`}
               onPress={() => {
-                buzz('tap');
+                feedback('tap');
                 onAsk(id);
               }}
               style={({ pressed }) => [styles.question, known && styles.known, pressed && styles.pressed]}
@@ -45,6 +46,14 @@ export function TalkPanel({ person, asked, onAsk }: TalkPanelProps) {
                   <Text variant="strong" testID={`answer-${id}`}>
                     {say(answer)}
                   </Text>
+                )}
+                {tell !== undefined && (
+                  <View style={styles.tell}>
+                    <Glyph shape={iconShapes.eye} size={14} color={colors.bad} contrast="#FFFFFF" />
+                    <Text variant="small" color={colors.bad} style={styles.words} testID={`tell-${id}`}>
+                      {content(tell)}
+                    </Text>
+                  </View>
                 )}
               </View>
             </Pressable>
@@ -72,4 +81,5 @@ const styles = StyleSheet.create({
   known: { backgroundColor: colors.paperTint, borderColor: colors.paperTint },
   pressed: { borderColor: colors.violet },
   words: { flex: 1 },
+  tell: { flexDirection: 'row', alignItems: 'center', gap: 5 },
 });

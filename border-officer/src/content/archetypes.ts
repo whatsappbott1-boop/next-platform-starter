@@ -15,7 +15,7 @@ const type = (
   minDay,
   purposes,
   items,
-  greetings: [`say.hello.${id}.1`, `say.hello.${id}.2`],
+  greetings: Array.from({ length: 5 }, (_, index) => `say.hello.${id}.${index + 1}`),
   look,
 });
 

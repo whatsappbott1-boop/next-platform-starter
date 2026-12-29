@@ -11,7 +11,7 @@ import { DEFAULT_SETTINGS, parseSave, serializeSave, type SaveData } from '@/sta
 const store = async (data: Partial<SaveData>) =>
   AsyncStorage.setItem(
     SAVE_KEY,
-    serializeSave(pack, { career: newCareer(pack, 11), shift: null, guide: [], settings: { ...DEFAULT_SETTINGS, language: 'en' }, ...data }),
+    serializeSave(pack, { career: newCareer(pack, 11), shift: null, guide: [], settings: { ...DEFAULT_SETTINGS, language: 'en' }, ageGroup: 'adult', ...data }),
   );
 const stored = async () => {
   const raw = await AsyncStorage.getItem(SAVE_KEY);

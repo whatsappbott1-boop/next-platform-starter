@@ -1,10 +1,12 @@
 import { worldOn } from './days';
-import { findRule, heaviestDecision } from './evaluate';
+import { findRule, heaviestDecision, holds } from './evaluate';
+import type { LineDeck } from './lines';
 import { createRng, type Rng } from './rng';
 import type {
   ArchetypeDef,
   CaseItem,
   ContentPack,
+  Evidence,
   GameCase,
   Line,
   Mutation,
@@ -93,7 +95,7 @@ function apply(mutation: Mutation, draft: Draft, pack: ContentPack, rng: Rng): v
   if (mutation.coveredBy) appendToList(draft.documents, mutation.coveredBy.doc, mutation.coveredBy.field, id);
 }
 
-function speak(pack: ContentPack, draft: Draft, rng: Rng): Record<string, Line> {
+function speak(pack: ContentPack, draft: Draft, deck: LineDeck): Record<string, Line> {
   const lines: Record<string, Line> = {};
   for (const question of pack.questions) {
     const params: Record<string, string | number> = {};
@@ -101,16 +103,42 @@ function speak(pack: ContentPack, draft: Draft, rng: Rng): Record<string, Line> 
     if (typeof item === 'string') params['item'] = item;
 
     if (question.id === pack.mood.question) {
-      const pool = draft.mood === 0 ? pack.mood.calmLines : pack.mood.nervousLines;
-      lines[question.id] = { text: rng.pick(pool), params };
+      const calm = draft.mood === 0;
+      const text = deck.draw(calm ? 'calm' : 'nervous', calm ? pack.mood.calmLines : pack.mood.nervousLines);
+      lines[question.id] = { text, params };
       continue;
     }
     const answer = need(draft.answers[question.id], `answer to "${question.id}"`);
-    if (typeof answer.claim === 'number' || typeof answer.claim === 'string') params['claim'] = answer.claim;
-    const pool = question.lines[String(answer.claim)] ?? question.lines['*'] ?? [];
-    lines[question.id] = { text: answer.line ?? rng.pick(pool), params };
+    if (typeof answer.claim === 'number' || typeof answer.claim === 'string') params[question.param ?? 'claim'] = answer.claim;
+    const key = String(answer.claim) in question.lines ? String(answer.claim) : '*';
+    lines[question.id] = {
+      text: answer.line ?? deck.draw(`${question.id}.${key}`, question.lines[key] ?? []),
+      params,
+    };
   }
   return lines;
+}
+
+/** What the person does while answering. Decided after the evidence, which it can never change. */
+function showTells(pack: ContentPack, draft: Draft, day: number, activeRules: readonly string[], rng: Rng): Record<string, string> {
+  if (day < pack.tells.firstDay) return {};
+  const evidence = evidenceOf(draft);
+  return Object.fromEntries(
+    Object.entries(pack.tells.lies).flatMap(([question, lie]) => {
+      const chance = holds(pack, lie, evidence, activeRules) ? pack.tells.lying : pack.tells.honest;
+      const line = rng.pick(pack.tells.lines);
+      return rng.chance(chance) ? [[question, line]] : [];
+    }),
+  );
+}
+
+function evidenceOf(draft: Draft): Evidence {
+  return {
+    world: draft.world,
+    documents: draft.documents,
+    items: draft.items,
+    answers: Object.fromEntries(Object.entries(draft.answers).map(([id, answer]) => [id, answer.claim])),
+  };
 }
 
 /** The decision the author intended: the heaviest among the rules the scenarios break. */
@@ -124,19 +152,14 @@ export function intendedDecision(pack: ContentPack, brokenRules: readonly string
 function finish(
   pack: ContentPack,
   draft: Draft,
-  about: Pick<GameCase, 'id' | 'day' | 'archetypeId' | 'storyId' | 'name' | 'look' | 'lookSeed' | 'greeting' | 'answers'>,
+  about: Pick<GameCase, 'id' | 'day' | 'archetypeId' | 'storyId' | 'name' | 'look' | 'lookSeed' | 'greeting' | 'answers' | 'tells'>,
   scenarios: readonly string[],
   brokenRules: readonly string[],
 ): GameCase {
   return {
     ...about,
     mood: draft.mood,
-    evidence: {
-      world: draft.world,
-      documents: draft.documents,
-      items: draft.items,
-      answers: Object.fromEntries(Object.entries(draft.answers).map(([id, answer]) => [id, answer.claim])),
-    },
+    evidence: evidenceOf(draft),
     truth: { scenarios, brokenRules, decision: intendedDecision(pack, brokenRules) },
   };
 }
@@ -149,6 +172,7 @@ export interface CaseRequest {
   readonly itemCount: readonly [number, number];
   readonly scenarios: readonly ScenarioDef[];
   readonly activeRules: readonly string[];
+  readonly deck: LineDeck;
 }
 
 /**
@@ -158,7 +182,7 @@ export interface CaseRequest {
  * influence whether they are guilty.
  */
 export function buildCase(pack: ContentPack, request: CaseRequest): GameCase {
-  const { archetype, scenarios, activeRules, day, seed } = request;
+  const { archetype, scenarios, activeRules, day, seed, deck } = request;
   const root = createRng(seed);
   const person = root.fork('person');
   const script = root.fork('script');
@@ -211,8 +235,9 @@ export function buildCase(pack: ContentPack, request: CaseRequest): GameCase {
       name: String(need(draft.vars[baseline.nameVar], `variable "${baseline.nameVar}"`)),
       look: archetype.look,
       lookSeed: person.int(0, 0x7fffffff),
-      greeting: { text: person.pick(archetype.greetings), params: {} },
-      answers: speak(pack, draft, script.fork('lines')),
+      greeting: { text: deck.draw(`hello.${archetype.id}`, archetype.greetings), params: {} },
+      answers: speak(pack, draft, deck),
+      tells: showTells(pack, draft, day, activeRules, script.fork('tells')),
     },
     scenarios.map((scenario) => scenario.id),
     brokenRules,
@@ -223,7 +248,10 @@ export function buildCase(pack: ContentPack, request: CaseRequest): GameCase {
 export function buildStoryCase(
   pack: ContentPack,
   story: StoryDef,
-  request: Pick<CaseRequest, 'id' | 'day' | 'seed' | 'activeRules'>,
+  request: Pick<CaseRequest, 'id' | 'day' | 'seed' | 'activeRules' | 'deck'> & {
+    /** How earlier story people were judged. */
+    readonly past: Readonly<Record<string, boolean>>;
+  },
 ): GameCase {
   const rng = createRng(request.seed);
   const draft: Draft = {
@@ -243,7 +271,9 @@ export function buildStoryCase(
   for (const [question, { claim, line }] of Object.entries(story.answers)) {
     draft.answers[question] = { claim: compute(claim, draft, pack, rng), line };
   }
-  const answers = speak(pack, draft, rng);
+  const { sequel } = story;
+  const greeting = sequel && sequel.of in request.past ? sequel[request.past[sequel.of] ? 'good' : 'bad'] : story.greeting;
+  const answers = speak(pack, draft, request.deck);
   answers[pack.mood.question] = { text: story.moodLine, params: {} };
   return finish(
     pack,
@@ -256,8 +286,9 @@ export function buildStoryCase(
       name: story.name,
       look: story.look,
       lookSeed: 7,
-      greeting: { text: story.greeting, params: {} },
+      greeting: { text: greeting, params: {} },
       answers,
+      tells: {},
     },
     [],
     story.breaks.filter((ruleId) => request.activeRules.includes(ruleId)),

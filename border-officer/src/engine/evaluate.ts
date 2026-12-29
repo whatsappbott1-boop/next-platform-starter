@@ -168,6 +168,17 @@ export function heaviestDecision(pack: ContentPack, decisions: readonly string[]
     }).id;
 }
 
+/** Checks a single condition that is not a rule, e.g. whether an answer is a lie. */
+export function holds(
+  pack: ContentPack,
+  condition: Condition,
+  evidence: Evidence,
+  activeRules: readonly string[],
+): boolean {
+  const findings = findViolations(pack, evidence, activeRules);
+  return check(condition, { pack, evidence, brokenTags: brokenTags(pack, findings) }).met;
+}
+
 export interface Solution {
   readonly decision: string;
   readonly findings: readonly Finding[];

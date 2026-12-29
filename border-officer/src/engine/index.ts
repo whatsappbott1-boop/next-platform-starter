@@ -1,6 +1,7 @@
 export * from './types';
 export * from './rng';
 export * from './evaluate';
+export * from './lines';
 export * from './days';
 export * from './caseBuilder';
 export * from './planner';

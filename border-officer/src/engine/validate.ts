@@ -34,6 +34,8 @@ export function validateContent(pack: ContentPack): string[] {
     story: pack.stories,
     upgrade: pack.upgrades,
     'guide step': pack.guide,
+    circular: pack.circulars,
+    decoration: pack.decorations,
   })) {
     for (const id of duplicates(ids(list))) problems.push(`Duplicate ${name} "${id}"`);
   }
@@ -146,8 +148,37 @@ export function validateContent(pack: ContentPack): string[] {
     }
   }
 
+  for (const [question, lie] of Object.entries(pack.tells.lies)) {
+    expect(questionIds.has(question), `Tells: unknown question "${question}"`);
+    checkCondition(lie, 'Tells');
+  }
+  for (const circular of pack.circulars) {
+    for (const ruleId of [...(circular.suspends ?? []), ...(circular.focus ? [circular.focus] : [])]) {
+      expect(ruleIds.has(ruleId), `Circular "${circular.id}": unknown rule "${ruleId}"`);
+    }
+    expect(
+      circular.focus === undefined || !circular.suspends?.includes(circular.focus),
+      `Circular "${circular.id}" suspends the rule it is about`,
+    );
+  }
+  for (const { day, slot, story } of pack.visits) {
+    expect(day > pack.days.length, `Visit of "${story}" on day ${day}: use the day itself for written days`);
+    expect(slot >= 0 && slot < pack.economy.casesPerShift, `Visit of "${story}": slot ${slot} does not exist`);
+    expect(
+      pack.stories.some((entry) => entry.id === story),
+      `Visit on day ${day}: unknown story "${story}"`,
+    );
+  }
+
   for (const story of pack.stories) {
     const where = `Story "${story.id}"`;
+    if (story.sequel) {
+      const { of } = story.sequel;
+      expect(
+        pack.stories.some((entry) => entry.id === of && !entry.sequel),
+        `${where}: is the sequel of unknown story "${of}"`,
+      );
+    }
     expect(
       pack.archetypes.some((archetype) => archetype.id === story.archetype),
       `${where}: unknown archetype "${story.archetype}"`,

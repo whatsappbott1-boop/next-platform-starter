@@ -127,6 +127,8 @@ export interface QuestionDef {
    * Every reply must make its claim recognisable.
    */
   readonly lines: Readonly<Record<string, readonly string[]>>;
+  /** Name under which a reply receives the claimed value. Defaults to `claim`. */
+  readonly param?: string;
 }
 
 export interface DecisionDef {
@@ -141,6 +143,8 @@ export interface RuleDef {
   readonly tags: readonly string[];
   /** Part of the desk that holds the proof. Used by hints. */
   readonly station: string;
+  /** How often the rule is broken compared with the others. Defaults to 1. */
+  readonly weight?: number;
   readonly brokenWhen: Condition;
 }
 
@@ -174,6 +178,8 @@ export interface ScenarioDef {
 
 export interface StoryDef {
   readonly id: string;
+  /** A second visit. The greeting depends on how the first one was judged. */
+  readonly sequel?: { readonly of: string; readonly good: string; readonly bad: string };
   readonly archetype: string;
   readonly name: string;
   readonly look: Readonly<Record<string, string>>;
@@ -194,6 +200,38 @@ export interface DayDef {
   readonly itemCount: readonly [number, number];
   readonly comboChance: number;
   readonly fixed: readonly { readonly slot: number; readonly story: string }[];
+}
+
+/** A temporary order that changes one day after the written ones. */
+export interface CircularDef {
+  readonly id: string;
+  /** Rules that do not count today. */
+  readonly suspends?: readonly string[];
+  /** A rule that is broken more often today. */
+  readonly focus?: string;
+  readonly guilty?: DayDef['guilty'];
+  /** Multiplies the pay for a right decision. */
+  readonly pay?: number;
+}
+
+/** Something that only looks nice. Never changes the game. */
+export interface DecorationDef {
+  readonly id: string;
+  readonly cost: number;
+}
+
+/**
+ * Body language while answering. More likely with a lie, but honest people do it as well:
+ * a tell says where to look, never what is true. It is not part of the evidence.
+ */
+export interface TellsDef {
+  readonly firstDay: number;
+  readonly lying: number;
+  readonly honest: number;
+  /** When the answer to a question is a lie. */
+  readonly lies: Readonly<Record<string, Condition>>;
+  /** One shared pool, so the words never give the truth away. */
+  readonly lines: readonly string[];
 }
 
 export interface UpgradeDef {
@@ -218,6 +256,10 @@ export interface EconomyDef {
   /** Every shift begins with at least this much reputation. */
   readonly minShiftReputation: number;
   readonly correct: { readonly money: number; readonly reputation: number };
+  /** From this day on a right decision is expected and earns less reputation. */
+  readonly veteran: { readonly fromDay: number; readonly reputation: number };
+  /** Extra share of the pay for ending a shift with at least this much reputation. */
+  readonly trust: { readonly from: number; readonly rate: number };
   readonly wrong: {
     /** An innocent person was punished. */
     readonly accusedInnocent: { readonly money: number; readonly reputation: number };
@@ -231,6 +273,7 @@ export interface EconomyDef {
     readonly firstDay: number;
     readonly secondChancesPerShift: number;
     readonly hintsPerCase: number;
+    readonly hintsPerShift: number;
   };
 }
 
@@ -268,9 +311,15 @@ export interface ContentPack {
   readonly days: readonly DayDef[];
   /** Template for every day after the last one. */
   readonly afterLastDay: Omit<DayDef, 'day' | 'newRule' | 'fixed'>;
+  /** Orders for the days after the last one. Each is used once before any returns. */
+  readonly circulars: readonly CircularDef[];
+  /** Story people who come back after the last written day. */
+  readonly visits: readonly { readonly day: number; readonly slot: number; readonly story: string }[];
+  readonly decorations: readonly DecorationDef[];
   readonly upgrades: readonly UpgradeDef[];
   readonly economy: EconomyDef;
   readonly mood: MoodDef;
+  readonly tells: TellsDef;
   readonly guide: readonly GuideStep[];
   readonly pools: Readonly<Record<string, readonly string[]>>;
   readonly tables: Readonly<Record<string, Readonly<Record<string, Value>>>>;
@@ -307,6 +356,8 @@ export interface GameCase {
   readonly mood: number;
   readonly greeting: Line;
   readonly answers: Readonly<Record<string, Line>>;
+  /** Text id of what the person did while answering, by question. A reason to look, not evidence. */
+  readonly tells: Readonly<Record<string, string>>;
   readonly evidence: Evidence;
   /** What the author of the case intended. Never shown to the evaluator. */
   readonly truth: {
@@ -365,6 +416,19 @@ export type ShiftAction =
   | { readonly type: 'charge' }
   | { readonly type: 'next' };
 
+/** One wrong decision, kept so that the player can learn from it after the shift. */
+export interface MistakeNote {
+  readonly name: string;
+  readonly archetypeId: string;
+  readonly storyId: string | null;
+  readonly lookSeed: number;
+  readonly kind: MistakeKind;
+  readonly decision: string;
+  readonly correctDecision: string;
+  /** The rule that settled the case. `null` when nothing was wrong. */
+  readonly ruleId: string | null;
+}
+
 export interface ShiftSummary {
   readonly day: number;
   readonly failed: boolean;
@@ -372,10 +436,12 @@ export interface ShiftSummary {
   readonly total: number;
   readonly earnings: number;
   readonly speedBonus: number;
+  readonly trustBonus: number;
   readonly reputationBefore: number;
   readonly reputationAfter: number;
   readonly elapsedMs: number;
   readonly doubled: boolean;
+  readonly mistakes: readonly MistakeNote[];
 }
 
 export interface Career {
@@ -386,6 +452,7 @@ export interface Career {
   readonly money: number;
   readonly reputation: number;
   readonly upgrades: Readonly<Record<string, number>>;
+  readonly decorations: readonly string[];
   /** Whether each story person was judged correctly. */
   readonly stories: Readonly<Record<string, boolean>>;
   readonly guideDone: boolean;

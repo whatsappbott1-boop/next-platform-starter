@@ -1,5 +1,5 @@
 import { pack } from '@/content';
-import { specials } from '@/content/stories';
+import { sequels, specials } from '@/content/stories';
 import { buildShiftCases, solve, activeRules } from '@/engine';
 
 import { createTranslator, dictionaries } from '..';
@@ -12,14 +12,15 @@ const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((mat
 
 /** Every key that the game builds from data at run time. */
 function keysFromData(): string[] {
-  const { archetypes, decisions, documents, guide, items, pools, questions, rules, scenarios, tables, upgrades } = pack;
+  const { archetypes, circulars, decisions, decorations, documents, guide, items, pools, questions, rules, scenarios, tables, tells, upgrades } = pack;
   const texts = [
     ...questions.flatMap(({ lines }) => Object.values(lines).flat()),
     ...pack.mood.calmLines,
     ...pack.mood.nervousLines,
     ...archetypes.flatMap(({ greetings }) => greetings),
     ...scenarios.flatMap(({ ops }) => ops.flatMap((op) => ('setAnswer' in op && op.line ? [op.line] : []))),
-    ...pack.stories.flatMap((story) => [story.greeting, story.moodLine, ...Object.values(story.answers).map(({ line }) => line)]),
+    ...tells.lines,
+    ...pack.stories.flatMap((story) => [...(story.sequel ? [story.sequel.good, story.sequel.bad] : [story.greeting]), story.moodLine, ...Object.values(story.answers).map(({ line }) => line)]),
   ];
   return [
     ...texts,
@@ -36,8 +37,13 @@ function keysFromData(): string[] {
     ...Object.keys(tables).map((id) => `table.${id}`),
     ...Object.keys(pack.world).map((id) => `world.${id}`),
     ...[0, 1, 2, 3].map((level) => `mood.${level}`),
-    ...[...pack.days.map(({ day }) => String(day)), 'more'].flatMap((day) => [`day.${day}.title`, `day.${day}.memo`]),
-    ...specials.flatMap(({ id }) => ['title', 'good', 'bad'].map((part) => `story.${id}.${part}`)),
+    'note.honest_tell',
+    ...['docs', 'bag', 'talk'].map((station) => `hint.clear.${station}`),
+    ...pack.days.flatMap(({ day }) => [`day.${day}.title`, `day.${day}.memo`]),
+    ...circulars.flatMap(({ id }) => [`circular.${id}.title`, `circular.${id}.text`]),
+    ...decorations.flatMap(({ id }) => [`decor.${id}.name`, `decor.${id}.text`]),
+    ...specials.map(({ id }) => `souvenir.${id}`),
+    ...[...specials, ...sequels].flatMap(({ id }) => ['title', 'good', 'bad'].map((part) => `story.${id}.${part}`)),
     ...upgrades.flatMap(({ id, levels }) => [
       `upgrade.${id}.name`,
       `upgrade.${id}.text`,
@@ -89,12 +95,15 @@ describe('texts', () => {
 
 describe.each(['tr', 'en'] as const)('spoken lines and documents (%s)', (language) => {
   const translator = createTranslator(language);
-  const people = Array.from({ length: 48 }, (_, seed) => buildShiftCases(pack, 1 + (seed % 16), seed)).flat();
+  const people = Array.from({ length: 54 }, (_, seed) => buildShiftCases(pack, 1 + (seed % 27), seed)).flat();
 
   it('have no holes', () => {
     const holes: string[] = [];
     for (const person of people) {
-      const lines = [person.greeting, ...Object.values(person.answers)].map((line) => translator.say(line));
+      const lines = [
+        ...[person.greeting, ...Object.values(person.answers)].map((line) => translator.say(line)),
+        ...Object.values(person.tells).map((tell) => translator.content(tell)),
+      ];
       const values = Object.entries(person.evidence.documents).flatMap(([doc, fields]) =>
         Object.entries(fields).map(([field, value]) => formatValue(translator, fieldFormat(pack, doc, field), field, value)),
       );

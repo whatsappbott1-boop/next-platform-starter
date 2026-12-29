@@ -83,6 +83,7 @@ export const baseline: ContentPack['baseline'] = {
     },
   },
   answers: {
+    origin: { var: 'country' },
     purpose: { var: 'purpose' },
     stay: { var: 'stay' },
     contents: { value: 'deny' },

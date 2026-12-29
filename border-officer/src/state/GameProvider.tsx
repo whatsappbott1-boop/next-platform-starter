@@ -4,6 +4,7 @@ import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNod
 import { pack } from '@/content';
 import { createTranslator, deviceLanguage, type Translator } from '@/i18n';
 import { createAds } from '@/services/ads/createAds';
+import { createDeviceAudio, type SoundId } from '@/services/audio';
 import { buzz, type Buzz } from '@/services/haptics';
 import { createPurchases } from '@/services/purchases';
 
@@ -17,6 +18,7 @@ export function createDeviceStore(): GameStore {
     storage: AsyncStorage,
     ads: createAds(),
     purchases: createPurchases(AsyncStorage),
+    audio: createDeviceAudio(),
     entropy: () => Date.now() + Math.random(),
   });
 }
@@ -41,7 +43,26 @@ export function useTranslator(): Translator {
   return useMemo(() => createTranslator(chosen ?? deviceLanguage()), [chosen]);
 }
 
-export function useBuzz(): (kind: Buzz) => void {
-  const enabled = useGame((state) => state.settings.haptics);
-  return useMemo(() => (enabled ? buzz : () => {}), [enabled]);
+const vibrations: Partial<Record<SoundId, Buzz>> = {
+  tap: 'tap',
+  paper: 'tap',
+  stamp: 'tap',
+  correct: 'success',
+  wrong: 'error',
+  coin: 'success',
+};
+
+/** Answers the player's finger with a sound and a vibration, as far as the settings allow. */
+export function useFeedback(): (event: SoundId) => void {
+  const { audio } = useStore();
+  const sound = useGame((state) => state.settings.sound);
+  const haptics = useGame((state) => state.settings.haptics);
+  return useMemo(
+    () => (event) => {
+      const vibration = vibrations[event];
+      if (haptics && vibration) buzz(vibration);
+      if (sound) audio.play(event);
+    },
+    [audio, haptics, sound],
+  );
 }

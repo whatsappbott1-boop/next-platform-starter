@@ -1,21 +1,47 @@
 import { findRule } from './evaluate';
-import type { ContentPack, DayDef } from './types';
+import { createRng, hashSeed } from './rng';
+import type { CircularDef, ContentPack, DayDef } from './types';
 
 export function lastDay(pack: ContentPack): number {
   return pack.days.length;
 }
 
-/** Days after the last written one keep every rule and introduce nothing new. */
-export function getDay(pack: ContentPack, day: number): DayDef {
-  return (
-    pack.days.find((entry) => entry.day === day) ?? { ...pack.afterLastDay, day, newRule: null, fixed: [] }
-  );
+/**
+ * The temporary order of a day after the last written one. It depends on the day alone, so
+ * everything that knows the day also knows today's rules. All orders are used before one returns.
+ */
+export function circularOn(pack: ContentPack, day: number): CircularDef | null {
+  const turn = day - lastDay(pack) - 1;
+  const { circulars } = pack;
+  if (turn < 0 || circulars.length === 0) return null;
+  const round = Math.floor(turn / circulars.length);
+  const deck = (index: number) => createRng(hashSeed(pack.id, 'circulars', index)).shuffle(circulars);
+  const order = deck(round);
+  // Never the same order on two days in a row, also when a new round begins.
+  if (round > 0 && order.length > 1 && order[0] === deck(round - 1).at(-1)) order.push(...order.splice(0, 1));
+  return order[turn % circulars.length] ?? null;
 }
 
+/** Days after the last written one keep the rules and introduce nothing new. */
+export function getDay(pack: ContentPack, day: number): DayDef {
+  const written = pack.days.find((entry) => entry.day === day);
+  if (written) return written;
+  const circular = circularOn(pack, day);
+  return {
+    ...pack.afterLastDay,
+    ...(circular?.guilty ? { guilty: circular.guilty } : {}),
+    day,
+    newRule: null,
+    fixed: pack.visits.filter((visit) => visit.day === day),
+  };
+}
+
+/** Rules that have been introduced and that no temporary order suspends today. */
 export function activeRules(pack: ContentPack, day: number): string[] {
+  const suspended = circularOn(pack, day)?.suspends ?? [];
   return pack.days
     .filter((entry) => entry.day <= day)
-    .flatMap((entry) => (entry.newRule ? [entry.newRule] : []));
+    .flatMap((entry) => (entry.newRule && !suspended.includes(entry.newRule) ? [entry.newRule] : []));
 }
 
 /** Decisions that some active rule can lead to. The others stay locked in the interface. */

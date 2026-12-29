@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import type { RewardOutcome } from '@/services/ads/types';
 import { useGame, useTranslator } from '@/state/GameProvider';
+import { rewardsAreFree } from '@/state/gameStore';
 
 import { Button } from './Button';
 import { Text } from './Text';
@@ -15,10 +16,10 @@ interface RewardOfferProps {
   readonly testID: string;
 }
 
-/** An optional reward for watching an ad. Says plainly what happened when there is no reward. */
+/** An optional reward, usually for watching an ad. Says plainly what happened when there is no reward. */
 export function RewardOffer({ title, text, onWatch, testID }: RewardOfferProps) {
   const { t } = useTranslator();
-  const adFree = useGame((state) => state.adFree);
+  const free = useGame(rewardsAreFree);
   const [problem, setProblem] = useState<'dismissed' | 'unavailable' | null>(null);
 
   const watch = async () => {
@@ -35,10 +36,15 @@ export function RewardOffer({ title, text, onWatch, testID }: RewardOfferProps) 
       <Text variant="small" center>
         {text}
       </Text>
+      {!free && (
+        <Text variant="small" color={colors.inkSoft} center>
+          {t('offer.how')}
+        </Text>
+      )}
       <Button
         tone="reward"
-        icon={adFree ? 'check' : 'play'}
-        label={t(adFree ? 'offer.free' : 'offer.watch')}
+        icon={free ? 'check' : 'play'}
+        label={t(free ? 'offer.free' : 'offer.watch')}
         onPress={() => void watch()}
         testID={testID}
       />

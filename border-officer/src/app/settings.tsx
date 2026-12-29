@@ -6,6 +6,7 @@ import { languages } from '@/i18n';
 import { useGame, useStore, useTranslator } from '@/state/GameProvider';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
+import { Columns } from '@/ui/Columns';
 import { Dialog } from '@/ui/Dialog';
 import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
@@ -55,6 +56,7 @@ export default function SettingsScreen() {
   const router = useRouter();
   const settings = useGame((state) => state.settings);
   const adFree = useGame((state) => state.adFree);
+  const child = useGame((state) => state.ageGroup === 'child');
   const removeAds = useGame((state) => state.removeAds);
   const [asking, setAsking] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -84,75 +86,86 @@ export default function SettingsScreen() {
       testID="settings"
       header={<TopBar title={t('settings.title')} onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}
     >
-      <Card>
-        <Text variant="strong">{t('settings.language')}</Text>
-        <View style={styles.row} accessibilityRole="radiogroup">
-          {languages.map(({ id, label }) => {
-            const selected = id === language;
-            return (
-              <Pressable
-                key={id}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: selected }}
-                aria-checked={selected}
-                accessibilityLabel={label}
-                onPress={() => store.changeSettings({ language: id })}
-                style={[styles.language, selected && styles.languageOn]}
-                testID={`language-${id}`}
-              >
-                <Text variant="strong" color={selected ? '#FFFFFF' : colors.ink}>
-                  {label}
+      <Columns
+        left={
+          <Card>
+            <Text variant="strong">{t('settings.language')}</Text>
+            <View style={styles.row} accessibilityRole="radiogroup">
+              {languages.map(({ id, label }) => {
+                const selected = id === language;
+                return (
+                  <Pressable
+                    key={id}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: selected }}
+                    aria-checked={selected}
+                    accessibilityLabel={label}
+                    onPress={() => store.changeSettings({ language: id })}
+                    style={[styles.language, selected && styles.languageOn]}
+                    testID={`language-${id}`}
+                  >
+                    <Text variant="strong" color={selected ? '#FFFFFF' : colors.ink}>
+                      {label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Toggle label={t('settings.sound')} value={settings.sound} onChange={(sound) => store.changeSettings({ sound })} testID="toggle-sound" />
+            <Toggle label={t('settings.music')} value={settings.music} onChange={(music) => store.changeSettings({ music })} testID="toggle-music" />
+            <Toggle label={t('settings.haptics')} value={settings.haptics} onChange={(haptics) => store.changeSettings({ haptics })} testID="toggle-haptics" />
+            <Toggle
+              label={t('settings.timer')}
+              text={t('settings.timer.text')}
+              value={settings.timer}
+              onChange={(timer) => store.changeSettings({ timer })}
+              testID="toggle-timer"
+            />
+          </Card>
+        }
+        right={
+          <>
+            {!child && (
+              <Card>
+                <Text variant="strong">{t('settings.ads')}</Text>
+                <Text variant="small" color={colors.inkSoft}>
+                  {t('settings.ads.text')}
                 </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-        <Toggle label={t('settings.haptics')} value={settings.haptics} onChange={(haptics) => store.changeSettings({ haptics })} testID="toggle-haptics" />
-        <Toggle
-          label={t('settings.timer')}
-          text={t('settings.timer.text')}
-          value={settings.timer}
-          onChange={(timer) => store.changeSettings({ timer })}
-          testID="toggle-timer"
-        />
-      </Card>
-
-      <Card>
-        <Text variant="strong">{t('settings.ads')}</Text>
-        <Text variant="small" color={colors.inkSoft}>
-          {t('settings.ads.text')}
-        </Text>
-        {hasPrivacy && (
-          <Button tone="secondary" label={t('settings.ads.privacy')} onPress={() => void store.ads.openPrivacyOptions()} testID="ad-privacy" />
-        )}
-        {adFree && (
-          <Text variant="strong" color={colors.good} testID="ad-free">
-            {t('settings.noads.owned')}
-          </Text>
-        )}
-        {!adFree && removeAds && (
-          <View style={styles.shop}>
-            <Text variant="strong">{t('settings.noads')}</Text>
-            <Text variant="small" color={colors.inkSoft}>
-              {t('settings.noads.text')}
-            </Text>
-            <Button label={t('settings.noads.buy', { price: removeAds.price })} onPress={() => void buy()} testID="buy-remove-ads" />
-            <Button tone="secondary" label={t('settings.noads.restore')} onPress={() => void restore()} testID="restore" />
-            {message && (
-              <Text variant="small" center accessibilityLiveRegion="polite">
-                {message}
-              </Text>
+                {hasPrivacy && (
+                  <Button tone="secondary" label={t('settings.ads.privacy')} onPress={() => void store.ads.openPrivacyOptions()} testID="ad-privacy" />
+                )}
+                {adFree && (
+                  <Text variant="strong" color={colors.good} testID="ad-free">
+                    {t('settings.noads.owned')}
+                  </Text>
+                )}
+                {!adFree && removeAds && (
+                  <View style={styles.shop}>
+                    <Text variant="strong">{t('settings.noads')}</Text>
+                    <Text variant="small" color={colors.inkSoft}>
+                      {t('settings.noads.text')}
+                    </Text>
+                    <Button label={t('settings.noads.buy', { price: removeAds.price })} onPress={() => void buy()} testID="buy-remove-ads" />
+                    <Button tone="secondary" label={t('settings.noads.restore')} onPress={() => void restore()} testID="restore" />
+                    {message && (
+                      <Text variant="small" center accessibilityLiveRegion="polite">
+                        {message}
+                      </Text>
+                    )}
+                  </View>
+                )}
+              </Card>
             )}
-          </View>
-        )}
-      </Card>
-
-      <Card>
-        <Text variant="small" color={colors.inkSoft}>
-          {t('settings.offline')}
-        </Text>
-        <Button tone="danger" label={t('settings.reset')} onPress={() => setAsking(true)} testID="reset" />
-      </Card>
+            <Card>
+              <Text variant="small" color={colors.inkSoft}>
+                {t('settings.offline')}
+              </Text>
+              <Button tone="secondary" label={t('settings.privacy')} onPress={() => router.push('/privacy')} testID="privacy-policy" />
+              <Button tone="danger" label={t('settings.reset')} onPress={() => setAsking(true)} testID="reset" />
+            </Card>
+          </>
+        }
+      />
 
       {asking && (
         <Dialog title={t('settings.reset.title')} text={t('settings.reset.text')} onClose={() => setAsking(false)}>

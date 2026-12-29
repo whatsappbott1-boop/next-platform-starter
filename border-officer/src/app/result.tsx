@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { canTakeSecondChance, currentCase } from '@/engine';
-import { useBuzz, useGame, useStore, useTranslator } from '@/state/GameProvider';
+import { useFeedback, useGame, useStore, useTranslator } from '@/state/GameProvider';
 import { Backdrop } from '@/ui/art/Backdrop';
 import { Glyph } from '@/ui/art/Glyph';
 import { iconShapes } from '@/ui/art/iconShapes';
@@ -25,7 +25,7 @@ export default function ResultScreen() {
   const { pack } = store;
   const { t } = useTranslator();
   const router = useRouter();
-  const buzz = useBuzz();
+  const feedback = useFeedback();
   const shift = useGame((state) => state.shift);
   const paidOut = useGame((state) => state.career.lastSummary !== null);
   const [accepted, setAccepted] = useState(false);
@@ -34,8 +34,8 @@ export default function ResultScreen() {
   const verdict = shift?.phase === 'verdict' ? shift.verdicts.at(-1) : undefined;
   const correct = verdict?.correct;
   useEffect(() => {
-    if (correct !== undefined) buzz(correct ? 'success' : 'error');
-  }, [buzz, correct]);
+    if (correct !== undefined) feedback(correct ? 'correct' : 'wrong');
+  }, [feedback, correct]);
 
   if (!shift || !verdict) {
     return (
