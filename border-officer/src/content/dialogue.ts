@@ -11,6 +11,8 @@ export const questions: readonly QuestionDef[] = [
     lines: Object.fromEntries((pools['purposes'] ?? []).map((id) => [id, variants(`say.purpose.${id}`, 5)])),
   },
   { id: 'stay', lines: { '*': variants('say.stay', 14) } },
+  // Only for two people traveling together.
+  { id: 'companion', lines: { '*': variants('say.companion', 8) } },
   { id: 'contents', lines: { deny: variants('say.deny', 14), admit: variants('say.admit', 10) } },
   { id: 'nerves', lines: {} },
 ];

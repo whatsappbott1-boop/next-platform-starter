@@ -2,9 +2,12 @@ import { Redirect, useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { HOME, airports } from '@/content/airports';
 import { rankFor } from '@/content/ranks';
-import { canDoubleEarnings, lastDay } from '@/engine';
-import { useFeedback, useGame, useStore, useTranslator } from '@/state/GameProvider';
+import { endingOf } from '@/content/stories';
+import { canDoubleEarnings, difficultyOf, lastDay } from '@/engine';
+import { createTranslator } from '@/i18n';
+import { useFeedback, useGame, usePack, useStore, useTranslator } from '@/state/GameProvider';
 import { Glyph } from '@/ui/art/Glyph';
 import { iconShapes, type IconName } from '@/ui/art/iconShapes';
 import { Button, ButtonRow } from '@/ui/Button';
@@ -17,13 +20,15 @@ import { Money } from '@/ui/Status';
 import { Text } from '@/ui/Text';
 import { colors } from '@/ui/theme';
 import { useBack } from '@/ui/useBack';
+import { WhatsNew } from '@/ui/WhatsNew';
 
 export default function SummaryScreen() {
   const store = useStore();
-  const { pack } = store;
-  const { t, number, duration } = useTranslator();
+  const pack = usePack();
+  const { t, content, number, duration, language } = useTranslator();
   const router = useRouter();
   const career = useGame((state) => state.career);
+  const easiest = useGame((state) => difficultyOf(pack, state.settings.difficulty).penalty <= Math.min(...pack.difficulties.map(({ penalty }) => penalty)));
   const home = () => router.dismissTo('/');
   useBack(home);
   const feedback = useFeedback();
@@ -40,6 +45,8 @@ export default function SummaryScreen() {
   const { trust } = pack.economy;
   const perfect = summary.correct === summary.total;
   const graduated = !summary.failed && summary.day === lastDay(pack);
+  const ending = !summary.failed && summary.day === pack.finale?.day ? endingOf(career) : null;
+  const nextAirport = graduated && pack.id === HOME ? airports.find(({ id }) => id !== HOME) : undefined;
   const { percent, rank } = rankFor(career.totals.correct, career.totals.judged);
   const pay = summary.doubled ? summary.earnings * 2 : summary.earnings;
 
@@ -52,6 +59,7 @@ export default function SummaryScreen() {
     ...(summary.trustBonus > 0
       ? [['shield', t('summary.trust'), number(summary.trustBonus), 'summary-trust'] as const]
       : []),
+    ...(summary.pressing !== 0 ? [['talk', t('summary.pressing'), number(summary.pressing), 'summary-pressing'] as const] : []),
     ['shield', t('summary.reputation'), `${summary.reputationBefore} → ${summary.reputationAfter}`, 'summary-reputation'],
     ['clock', t('summary.time'), duration(summary.elapsedMs), 'summary-time'],
   ];
@@ -82,6 +90,11 @@ export default function SummaryScreen() {
           {t(summary.failed ? 'summary.failed' : perfect ? 'summary.perfect' : 'summary.done')}
         </Text>
         {summary.failed && <Text center>{t('summary.failed.text')}</Text>}
+        {summary.failed && !easiest && (
+          <Text variant="small" center testID="easier">
+            {t('summary.easier')}
+          </Text>
+        )}
       </View>
 
       {graduated && (
@@ -91,6 +104,25 @@ export default function SummaryScreen() {
           </Text>
           <Text color="#FFFFFF" center>
             {t('summary.career.text', { n: percent, rank: t(`rank.${rank}`) })}
+          </Text>
+          {nextAirport && (
+            <>
+              <Text variant="strong" color="#FFFFFF" center testID="airport-open">
+                {t('summary.airport', { name: createTranslator(language, nextAirport.id).t('app.airport') })}
+              </Text>
+              <Button small tone="reward" icon="globe" label={t('summary.airport.go')} onPress={() => router.push('/airports')} testID="see-airports" />
+            </>
+          )}
+        </Card>
+      )}
+
+      {ending && (
+        <Card style={styles.career}>
+          <Text variant="title" color="#FFFFFF" center testID={`ending-${ending}`}>
+            {content(`ending.${ending}.title`)}
+          </Text>
+          <Text color="#FFFFFF" center>
+            {content(`ending.${ending}.text`)}
           </Text>
         </Card>
       )}
@@ -128,12 +160,20 @@ export default function SummaryScreen() {
                 {t('offer.double.done')}
               </Text>
             )}
+            <WhatsNew mode="career" />
             <View style={styles.wallet}>
               <Money amount={career.money} />
             </View>
           </>
         }
-        right={summary.mistakes.length > 0 && <Mistakes mistakes={summary.mistakes} />}
+        right={
+          summary.mistakes.length > 0 && (
+            <Mistakes
+              mistakes={summary.mistakes}
+              onOpen={summary.recipe ? (index) => router.push({ pathname: '/replay/[index]', params: { index } }) : undefined}
+            />
+          )
+        }
       />
     </Screen>
   );

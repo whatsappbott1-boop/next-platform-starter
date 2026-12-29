@@ -1,23 +1,18 @@
 import { getLocales } from 'expo-localization';
 
-import { en } from '@/content/text/en';
-import { tr, type ContentKey } from '@/content/text/tr';
+import { texts, type ContentKey } from '@/content/text';
 import type { Line } from '@/engine';
 
+import { isLanguage, type Language } from './languages';
 import { uiEn } from './ui.en';
 import { uiTr, type UiKey } from './ui.tr';
 
-export type Language = 'tr' | 'en';
+export { languages, type Language } from './languages';
 export type Params = Readonly<Record<string, string | number>>;
 
-export const languages: readonly { readonly id: Language; readonly label: string }[] = [
-  { id: 'tr', label: 'Türkçe' },
-  { id: 'en', label: 'English' },
-];
-
 export const dictionaries: Record<Language, Readonly<Record<string, string>>> = {
-  tr: { ...uiTr, ...tr },
-  en: { ...uiEn, ...en },
+  tr: { ...uiTr, ...texts.tr },
+  en: { ...uiEn, ...texts.en },
 };
 
 const MONTHS: Record<Language, readonly string[]> = {
@@ -26,7 +21,8 @@ const MONTHS: Record<Language, readonly string[]> = {
 };
 
 export function deviceLanguage(): Language {
-  return getLocales()[0]?.languageCode === 'tr' ? 'tr' : 'en';
+  const code = getLocales()[0]?.languageCode;
+  return isLanguage(code) ? code : 'en';
 }
 
 export interface Translator {
@@ -47,9 +43,10 @@ function fill(text: string, params: Params | undefined): string {
   return params ? text.replace(/\{(\w+)\}/g, (match, name: string) => String(params[name] ?? match)) : text;
 }
 
-export function createTranslator(language: Language): Translator {
+/** Another airport may say things its own way: `polar.type.chef` comes before `type.chef`. */
+export function createTranslator(language: Language, airport = ''): Translator {
   const dictionary = dictionaries[language];
-  const lookup = (key: string, params?: Params) => fill(dictionary[key] ?? key, params);
+  const lookup = (key: string, params?: Params) => fill(dictionary[`${airport}.${key}`] ?? dictionary[key] ?? key, params);
   return {
     language,
     t: lookup,

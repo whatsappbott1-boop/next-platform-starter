@@ -49,9 +49,19 @@ export const documents: readonly DocumentDef[] = [
     id: 'form',
     fields: [
       { id: 'name', format: 'text' },
+      { id: 'companion', format: 'text' },
       { id: 'purpose', format: 'key' },
       { id: 'stay', format: 'days' },
       { id: 'declared', format: 'items' },
+    ],
+  },
+  {
+    id: 'companion',
+    fields: [
+      { id: 'name', format: 'text' },
+      { id: 'country', format: 'key' },
+      { id: 'expiry', format: 'date' },
+      { id: 'seal', format: 'seal' },
     ],
   },
   { id: 'prescription', fields: [{ id: 'items', format: 'items' }] },
@@ -89,4 +99,25 @@ export const baseline: ContentPack['baseline'] = {
     contents: { value: 'deny' },
   },
   safeTag: 'everyday',
+};
+
+/** Families arrive together: one bag and one form, but two passports and two mouths. */
+export const company: ContentPack['company'] = {
+  fromDay: 10,
+  chance: 0.15,
+  vars: [
+    ['companionFirst', { pickOther: 'firstNames', than: { var: 'firstName' } }],
+    ['companionName', { join: [{ var: 'companionFirst' }, { var: 'lastName' }] }],
+  ],
+  nameVar: 'companionName',
+  documents: {
+    companion: {
+      name: { var: 'companionName' },
+      country: { var: 'country' },
+      expiry: { sum: [{ world: 'today' }, { int: [60, 2400] }] },
+      seal: { lookup: 'seals', key: { var: 'country' } },
+    },
+    form: { companion: { var: 'companionName' } },
+  },
+  answers: { companion: { field: { doc: 'form', field: 'stay' } } },
 };

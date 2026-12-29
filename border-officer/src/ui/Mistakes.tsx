@@ -1,17 +1,24 @@
 import { StyleSheet, View } from 'react-native';
 
 import type { MistakeNote } from '@/engine';
-import { useStore, useTranslator } from '@/state/GameProvider';
+import { usePack, useTranslator } from '@/state/GameProvider';
 
 import { Traveler } from './art/Traveler';
+import { Button } from './Button';
 import { Card } from './Card';
 import { DecisionChip } from './RuleRow';
 import { Text } from './Text';
 import { colors } from './theme';
 
 /** Everybody the player misjudged, with the reason and what to look at next time. */
-export function Mistakes({ mistakes }: { readonly mistakes: readonly MistakeNote[] }) {
-  const { pack } = useStore();
+interface MistakesProps {
+  readonly mistakes: readonly MistakeNote[];
+  /** Opens the case again. Missing when the people cannot be found any more. */
+  readonly onOpen?: ((index: number) => void) | undefined;
+}
+
+export function Mistakes({ mistakes, onOpen }: MistakesProps) {
+  const pack = usePack();
   const { t, content } = useTranslator();
   const lookOf = ({ storyId, archetypeId }: MistakeNote) =>
     (pack.stories.find(({ id }) => id === storyId) ?? pack.archetypes.find(({ id }) => id === archetypeId))?.look ?? {};
@@ -39,6 +46,9 @@ export function Mistakes({ mistakes }: { readonly mistakes: readonly MistakeNote
             <Text variant="small" color={colors.violet}>
               {mistake.ruleId ? content(`rule.${mistake.ruleId}.hint`) : t('summary.mistakes.innocent')}
             </Text>
+            {onOpen && (
+              <Button small tone="secondary" icon="eye" label={t('summary.replay')} onPress={() => onOpen(mistake.index)} testID={`replay-${mistake.index}`} />
+            )}
           </View>
         </View>
       ))}

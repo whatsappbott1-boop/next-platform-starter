@@ -1,5 +1,5 @@
 import { pack } from '@/content';
-import { currentCase, newCareer, startShift } from '@/engine';
+import { currentCase, newCareer, newProfile, startShift } from '@/engine';
 import type { AdsService, RewardOutcome } from '@/services/ads/types';
 import type { AgeGroup } from '@/services/age';
 import type { AudioService } from '@/services/audio/types';
@@ -7,8 +7,18 @@ import { unavailableAds } from '@/services/ads/unavailableAds';
 import { closedShop, type PurchaseService } from '@/services/purchases';
 import type { KeyValueStorage } from '@/services/storage';
 
-import { BROKEN_SAVE_KEY, createGameStore, dropSavedShift, mustAskAge, rewardsAreFree, SAVE_KEY, type GameStore } from '../gameStore';
-import { DEFAULT_SETTINGS, parseSave, serializeSave } from '../save';
+import {
+  BROKEN_SAVE_KEY,
+  createGameStore,
+  dailyStatus,
+  dropSavedShift,
+  isDailyOpen,
+  mustAskAge,
+  rewardsAreFree,
+  SAVE_KEY,
+  type GameStore,
+} from '../gameStore';
+import { DEFAULT_SETTINGS, newSave, parseSave, serializeSave, type SaveData } from '../save';
 
 function memory(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial));
@@ -32,16 +42,18 @@ const adsThat = (outcome: RewardOutcome) => {
   return { ads, calls };
 };
 
+const calendar = { date: '2027-01-05', week: '2027-W01' };
 const silence: AudioService = { play: () => {}, setMusic: () => {} };
 
 async function open(storage: KeyValueStorage, ads: AdsService = unavailableAds, purchases: PurchaseService = closedShop) {
-  const store = createGameStore(pack, { storage, ads, purchases, audio: silence, entropy: () => 42 });
+  const store = createGameStore({ storage, ads, purchases, audio: silence, entropy: () => 42, today: () => calendar });
   await store.load();
   return store;
 }
 
+const fresh: SaveData = { ...newSave(3), career: { ...newCareer(pack, 3), day: 5, money: 120 } };
 const saveOn = (day: number, extra = {}, ageGroup: AgeGroup | null = 'adult') =>
-  serializeSave(pack, { career: { ...newCareer(pack, 3), day, ...extra }, shift: null, guide: [], settings: DEFAULT_SETTINGS, ageGroup });
+  serializeSave({ ...fresh, career: { ...newCareer(pack, 3), day, ...extra }, ageGroup });
 
 const right = (store: GameStore) => {
   const { shift } = store.getState();
@@ -118,7 +130,7 @@ describe('progress', () => {
     store.changeSettings({ language: 'en', timer: false });
     store.beginShift();
     store.resetCareer();
-    expect(store.getState()).toMatchObject({ career: { day: 1, money: 0 }, shift: null, settings: { language: 'en', timer: false } });
+    expect(store.getState()).toMatchObject({ career: { day: 1, money: 0 }, careers: {}, shift: null, settings: { language: 'en', timer: false } });
   });
 });
 
@@ -137,39 +149,45 @@ describe('a shift that breaks the game', () => {
 });
 
 describe('save files', () => {
-  const career = { ...newCareer(pack, 3), day: 5, money: 120 };
-  const base = { career, shift: null, guide: [], settings: DEFAULT_SETTINGS, ageGroup: null };
+  const { career } = fresh;
 
   it('stay small and rebuild the same people', () => {
     const shift = startShift(pack, career);
-    const raw = serializeSave(pack, { ...base, shift });
+    const raw = serializeSave({ ...fresh, shift });
     expect(raw.length).toBeLessThan(2_000);
-    expect(parseSave(pack, raw)?.shift).toEqual(shift);
+    expect(parseSave(raw)?.shift).toEqual(shift);
   });
 
   it('of the first version still open, with everything new at its start', () => {
-    const old = JSON.parse(serializeSave(pack, { ...base, career: { ...career, decorations: ['mug'] } }));
-    delete old.career.decorations;
-    delete old.ageGroup;
+    const old = JSON.parse(serializeSave({ ...fresh, career: { ...career, decorations: ['mug'] } }));
+    for (const key of ['decorations', 'paints', 'wall', 'floor', 'orders']) delete old.career[key];
+    for (const key of ['ageGroup', 'versions', 'airport', 'careers', 'parked', 'profile']) delete old[key];
+    old.packVersion = 1;
     old.settings = { language: 'en', haptics: false, timer: true };
     old.career.lastSummary = { day: 4, correct: 7, total: 8, failed: false, earnings: 200, speedBonus: 20, reputationChange: 5, averageMs: 21_000, doubled: false };
-    const save = parseSave(pack, JSON.stringify(old));
-    expect(save).toMatchObject({ career: { day: 5, money: 120, decorations: [] }, ageGroup: null });
+    const save = parseSave(JSON.stringify(old));
+    expect(save).toMatchObject({
+      airport: 'border-officer',
+      career: { day: 5, money: 120, decorations: [], wall: 'lilac', floor: 'oak', orders: {}, lastSummary: null },
+      ageGroup: null,
+      profile: newProfile(),
+    });
     expect(save?.settings).toEqual({ ...DEFAULT_SETTINGS, language: 'en', haptics: false });
   });
 
   it('drop a running shift when the content has changed', () => {
-    const raw = serializeSave({ ...pack, version: pack.version + 1 }, { ...base, shift: startShift(pack, career) });
-    expect(parseSave(pack, raw)).toMatchObject({ career: { day: 5, money: 120 }, shift: null });
+    const save = JSON.parse(serializeSave({ ...fresh, shift: startShift(pack, career) }));
+    save.versions[pack.id] -= 1;
+    expect(parseSave(JSON.stringify(save))).toMatchObject({ career: { day: 5, money: 120 }, shift: null });
   });
 
   it('are refused or repaired when they make no sense', () => {
     const edit = (change: (save: Record<string, Record<string, unknown>>) => void) => {
-      const save = JSON.parse(serializeSave(pack, { ...base, shift: startShift(pack, career) }));
+      const save = JSON.parse(serializeSave({ ...fresh, shift: startShift(pack, career) }));
       change(save);
-      return parseSave(pack, JSON.stringify(save));
+      return parseSave(JSON.stringify(save));
     };
-    for (const raw of ['', 'null', '[]', '{}', '{"schema":2}']) expect(parseSave(pack, raw)).toBeNull();
+    for (const raw of ['', 'null', '[]', '{}', '{"schema":2}']) expect(parseSave(raw)).toBeNull();
     expect(edit((save) => (save['career'] = { ...save['career'], day: 'x' }))).toBeNull();
     expect(edit((save) => (save['career'] = { ...save['career'], money: -5 }))).toBeNull();
     expect(edit((save) => (save['career'] = { ...save['career'], reputation: 900, upgrades: { xray: 77, rocket: 1 } }))?.career).toMatchObject({
@@ -178,7 +196,7 @@ describe('save files', () => {
     });
     expect(edit((save) => (save['shift'] = { ...save['shift'], index: 6 }))?.shift).toBeNull();
     expect(edit((save) => (save['shift'] = { ...save['shift'], day: 4 }))?.shift).toBeNull();
-    expect(edit((save) => (save['settings'] = { language: 'de', haptics: 1 }))?.settings).toEqual(DEFAULT_SETTINGS);
+    expect(edit((save) => (save['settings'] = { language: 'xx', haptics: 1, difficulty: 'nightmare' }))?.settings).toEqual(DEFAULT_SETTINGS);
   });
 });
 
@@ -201,15 +219,15 @@ describe('ads', () => {
   it('need the age first, which is asked once and only where ads are near', async () => {
     const { storage } = memory({ [SAVE_KEY]: saveOn(2, {}, null) });
     const store = await open(storage);
-    expect(mustAskAge(pack, store.getState())).toBe(false);
+    expect(mustAskAge(store.getState())).toBe(false);
     finishShift(store);
-    expect(mustAskAge(pack, store.getState())).toBe(true);
+    expect(mustAskAge(store.getState())).toBe(true);
     store.setAgeGroup('child');
     store.resetCareer();
     await store.flush();
     const again = await open(storage);
     expect(again.getState()).toMatchObject({ ageGroup: 'child', career: { day: 1 } });
-    expect(mustAskAge(pack, { ...again.getState(), career: { ...newCareer(pack, 1), day: 5 } })).toBe(false);
+    expect(mustAskAge({ ...again.getState(), career: { ...newCareer(pack, 1), day: 5 } })).toBe(false);
   });
 
   it('never start for children, who get the rewards without them', async () => {
@@ -315,5 +333,103 @@ describe('the tutorial', () => {
     store.decide('seize', 20_000);
     store.next();
     expect(right(store)).toBe('pass');
+  });
+});
+
+describe('the daily shift', () => {
+  const finishDaily = (store: GameStore) => {
+    store.beginDaily();
+    do store.decide(right(store), 25_000);
+    while (store.next() === 'desk');
+  };
+
+  it('opens on day eight, can be played once a date and survives closing the app', async () => {
+    const { storage } = memory({ [SAVE_KEY]: saveOn(7) });
+    const early = await open(storage);
+    early.beginDaily();
+    expect(early.getState().shift).toBeNull();
+    expect(isDailyOpen(early.getState())).toBe(false);
+
+    const later = memory({ [SAVE_KEY]: saveOn(9, { money: 100 }) }).storage;
+    let store = await open(later);
+    store.beginDaily();
+    store.decide(right(store), 20_000);
+    store.next();
+    await store.flush();
+    const { shift } = store.getState();
+    store = await open(later);
+    expect(store.getState().shift).toEqual(shift);
+    expect(dailyStatus(store.getState())).toBe('running');
+    do store.decide(right(store), 25_000);
+    while (store.next() === 'desk');
+    expect(store.getState()).toMatchObject({
+      shift: null,
+      finished: 'daily',
+      career: { day: 9, money: 100 + 8 * pack.daily.pay },
+      profile: { daily: { date: calendar.date, summary: { correct: 8 } }, counters: { dailies: 1 } },
+    });
+    expect(dailyStatus(store.getState())).toBe('done');
+    store.beginDaily();
+    expect(store.getState().shift).toBeNull();
+    await store.flush();
+    expect(dailyStatus((await open(later)).getState())).toBe('done');
+  });
+
+  it('and the career shift wait for each other', async () => {
+    const { storage } = memory({ [SAVE_KEY]: saveOn(9) });
+    let store = await open(storage);
+    store.beginShift();
+    store.decide(right(store), 20_000);
+    const career = store.getState().shift;
+    store.beginDaily();
+    expect(store.getState()).toMatchObject({ shift: { mode: 'daily' }, parked: { mode: 'career' } });
+    await store.flush();
+    store = await open(storage);
+    expect(store.getState().parked).toEqual(career);
+    store.beginShift();
+    expect(store.getState()).toMatchObject({ shift: career, parked: { mode: 'daily', index: 0 } });
+    finishDaily(store);
+    expect(store.getState()).toMatchObject({ shift: null, parked: career });
+    store.beginShift();
+    expect(store.getState()).toMatchObject({ shift: career, parked: null });
+  });
+
+  it('comes back on the next day', async () => {
+    let date = '2027-01-05';
+    const { storage } = memory({ [SAVE_KEY]: saveOn(9) });
+    const store = createGameStore({
+      storage, ads: unavailableAds, purchases: closedShop, audio: silence, entropy: () => 1, today: () => ({ date, week: 'w' }),
+    });
+    await store.load();
+    finishDaily(store);
+    date = '2027-01-06';
+    store.refreshDay();
+    expect(dailyStatus(store.getState())).toBe('open');
+  });
+});
+
+describe('goals and albums', () => {
+  it('are kept in the save and survive a new career', async () => {
+    const { storage } = memory({ [SAVE_KEY]: saveOn(9) });
+    const store = await open(storage);
+    expect(store.getState().profile.week).toMatchObject({ key: calendar.week, from: 0, done: false });
+    finishShift(store);
+    const { profile } = store.getState();
+    expect(profile.album.items.length).toBeGreaterThan(5);
+    expect(profile.news?.items.length).toBeGreaterThan(5);
+    store.resetCareer();
+    await store.flush();
+    const again = (await open(storage)).getState();
+    expect(again).toMatchObject({ career: { day: 1 }, profile: { ...profile, news: null } });
+  });
+});
+
+describe('"are you sure?"', () => {
+  it('reports whether it was a good idea', async () => {
+    const store = await open(memory({ [SAVE_KEY]: saveOn(7) }).storage);
+    store.beginShift();
+    expect(typeof store.press('stay')).toBe('boolean');
+    expect(store.press('origin')).toBeNull();
+    expect(store.getState().shift?.presses).toHaveLength(1);
   });
 });

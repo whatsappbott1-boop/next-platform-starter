@@ -1,11 +1,14 @@
 import { worldOn } from './days';
-import { findRule, heaviestDecision, holds } from './evaluate';
+import { countPieces, findRule, heaviestDecision, holds } from './evaluate';
 import type { LineDeck } from './lines';
 import { createRng, type Rng } from './rng';
 import type {
   ArchetypeDef,
   CaseItem,
+  Companion,
+  CompanyDef,
   ContentPack,
+  EventDef,
   Evidence,
   GameCase,
   Line,
@@ -47,6 +50,7 @@ function compute(expr: ValueExpr, draft: Draft, pack: ContentPack, rng: Rng): Va
     return rng.pick(need(draft.pools[expr.pickOther], `pool "${expr.pickOther}"`).filter((entry) => entry !== than));
   }
   if ('int' in expr) return rng.int(expr.int[0], expr.int[1]);
+  if ('pieces' in expr) return countPieces(draft.items);
   if ('sum' in expr) return expr.sum.reduce((total, part) => total + Number(sub(part)), 0);
   if ('join' in expr) return expr.join.map((part) => String(sub(part))).join(' ');
   const key = String(sub(expr.key));
@@ -74,6 +78,12 @@ function apply(mutation: Mutation, draft: Draft, pack: ContentPack, rng: Rng): v
   }
   if ('setMood' in mutation) {
     draft.mood = mutation.setMood;
+    return;
+  }
+
+  if ('removeItem' in mutation) {
+    const gone = (itemId: string) => pack.items.some(({ id, tags }) => id === itemId && tags.includes(mutation.removeItem));
+    draft.items.splice(0, draft.items.length, ...draft.items.filter(({ itemId }) => !gone(itemId)));
     return;
   }
 
@@ -108,7 +118,9 @@ function speak(pack: ContentPack, draft: Draft, deck: LineDeck): Record<string, 
       lines[question.id] = { text, params };
       continue;
     }
-    const answer = need(draft.answers[question.id], `answer to "${question.id}"`);
+    const answer = draft.answers[question.id];
+    // Some questions are only for two people traveling together.
+    if (!answer) continue;
     if (typeof answer.claim === 'number' || typeof answer.claim === 'string') params[question.param ?? 'claim'] = answer.claim;
     const key = String(answer.claim) in question.lines ? String(answer.claim) : '*';
     lines[question.id] = {
@@ -127,7 +139,7 @@ function showTells(pack: ContentPack, draft: Draft, day: number, activeRules: re
     Object.entries(pack.tells.lies).flatMap(([question, lie]) => {
       const chance = holds(pack, lie, evidence, activeRules) ? pack.tells.lying : pack.tells.honest;
       const line = rng.pick(pack.tells.lines);
-      return rng.chance(chance) ? [[question, line]] : [];
+      return question in draft.answers && rng.chance(chance) ? [[question, line]] : [];
     }),
   );
 }
@@ -149,17 +161,31 @@ export function intendedDecision(pack: ContentPack, brokenRules: readonly string
   );
 }
 
+/** What an event hides is gone for the player and for the rules alike. */
+function hide(event: EventDef | null, evidence: Evidence): Evidence {
+  if (!event) return evidence;
+  const { bag, document } = event.hides;
+  return {
+    ...evidence,
+    items: bag ? [] : evidence.items,
+    documents: Object.fromEntries(Object.entries(evidence.documents).filter(([id]) => id !== document)),
+  };
+}
+
 function finish(
   pack: ContentPack,
   draft: Draft,
-  about: Pick<GameCase, 'id' | 'day' | 'archetypeId' | 'storyId' | 'name' | 'look' | 'lookSeed' | 'greeting' | 'answers' | 'tells'>,
+  about: Omit<GameCase, 'mood' | 'evidence' | 'truth' | 'event' | 'order'>,
+  event: EventDef | null,
   scenarios: readonly string[],
   brokenRules: readonly string[],
 ): GameCase {
   return {
     ...about,
+    event: event?.id ?? null,
+    order: null,
     mood: draft.mood,
-    evidence: evidenceOf(draft),
+    evidence: hide(event, evidenceOf(draft)),
     truth: { scenarios, brokenRules, decision: intendedDecision(pack, brokenRules) },
   };
 }
@@ -173,6 +199,9 @@ export interface CaseRequest {
   readonly scenarios: readonly ScenarioDef[];
   readonly activeRules: readonly string[];
   readonly deck: LineDeck;
+  readonly event: EventDef | null;
+  /** Traveling with somebody. */
+  readonly company: CompanyDef | null;
 }
 
 /**
@@ -182,7 +211,7 @@ export interface CaseRequest {
  * influence whether they are guilty.
  */
 export function buildCase(pack: ContentPack, request: CaseRequest): GameCase {
-  const { archetype, scenarios, activeRules, day, seed, deck } = request;
+  const { archetype, scenarios, activeRules, day, seed, deck, event, company } = request;
   const root = createRng(seed);
   const person = root.fork('person');
   const script = root.fork('script');
@@ -208,6 +237,24 @@ export function buildCase(pack: ContentPack, request: CaseRequest): GameCase {
   }
   const packed = person.shuffle(archetype.items).slice(0, person.int(request.itemCount[0], request.itemCount[1]));
   for (const itemId of packed) draft.items.push({ itemId, qty: person.chance(0.15) ? 2 : 1, hidden: false });
+  for (const tag of baseline.packs ?? []) {
+    draft.items.push({ itemId: person.pick(pack.items.filter((item) => item.tags.includes(tag))).id, qty: 1, hidden: false });
+  }
+
+  const together = root.fork('company');
+  let companion: Companion | null = null;
+  if (company) {
+    for (const [name, expr] of company.vars) draft.vars[name] = compute(expr, draft, pack, together);
+    for (const [doc, fields] of Object.entries(company.documents)) {
+      const target = (draft.documents[doc] ??= {});
+      for (const [field, expr] of Object.entries(fields)) target[field] = compute(expr, draft, pack, together);
+    }
+    companion = {
+      name: String(need(draft.vars[company.nameVar], `variable "${company.nameVar}"`)),
+      look: together.pick(pack.archetypes).look,
+      lookSeed: together.int(0, 0x7fffffff),
+    };
+  }
 
   const brokenRules = [...new Set(scenarios.flatMap((scenario) => scenario.breaks))].filter((ruleId) =>
     activeRules.includes(ruleId),
@@ -215,11 +262,27 @@ export function buildCase(pack: ContentPack, request: CaseRequest): GameCase {
   const moodWeights = brokenRules.length > 0 ? pack.mood.guilty : pack.mood.innocent;
   draft.mood = script.weighted([0, 1, 2, 3], (level) => moodWeights[level] ?? 0);
 
+  const run = (list: readonly ScenarioDef[]) => {
+    for (const mutation of list.flatMap(({ ops }) => ops)) apply(mutation, draft, pack, script);
+  };
+  const afterPacking = baseline.afterPacking ?? {};
+  const aboutTheBag = ({ ops }: ScenarioDef) =>
+    ops.some((op) => 'setField' in op && afterPacking[op.setField.doc]?.[op.setField.field] !== undefined);
+  const violations = scenarios.filter(({ kind }) => kind === 'violation');
   // Decoys first: a violation may rely on being the last word.
-  const ordered = [...scenarios].sort((a, b) => Number(a.kind === 'violation') - Number(b.kind === 'violation'));
-  for (const scenario of ordered) {
-    for (const mutation of scenario.ops) apply(mutation, draft, pack, script);
+  run(scenarios.filter(({ kind }) => kind === 'decoy'));
+  // The companion agrees with whatever the papers say by now.
+  for (const [question, expr] of Object.entries(company?.answers ?? {})) {
+    draft.answers[question] = { claim: compute(expr, draft, pack, together) };
   }
+  run(violations.filter((scenario) => !aboutTheBag(scenario)));
+  // Nothing is added to the bag from here on, so now it can be described.
+  for (const [doc, fields] of Object.entries(afterPacking)) {
+    for (const [field, expr] of Object.entries(fields)) {
+      (draft.documents[doc] ??= {})[field] = compute(expr, draft, pack, person);
+    }
+  }
+  run(violations.filter(aboutTheBag));
 
   const items = script.fork('packing').shuffle(draft.items);
   draft.items.splice(0, draft.items.length, ...items);
@@ -230,6 +293,8 @@ export function buildCase(pack: ContentPack, request: CaseRequest): GameCase {
     {
       id: request.id,
       day,
+      rules: activeRules,
+      companion,
       archetypeId: archetype.id,
       storyId: null,
       name: String(need(draft.vars[baseline.nameVar], `variable "${baseline.nameVar}"`)),
@@ -239,6 +304,7 @@ export function buildCase(pack: ContentPack, request: CaseRequest): GameCase {
       answers: speak(pack, draft, deck),
       tells: showTells(pack, draft, day, activeRules, script.fork('tells')),
     },
+    event,
     scenarios.map((scenario) => scenario.id),
     brokenRules,
   );
@@ -281,6 +347,8 @@ export function buildStoryCase(
     {
       id: request.id,
       day: request.day,
+      rules: request.activeRules,
+      companion: story.companion ?? null,
       archetypeId: story.archetype,
       storyId: story.id,
       name: story.name,
@@ -290,6 +358,7 @@ export function buildStoryCase(
       answers,
       tells: {},
     },
+    null,
     [],
     story.breaks.filter((ruleId) => request.activeRules.includes(ruleId)),
   );

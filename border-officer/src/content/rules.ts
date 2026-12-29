@@ -1,4 +1,4 @@
-import type { Condition, DecisionDef, RuleDef, TellsDef } from '@/engine';
+import type { Condition, DecisionDef, PressingDef, RuleDef, TellsDef } from '@/engine';
 
 export const decisions: readonly DecisionDef[] = [
   { id: 'pass', severity: 0 },
@@ -14,6 +14,8 @@ const LIE = 'lie';
 
 const passport = (field: string) => ({ doc: 'passport', field });
 const form = (field: string) => ({ doc: 'form', field });
+/** Passport of a second person. Rules read it only if there is one. */
+const companion = (field: string) => ({ doc: 'companion', field });
 
 const notCovered = (tag: string, doc: string, field: string): Condition => ({
   hasItem: { tag, notListedIn: { doc, field } },
@@ -36,14 +38,21 @@ export const rules: readonly RuleDef[] = [
     decision: 'fine',
     tags: [],
     station: 'docs',
-    brokenWhen: { compare: [passport('expiry'), 'lt', { world: 'today' }] },
+    brokenWhen: {
+      any: [passport, companion].map((papers): Condition => ({ compare: [papers('expiry'), 'lt', { world: 'today' }] })),
+    },
   },
   {
     id: 'name_mismatch',
     decision: 'detain',
     tags: [LIE],
     station: 'docs',
-    brokenWhen: { compare: [passport('name'), 'neq', form('name')] },
+    brokenWhen: {
+      any: [
+        { compare: [passport('name'), 'neq', form('name')] },
+        { compare: [companion('name'), 'neq', form('companion')] },
+      ],
+    },
   },
   {
     id: 'undeclared_value',
@@ -57,13 +66,14 @@ export const rules: readonly RuleDef[] = [
     decision: 'fine',
     tags: [LIE],
     station: 'talk',
-    // Three ways to break it, and the reason to talk to people before lying about the bag counts.
+    // Several ways to break it, and the reason to talk to people before lying about the bag counts.
     weight: 5,
     brokenWhen: {
       any: [
         { compare: [{ answer: 'origin' }, 'neq', passport('country')] },
         { compare: [{ answer: 'purpose' }, 'neq', form('purpose')] },
         { compare: [{ answer: 'stay' }, 'neq', form('stay')] },
+        { compare: [{ answer: 'companion' }, 'neq', form('stay')] },
       ],
     },
   },
@@ -79,7 +89,11 @@ export const rules: readonly RuleDef[] = [
     decision: 'detain',
     tags: [LIE],
     station: 'docs',
-    brokenWhen: { compare: [passport('seal'), 'neq', { lookup: 'seals', key: passport('country') }] },
+    brokenWhen: {
+      any: [passport, companion].map(
+        (papers): Condition => ({ compare: [papers('seal'), 'neq', { lookup: 'seals', key: papers('country') }] }),
+      ),
+    },
   },
   {
     id: 'bulk_goods',
@@ -131,7 +145,19 @@ export const tells: TellsDef = {
     origin: { compare: [{ answer: 'origin' }, 'neq', passport('country')] },
     purpose: { compare: [{ answer: 'purpose' }, 'neq', form('purpose')] },
     stay: { compare: [{ answer: 'stay' }, 'neq', form('stay')] },
+    companion: { compare: [{ answer: 'companion' }, 'neq', form('stay')] },
     contents: deniesTheBag,
   },
   lines: Array.from({ length: 8 }, (_, index) => `tell.${index + 1}`),
+};
+
+/** "Are you sure?" Two days after answers begin to count. */
+export const pressing: PressingDef = {
+  fromDay: 5,
+  caught: { money: 10, reputation: 1 },
+  offended: { money: 0, reputation: -3 },
+  slips: Object.fromEntries(
+    Object.keys(tells.lies).map((question) => [question, Array.from({ length: 4 }, (_, index) => `press.${question}.${index + 1}`)]),
+  ),
+  honest: Array.from({ length: 8 }, (_, index) => `press.honest.${index + 1}`),
 };

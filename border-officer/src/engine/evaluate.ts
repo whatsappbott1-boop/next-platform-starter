@@ -1,4 +1,5 @@
 import type {
+  CaseItem,
   Clue,
   Condition,
   ContentPack,
@@ -55,7 +56,16 @@ function readRef(ref: Ref, context: Context): { value: Value; clue: Clue } | nul
   return { value, clue: { kind: 'lookup', table: ref.lookup, key: key.value, value } };
 }
 
+/** Number of things in a bag, counting every copy. */
+export function countPieces(items: readonly CaseItem[]): number {
+  return items.reduce((sum, { qty }) => sum + qty, 0);
+}
+
 function readOperand(operand: Operand, context: Context): { value: Value; clue: Clue | null } | null {
+  if ('pieces' in operand) {
+    const value = countPieces(context.evidence.items);
+    return { value, clue: { kind: 'pieces', value } };
+  }
   return 'value' in operand ? { value: operand.value, clue: null } : readRef(operand, context);
 }
 
@@ -95,6 +105,10 @@ function check(condition: Condition, context: Context): Outcome {
   if ('hasItem' in condition) {
     const clues = matchItems(condition.hasItem, context);
     return { met: clues.length > 0, clues };
+  }
+  if ('lacksItem' in condition) {
+    const met = matchItems({ tag: condition.lacksItem }, context).length === 0;
+    return met ? { met, clues: [{ kind: 'absent', tag: condition.lacksItem }] } : NOT_MET;
   }
 
   const [leftOperand, comparator, rightOperand] = condition.compare;

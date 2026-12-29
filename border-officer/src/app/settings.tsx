@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { languages } from '@/i18n';
-import { useGame, useStore, useTranslator } from '@/state/GameProvider';
+import { useGame, usePack, useStore, useTranslator } from '@/state/GameProvider';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Columns } from '@/ui/Columns';
@@ -52,7 +52,8 @@ function Toggle({ label, text, value, onChange, testID }: ToggleProps) {
 
 export default function SettingsScreen() {
   const store = useStore();
-  const { t, language } = useTranslator();
+  const pack = usePack();
+  const { t, content, language } = useTranslator();
   const router = useRouter();
   const settings = useGame((state) => state.settings);
   const adFree = useGame((state) => state.adFree);
@@ -106,6 +107,32 @@ export default function SettingsScreen() {
                   >
                     <Text variant="strong" color={selected ? '#FFFFFF' : colors.ink}>
                       {label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Text variant="strong">{t('settings.difficulty')}</Text>
+            <Text variant="small" color={colors.inkSoft}>
+              {t('settings.difficulty.text')}
+            </Text>
+            <View accessibilityRole="radiogroup" style={styles.levels}>
+              {pack.difficulties.map(({ id }) => {
+                const selected = id === settings.difficulty;
+                return (
+                  <Pressable
+                    key={id}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: selected }}
+                    aria-checked={selected}
+                    accessibilityLabel={`${content(`difficulty.${id}.name`)}. ${content(`difficulty.${id}.text`)}`}
+                    onPress={() => store.changeSettings({ difficulty: id })}
+                    style={[styles.level, selected && styles.levelOn]}
+                    testID={`difficulty-${id}`}
+                  >
+                    <Text variant="strong">{content(`difficulty.${id}.name`)}</Text>
+                    <Text variant="small" color={colors.inkSoft}>
+                      {content(`difficulty.${id}.text`)}
                     </Text>
                   </Pressable>
                 );
@@ -187,9 +214,12 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 8 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  levels: { gap: 8 },
+  level: { minHeight: TOUCH, borderRadius: 14, borderWidth: 2, borderColor: colors.line, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 8 },
+  levelOn: { borderColor: colors.violet, backgroundColor: colors.paperTint },
   grow: { flex: 1 },
-  language: { flex: 1, minHeight: TOUCH, borderRadius: 14, borderWidth: 2, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  language: { flexGrow: 1, flexBasis: '40%', minHeight: TOUCH, borderRadius: 14, borderWidth: 2, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
   languageOn: { backgroundColor: colors.violet, borderColor: colors.violet },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: TOUCH + 4, borderTopWidth: 1, borderTopColor: colors.line, paddingVertical: 6 },
   pill: { minWidth: 64, height: 32, borderRadius: 16, backgroundColor: colors.line, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 },

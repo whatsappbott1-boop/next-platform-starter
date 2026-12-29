@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { nextUpgradeCost, upgradeLevel, type UpgradeDef } from '@/engine';
-import { useFeedback, useGame, useStore, useTranslator } from '@/state/GameProvider';
+import { useFeedback, useGame, usePack, useStore, useTranslator } from '@/state/GameProvider';
 import { Glyph } from '@/ui/art/Glyph';
 import { iconShapes, type IconName } from '@/ui/art/iconShapes';
 import { Button } from '@/ui/Button';
@@ -21,7 +21,7 @@ const icons: Readonly<Record<string, IconName>> = { xray: 'bag', scanner: 'docs'
 
 export default function UpgradesScreen() {
   const store = useStore();
-  const { pack } = store;
+  const pack = usePack();
   const { t, content, number } = useTranslator();
   const router = useRouter();
   const feedback = useFeedback();

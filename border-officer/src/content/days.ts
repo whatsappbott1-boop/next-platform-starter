@@ -50,7 +50,64 @@ export const visits: ContentPack['visits'] = [
   { day: 21, slot: 5, story: 'inspector_again' },
   { day: 23, slot: 3, story: 'magician_again' },
   { day: 25, slot: 7, story: 'shadow_again' },
+  { day: 30, slot: 1, story: 'granny_finale' },
+  { day: 30, slot: 2, story: 'diva_finale' },
+  { day: 30, slot: 4, story: 'magician_finale' },
+  { day: 30, slot: 5, story: 'inspector_finale' },
+  { day: 30, slot: 6, story: 'shadow_finale' },
+  { day: 30, slot: 7, story: 'courier' },
 ];
+
+/** The day on which everybody comes back at once. Memo: `day.30`. */
+export const finale: ContentPack['finale'] = { day: 30, guilty: [1, 1] };
+
+/** What the morning brings: a new tool on the desk, or the road to the finale. Texts: `news.<id>.title|text`. */
+export const news: ContentPack['news'] = [
+  { day: 5, id: 'pressing' },
+  { day: 8, id: 'daily' },
+  { day: 10, id: 'company' },
+  { day: 26, id: 'theft' },
+  { day: 27, id: 'list' },
+  { day: 28, id: 'trail' },
+  { day: 29, id: 'guest' },
+];
+
+/** Little disasters. Texts: `event.<id>.title|text|short`. */
+export const events: ContentPack['events'] = {
+  chance: 0.5,
+  list: [
+    {
+      id: 'blackout',
+      span: 2,
+      fromDay: 8,
+      suspends: ['prohibited', 'undeclared_value', 'fresh_food', 'bulk_goods', 'medicine', 'living_things', 'hidden_compartment', 'denied_bag'],
+      hides: { bag: true },
+    },
+    { id: 'goat', span: 1, fromDay: 9, suspends: ['name_mismatch', 'story_mismatch', 'undeclared_value'], hides: { document: 'form' } },
+    { id: 'rush', span: 2, fromDay: 8, suspends: [], hides: {}, speed: 2 },
+    { id: 'visitors', span: 1, fromDay: 8, suspends: [], hides: {}, stakes: 2 },
+  ],
+};
+
+/**
+ * The chief has wishes. Two of them agree with the rules, so a wish never gives the answer away.
+ * Texts: `order.<id>.note`, and `order.<id>.obeyed|refused` for the mail on the day after.
+ */
+export const orders: ContentPack['orders'] = {
+  list: [
+    { id: 'barber', day: 9, wants: 'pass', right: false },
+    { id: 'parking', day: 11, wants: 'detain', right: false },
+    { id: 'neighbor', day: 14, wants: 'pass', right: true },
+    { id: 'golf', day: 16, wants: 'pass', right: false },
+    { id: 'quota', day: 18, wants: 'fine', right: false },
+    { id: 'tip', day: 20, wants: 'detain', right: true },
+    { id: 'uncle', day: 22, wants: 'pass', right: false },
+    { id: 'souvenir', day: 24, wants: 'seize', right: false },
+    { id: 'guest', day: 30, wants: 'pass', right: false, story: 'courier' },
+  ],
+  obeyed: { money: 40, reputation: -10 },
+  refused: { money: -15, reputation: 2 },
+};
 
 export const afterLastDay: ContentPack['afterLastDay'] = {
   guilty: [4, 6],

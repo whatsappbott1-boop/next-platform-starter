@@ -118,4 +118,8 @@ export const itemShapes: Readonly<Record<string, Shape>> = {
     lines: ['M15 20q11 4 8 16'],
     strokes: ['M12 42h22'],
   },
+  golden_stamp: {
+    body: ['M19 30q1-6-2-10a9.5 9.5 0 1 1 14 0q-3 4-2 10Z', box(9, 30, 30, 8, 2), box(6, 40, 36, 5, 1)],
+    cut: ['M24 7l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6Z'],
+  },
 };

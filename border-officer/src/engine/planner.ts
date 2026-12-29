@@ -1,15 +1,16 @@
 import { buildCase, buildStoryCase, intendedDecision } from './caseBuilder';
-import { activeRules, circularOn, getDay } from './days';
+import { activeRules, circularOn, planOf } from './days';
 import { findRule } from './evaluate';
 import { createLineDeck } from './lines';
 import { createRng, hashSeed, type Rng } from './rng';
-import type { ContentPack, GameCase, ScenarioDef } from './types';
+import type { ContentPack, DayDef, EventDef, GameCase, OrderDef, ScenarioDef, ShiftContext, ShiftMode } from './types';
 
 function usable(pack: ContentPack, kind: ScenarioDef['kind'], day: number, active: readonly string[]): ScenarioDef[] {
   return pack.scenarios.filter(
     (scenario) =>
       scenario.kind === kind &&
       scenario.minDay <= day &&
+      (!scenario.company || (pack.company !== null && pack.company.fromDay <= day)) &&
       scenario.needs.every((ruleId) => active.includes(ruleId)) &&
       !scenario.unless.some((ruleId) => active.includes(ruleId)),
   );
@@ -46,8 +47,7 @@ function pickViolation(
  * Decides who is guilty of what on one day. Returns one list of scenarios per free slot.
  * A day that introduces a rule, or an order that puts the focus on one, shows it being broken twice.
  */
-function planScenarios(pack: ContentPack, day: number, slots: number, rng: Rng): ScenarioDef[][] {
-  const definition = getDay(pack, day);
+function planScenarios(pack: ContentPack, day: number, definition: DayDef, slots: number, rng: Rng): ScenarioDef[][] {
   const active = activeRules(pack, day);
   const violations = usable(pack, 'violation', day, active);
   const decoys = usable(pack, 'decoy', day, active);
@@ -99,13 +99,58 @@ function planScenarios(pack: ContentPack, day: number, slots: number, rng: Rng):
   return rng.shuffle(plan);
 }
 
-/** What a shift remembers of the career so far. Changes only words, never who is guilty. */
-export interface ShiftContext {
-  readonly deckSeed: number;
-  /** Number of shifts played before this one. */
-  readonly turn: number;
-  /** How earlier story people were judged. */
-  readonly past: Readonly<Record<string, boolean>>;
+/** Whether somebody can still be judged fairly while an event keeps part of the evidence away. */
+function survives(event: EventDef, scenarios: readonly ScenarioDef[]): boolean {
+  return scenarios.every(
+    ({ breaks, about }) =>
+      !breaks.some((ruleId) => event.suspends.includes(ruleId)) && (about === null || !event.suspends.includes(about)),
+  );
+}
+
+/**
+ * At most one event per shift. People whose case needs what the event hides trade places with
+ * others, so the event never changes how many are guilty. Without a fair arrangement there is no event.
+ */
+function planEvent(
+  pack: ContentPack,
+  day: number,
+  definition: DayDef,
+  cases: (readonly ScenarioDef[] | null)[],
+  rng: Rng,
+): { readonly event: EventDef; readonly slots: readonly number[] } | null {
+  const focus = definition.newRule ?? circularOn(pack, day)?.focus;
+  const possible = pack.events.list.filter(
+    (event) => event.fromDay <= day && (focus === undefined || focus === null || !event.suspends.includes(focus)),
+  );
+  if (possible.length === 0 || !rng.chance(pack.events.chance)) return null;
+  const event = rng.pick(possible);
+  const runs = cases.flatMap((_, start) => {
+    const slots = Array.from({ length: event.span }, (_unused, offset) => start + offset);
+    // Nobody is surprised at the very start, and story people keep their evidence.
+    return start > 0 && slots.every((slot) => cases[slot]) ? [slots] : [];
+  });
+  if (runs.length === 0) return null;
+  const slots = rng.pick(runs);
+  const order = [...cases];
+  const spare = rng.shuffle(order.flatMap((entry, slot) => (entry && !slots.includes(slot) && survives(event, entry) ? [slot] : [])));
+  for (const slot of slots) {
+    if (survives(event, order[slot] ?? [])) continue;
+    const other = spare.pop();
+    if (other === undefined) return null;
+    [order[slot], order[other]] = [order[other] ?? null, order[slot] ?? null];
+  }
+  cases.splice(0, cases.length, ...order);
+  return { event, slots };
+}
+
+/** Finds somebody the order can be about: for a right one it agrees with the rules, otherwise it does not. */
+function placeOrder(order: OrderDef, cases: readonly GameCase[], rng: Rng): number | null {
+  const slots = cases.flatMap((person, slot) => {
+    if (order.story !== undefined) return person.storyId === order.story ? [slot] : [];
+    const free = slot > 0 && person.storyId === null && person.event === null;
+    return free && (person.truth.decision === order.wants) === order.right ? [slot] : [];
+  });
+  return slots.length > 0 ? rng.pick(slots) : null;
 }
 
 /** All people of one shift, in order of appearance. Deterministic for a given seed and context. */
@@ -114,37 +159,56 @@ export function buildShiftCases(
   day: number,
   seed: number,
   context: ShiftContext = { deckSeed: seed, turn: day, past: {} },
+  mode: ShiftMode = 'career',
 ): GameCase[] {
-  const definition = getDay(pack, day);
+  const definition = planOf(pack, day, mode);
   const active = activeRules(pack, day);
   const total = pack.economy.casesPerShift;
-  const rng = createRng(hashSeed(pack.id, 'shift', seed, day));
+  const rng = createRng(hashSeed(pack.id, mode === 'daily' ? 'daily' : 'shift', seed, day));
 
-  const plan = planScenarios(pack, day, total - definition.fixed.length, rng.fork('plan'));
+  const plan = planScenarios(pack, day, definition, total - definition.fixed.length, rng.fork('plan'));
   const people = rng.fork('people');
   const deck = createLineDeck(context.deckSeed, context.turn);
   const crowd = people.shuffle(pack.archetypes.filter((archetype) => archetype.minDay <= day));
 
-  return Array.from({ length: total }, (_, slot) => {
+  const scenarios = Array.from({ length: total }, (_, slot): readonly ScenarioDef[] | null =>
+    definition.fixed.some((entry) => entry.slot === slot) ? null : (plan.pop() ?? []),
+  );
+  const career = mode === 'career';
+  const planned = career ? planEvent(pack, day, definition, scenarios, rng.fork('event')) : null;
+  const company = career && pack.company !== null && pack.company.fromDay <= day ? pack.company : null;
+  const pairs = rng.fork('pairs');
+
+  const cases = scenarios.map((entry, slot) => {
     const id = `d${day}-s${seed.toString(36)}-${slot}`;
     const caseSeed = hashSeed(pack.id, 'case', seed, day, slot);
-    const fixed = definition.fixed.find((entry) => entry.slot === slot);
-    if (fixed) {
-      const story = pack.stories.find((entry) => entry.id === fixed.story);
-      if (!story) throw new Error(`Unknown story "${fixed.story}"`);
+    const together = pairs.chance(company?.chance ?? 0);
+    if (!entry) {
+      const fixed = definition.fixed.find((candidate) => candidate.slot === slot);
+      const story = pack.stories.find((candidate) => candidate.id === fixed?.story);
+      if (!story) throw new Error(`Unknown story "${fixed?.story ?? ''}"`);
       return buildStoryCase(pack, story, { id, day, seed: caseSeed, activeRules: active, deck, past: context.past });
     }
     const archetype = crowd[slot % crowd.length];
     if (!archetype) throw new Error('No archetype is available');
+    const event = planned?.slots.includes(slot) ? planned.event : null;
     return buildCase(pack, {
       id,
       day,
       seed: caseSeed,
       archetype,
       itemCount: definition.itemCount,
-      scenarios: plan.pop() ?? [],
-      activeRules: active,
+      scenarios: entry,
+      activeRules: event ? active.filter((ruleId) => !event.suspends.includes(ruleId)) : active,
       deck,
+      event,
+      company: together || entry.some((scenario) => scenario.company) ? company : null,
     });
   });
+
+  const order = career ? pack.orders.list.find((entry) => entry.day === day) : undefined;
+  const wished = order ? placeOrder(order, cases, rng.fork('order')) : null;
+  return cases.map((person, slot) =>
+    order && slot === wished ? { ...person, order: { id: order.id, wants: order.wants, right: order.right } } : person,
+  );
 }

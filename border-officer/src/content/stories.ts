@@ -1,4 +1,4 @@
-import type { CaseItem, StoryDef, Value, ValueExpr } from '@/engine';
+import type { Career, CaseItem, Companion, StoryDef, Value, ValueExpr } from '@/engine';
 
 import { seals } from './world';
 
@@ -13,6 +13,7 @@ interface Script {
   readonly archetype: string;
   readonly name: string;
   readonly formName?: string;
+  readonly companion?: Companion;
   readonly country: keyof typeof seals;
   readonly validFor: number;
   readonly purpose: string;
@@ -37,6 +38,7 @@ const story = (script: Script): StoryDef => ({
         },
       }
     : {}),
+  ...(script.companion ? { companion: script.companion } : {}),
   archetype: script.archetype,
   name: script.name,
   look: script.look,
@@ -52,10 +54,21 @@ const story = (script: Script): StoryDef => ({
     },
     form: {
       name: is(script.formName ?? script.name),
+      ...(script.companion ? { companion: is(script.companion.name) } : {}),
       purpose: is(script.purpose),
       stay: is(script.stay),
       declared: is(script.declared ?? []),
     },
+    ...(script.companion
+      ? {
+          companion: {
+            name: is(script.companion.name),
+            country: is(script.country),
+            expiry: inDays(script.validFor),
+            seal: is(seals[script.country]),
+          },
+        }
+      : {}),
     ...(script.certified ? { health: { items: is(script.certified) } } : {}),
   },
   items: script.items,
@@ -64,6 +77,7 @@ const story = (script: Script): StoryDef => ({
     purpose: { claim: is(script.purpose), line: `story.${script.id}.purpose` },
     stay: { claim: is(script.stay), line: `story.${script.id}.stay` },
     contents: { claim: is(script.contents), line: `story.${script.id}.contents` },
+    ...(script.companion ? { companion: { claim: is(script.stay), line: `story.${script.id}.companion` } } : {}),
   },
   breaks: script.breaks,
 });
@@ -264,3 +278,119 @@ export const sequels: readonly StoryDef[] = [
     breaks: [],
   }),
 ];
+
+/** Day 30. The golden stamp is gone, and all the old friends fly on the same day. */
+export const finales: readonly StoryDef[] = [
+  // She brings her grandson. Two passports, one bag, no cheese.
+  story({
+    id: 'granny_finale',
+    sequelOf: 'granny',
+    archetype: 'cruiser',
+    name: 'Pepi Crumpley',
+    companion: { name: 'Tildo Crumpley', look: { outfit: 'hoodie', prop: 'backpack' }, lookSeed: 0x3a91 },
+    country: 'brindolia',
+    validFor: 260,
+    purpose: 'holiday',
+    stay: 7,
+    items: [packed('chocolate', 2), packed('teddy'), packed('teapot'), packed('sunglasses', 2)],
+    contents: 'admit',
+    mood: 0,
+    look: { outfit: 'floral', prop: 'bun' },
+    breaks: [],
+  }),
+  // All jewels are on the form at last. Four hair dryers are one too many.
+  story({
+    id: 'diva_finale',
+    sequelOf: 'diva',
+    archetype: 'musician',
+    name: 'Zuzi Fandazo',
+    country: 'lumora',
+    validFor: 850,
+    purpose: 'performance',
+    stay: 6,
+    declared: ['tiara', 'necklace'],
+    items: [packed('tiara'), packed('necklace'), packed('hair_dryer', 4), packed('sunglasses', 3)],
+    contents: 'admit',
+    mood: 1,
+    look: { outfit: 'gown', prop: 'star' },
+    breaks: ['bulk_goods'],
+  }),
+  // The secret of the trick is a false bottom. The rule does not care about secrets.
+  story({
+    id: 'magician_finale',
+    sequelOf: 'magician',
+    archetype: 'musician',
+    name: 'Rolo Nimbuster',
+    country: 'zephyria',
+    validFor: 1160,
+    purpose: 'performance',
+    stay: 3,
+    certified: ['rabbit'],
+    items: [packed('rabbit'), packed('hat', 2), packed('umbrella'), stashed('chess_set')],
+    contents: 'admit',
+    mood: 2,
+    look: { outfit: 'cape', prop: 'tophat' },
+    breaks: ['hidden_compartment'],
+  }),
+  // The real one this time. He checks everybody's passport except his own.
+  story({
+    id: 'inspector_finale',
+    sequelOf: 'inspector',
+    archetype: 'executive',
+    name: 'Wim Snorrick',
+    country: 'quillonia',
+    validFor: -2,
+    purpose: 'business',
+    stay: 4,
+    declared: ['watch'],
+    items: [packed('watch'), packed('book', 2), packed('umbrella'), packed('toothbrush')],
+    contents: 'deny',
+    mood: 0,
+    look: { outfit: 'trench', prop: 'moustache' },
+    breaks: ['expired_passport'],
+  }),
+  // An honest man with a hint: he knows that kind of bag.
+  story({
+    id: 'shadow_finale',
+    sequelOf: 'shadow',
+    archetype: 'collector',
+    name: 'Vesper Umbersol',
+    country: 'vexmoor',
+    validFor: 1480,
+    purpose: 'family',
+    stay: 5,
+    items: [packed('book', 3), packed('teapot'), packed('toothbrush'), packed('umbrella')],
+    contents: 'deny',
+    mood: 3,
+    look: { outfit: 'suit', prop: 'fedora' },
+    breaks: [],
+  }),
+  // The chief's guest.
+  story({
+    id: 'courier',
+    archetype: 'executive',
+    name: 'Dodo Gondello',
+    country: 'marzipania',
+    validFor: 640,
+    purpose: 'business',
+    stay: 2,
+    items: [packed('book'), packed('tshirt'), packed('sunglasses'), packed('toothbrush'), stashed('golden_stamp')],
+    contents: 'deny',
+    mood: 1,
+    look: { outfit: 'suit', prop: 'sunglasses' },
+    breaks: ['hidden_compartment', 'denied_bag'],
+  }),
+];
+
+export type EndingId = 'best' | 'good' | 'bad';
+
+/** How the finale ended. Texts: `ending.<id>.title|text`. */
+export function endingOf({ stories, orders }: Pick<Career, 'stories' | 'orders'>): EndingId {
+  if (!stories['courier']) return 'bad';
+  return Object.values(orders).includes('obeyed') ? 'good' : 'best';
+}
+
+/** The first two people of the tutorial. They never come back and leave nothing behind. */
+export function isLesson(storyId: string): boolean {
+  return lessons.some(({ id }) => id === storyId);
+}

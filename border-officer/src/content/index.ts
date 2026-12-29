@@ -1,21 +1,21 @@
 import type { ContentPack } from '@/engine';
 
 import { archetypes } from './archetypes';
-import { afterLastDay, circulars, days, visits } from './days';
-import { decorations } from './decorations';
+import { afterLastDay, circulars, days, events, finale, news, orders, visits } from './days';
+import { decorations, paints } from './decorations';
 import { mood, questions } from './dialogue';
-import { economy, upgrades } from './economy';
+import { daily, difficulties, economy, upgrades } from './economy';
 import { guide } from './guide';
 import { items } from './items';
-import { deception, decisions, rules, tells } from './rules';
+import { deception, decisions, pressing, rules, tells } from './rules';
 import { scenarios } from './scenarios';
-import { lessons, sequels, specials } from './stories';
-import { baseline, documents, pools, seals, world } from './world';
+import { finales, lessons, sequels, specials } from './stories';
+import { baseline, company, documents, pools, seals, world } from './world';
 
 /** Everything that makes the generic engine into "Border Officer". */
 export const pack: ContentPack = {
   id: 'border-officer',
-  version: 2,
+  version: 3,
   decisions,
   documents,
   items,
@@ -23,7 +23,7 @@ export const pack: ContentPack = {
   rules,
   archetypes,
   scenarios,
-  stories: [...lessons, ...specials, ...sequels],
+  stories: [...lessons, ...specials, ...sequels, ...finales],
   days,
   afterLastDay,
   circulars,
@@ -34,6 +34,15 @@ export const pack: ContentPack = {
   mood,
   tells,
   guide,
+  company,
+  pressing,
+  events,
+  orders,
+  difficulties,
+  daily,
+  paints,
+  finale,
+  news,
   pools,
   tables: { seals },
   world,

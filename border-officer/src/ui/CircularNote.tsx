@@ -1,14 +1,14 @@
 import { StyleSheet, View } from 'react-native';
 
 import { circularOn } from '@/engine';
-import { useStore, useTranslator } from '@/state/GameProvider';
+import { usePack, useTranslator } from '@/state/GameProvider';
 
 import { Text } from './Text';
 import { colors } from './theme';
 
 /** The temporary order of an overtime day, with the rules that it switches off. */
 export function CircularNote({ day }: { readonly day: number }) {
-  const { pack } = useStore();
+  const pack = usePack();
   const { t, content } = useTranslator();
   const circular = circularOn(pack, day);
   if (!circular) return null;

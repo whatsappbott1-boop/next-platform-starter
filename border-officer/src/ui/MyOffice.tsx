@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { useGame, useTranslator } from '@/state/GameProvider';
+import { useGame, usePack, useTranslator } from '@/state/GameProvider';
 
 import { Office } from './art/Office';
 import { colors } from './theme';
@@ -10,10 +10,13 @@ import { useSouvenirs } from './useSouvenirs';
 /** The office with everything the player has put into it. Fills the width it is given. */
 export function MyOffice() {
   const { t } = useTranslator();
-  const decorations = useGame((state) => state.career.decorations);
+  const pack = usePack();
+  const { decorations, wall, floor } = useGame((state) => state.career);
+  const trophies = useGame((state) => state.profile.trophies);
+  const color = (id: string) => pack.paints.find((paint) => paint.id === id)?.color ?? colors.paperTint;
   const souvenirs = useSouvenirs();
   const [width, setWidth] = useState(0);
-  const owned = [...decorations, ...souvenirs.flatMap(({ id, earned }) => (earned ? [id] : []))];
+  const owned = [...decorations, ...trophies, ...souvenirs.flatMap(({ id, earned }) => (earned ? [id] : []))];
   return (
     <View
       accessible
@@ -23,7 +26,7 @@ export function MyOffice() {
       style={styles.frame}
       testID="office"
     >
-      {width > 0 && <Office owned={owned} width={width} />}
+      {width > 0 && <Office owned={owned} width={width} airport={pack.id} wall={color(wall)} floor={color(floor)} />}
     </View>
   );
 }

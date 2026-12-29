@@ -1,17 +1,21 @@
-import { useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { isCareerComplete } from '@/engine';
-import { useGame, useStore, useTranslator } from '@/state/GameProvider';
+import { airports } from '@/content/airports';
+import { ambitions } from '@/content/ambitions';
+import { goalProgress, isCareerComplete } from '@/engine';
+import { useGame, usePack, useStore, useTranslator } from '@/state/GameProvider';
+import { dailyStatus, isAirportOpen, isDailyOpen, unfinished } from '@/state/gameStore';
 import { Glyph } from '@/ui/art/Glyph';
 import { iconShapes } from '@/ui/art/iconShapes';
 import { Traveler } from '@/ui/art/Traveler';
-import { Button, ButtonRow } from '@/ui/Button';
+import { Button, ButtonRow, IconButton } from '@/ui/Button';
 import { MyOffice } from '@/ui/MyOffice';
 import { Screen } from '@/ui/Screen';
 import { Money, Reputation } from '@/ui/Status';
 import { Text } from '@/ui/Text';
-import { colors } from '@/ui/theme';
+import { colors, TOUCH } from '@/ui/theme';
 import { useSouvenirs } from '@/ui/useSouvenirs';
 
 /** Three regulars of the arrivals hall. */
@@ -22,14 +26,23 @@ const queue = [
 ] as const;
 
 export default function MenuScreen() {
-  const { pack } = useStore();
-  const { t } = useTranslator();
+  const pack = usePack();
+  const store = useStore();
+  const { t, content } = useTranslator();
   const router = useRouter();
   const career = useGame((state) => state.career);
-  const shift = useGame((state) => state.shift);
-  const hasOffice = [...career.decorations, ...useSouvenirs().filter(({ earned }) => earned)].length > 0;
+  const running = useGame((state) => unfinished(state, 'career'));
+  const dailyOpen = useGame(isDailyOpen);
+  const daily = useGame(dailyStatus);
+  const today = useGame((state) => state.profile.daily?.summary);
+  const profile = useGame((state) => state.profile);
+  const goal = goalProgress(profile, ambitions);
+  const travels = useGame((state) => airports.filter(({ id }) => isAirportOpen(state, id)).length > 1);
+  // The day may have changed while the game was open.
+  useFocusEffect(useCallback(() => store.refreshDay(), [store]));
+  const hasOffice = [...career.decorations, ...career.paints, ...useSouvenirs().filter(({ earned }) => earned)].length > 0;
 
-  const label = shift
+  const label = running
     ? t('menu.resume')
     : isCareerComplete(pack, career)
       ? t('menu.overtime')
@@ -40,18 +53,41 @@ export default function MenuScreen() {
   return (
     <Screen
       testID="menu"
+      header={
+        <View style={styles.header}>
+          {travels ? <IconButton icon="globe" label={t('menu.airports')} onPress={() => router.push('/airports')} testID="menu-airports" /> : <View />}
+          <IconButton icon="gear" label={t('menu.settings')} onPress={() => router.push('/settings')} testID="menu-settings" />
+        </View>
+      }
       footer={
         <>
           <Button
             label={label}
             icon="plane"
-            note={shift ? `${t('briefing.day', { day: shift.day })} · ${t('desk.progress', { n: shift.index + 1, total: shift.cases.length })}` : undefined}
-            onPress={() => router.push(shift ? '/desk' : '/briefing')}
+            note={running ? `${t('briefing.day', { day: running.day })} · ${t('desk.progress', { n: running.index + 1, total: running.cases.length })}` : undefined}
+            onPress={() => {
+              if (running) store.beginShift();
+              router.push(running ? '/desk' : '/briefing');
+            }}
             testID="play"
           />
+          {dailyOpen && (
+            <Button
+              small
+              tone={daily === 'done' ? 'secondary' : 'reward'}
+              icon="calendar"
+              label={t('menu.daily')}
+              note={daily === 'done' ? t('menu.daily.done', { n: today?.correct ?? 0, total: today?.total ?? 0 }) : t(`menu.daily.${daily}`)}
+              onPress={() => {
+                if (daily === 'running') store.beginDaily();
+                router.push(daily === 'running' ? '/desk' : '/daily');
+              }}
+              testID="menu-daily"
+            />
+          )}
           <ButtonRow>
             <Button small tone="secondary" icon="up" label={t('menu.upgrades')} onPress={() => router.push('/upgrades')} style={styles.half} testID="menu-upgrades" />
-            <Button small tone="secondary" icon="gear" label={t('menu.settings')} onPress={() => router.push('/settings')} style={styles.half} testID="menu-settings" />
+            <Button small tone="secondary" icon="album" label={t('menu.album')} onPress={() => router.push('/album')} style={styles.half} testID="menu-album" />
           </ButtonRow>
         </>
       }
@@ -89,12 +125,42 @@ export default function MenuScreen() {
             <Reputation value={career.reputation} max={pack.economy.maxReputation} />
           </View>
         )}
+        {goal && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${t('album.goal')}: ${content(`goal.${goal.goal.id}`, { n: goal.goal.target })}`}
+            onPress={() => router.push({ pathname: '/album', params: { part: 'awards' } })}
+            style={styles.goal}
+            testID="menu-goal"
+          >
+            <Glyph shape={iconShapes[goal.done ? 'check' : 'star']} size={18} color={goal.done ? colors.good : colors.violet} contrast="#FFFFFF" />
+            <Text variant="small" style={styles.shrink}>
+              {content(`goal.${goal.goal.id}`, { n: goal.goal.target })}
+            </Text>
+            <Text variant="strong" color={goal.done ? colors.good : colors.violet}>
+              {t('album.count', { n: goal.done ? goal.goal.target : goal.value, total: goal.goal.target })}
+            </Text>
+          </Pressable>
+        )}
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  header: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 8 },
+  goal: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    minHeight: TOUCH,
+    maxWidth: 480,
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+  },
+  shrink: { flexShrink: 1 },
   half: { flexGrow: 1 },
   hero: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 },
   sign: {

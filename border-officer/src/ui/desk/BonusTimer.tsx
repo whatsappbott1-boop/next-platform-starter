@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { useStore, useTranslator } from '@/state/GameProvider';
+import { speedTerms, type ShiftState } from '@/engine';
+import { usePack, useTranslator } from '@/state/GameProvider';
 
 import { colors } from '../theme';
 import type { Stopwatch } from './stopwatch';
 
 /** Shrinking bar: how long a speed bonus is still possible. Running out costs nothing else. */
-export function BonusTimer({ stopwatch }: { readonly stopwatch: Stopwatch }) {
-  const { pack } = useStore();
+export function BonusTimer({ stopwatch, shift }: { readonly stopwatch: Stopwatch; readonly shift: ShiftState }) {
+  const pack = usePack();
   const { t } = useTranslator();
-  const { zeroAtMs, fullUntilMs } = pack.economy.speed;
+  const { zeroAtMs, fullUntilMs } = speedTerms(pack, shift);
   const [elapsed, setElapsed] = useState(0);
 
   useEffect(() => {

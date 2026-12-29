@@ -1,7 +1,7 @@
-import type { ContentKey } from './tr';
+import type { baseTr } from './base.tr';
 
 /** English game texts. Written for English readers, not translated line by line. */
-export const en: Record<ContentKey, string> = {
+export const baseEn: Record<keyof typeof baseTr, string> = {
   // ── Decisions ──
   'decision.pass': 'Let in',
   'decision.fine': 'Fine',

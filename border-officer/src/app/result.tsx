@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { canTakeSecondChance, currentCase } from '@/engine';
-import { useFeedback, useGame, useStore, useTranslator } from '@/state/GameProvider';
+import { AtShift, useFeedback, useGame, usePack, useStore, useTranslator } from '@/state/GameProvider';
 import { Backdrop } from '@/ui/art/Backdrop';
 import { Glyph } from '@/ui/art/Glyph';
 import { iconShapes } from '@/ui/art/iconShapes';
@@ -21,13 +21,21 @@ import { useBack } from '@/ui/useBack';
 const signed = (value: number) => (value > 0 ? `+${value}` : value < 0 ? `−${-value}` : '0');
 
 export default function ResultScreen() {
+  return (
+    <AtShift>
+      <Result />
+    </AtShift>
+  );
+}
+
+function Result() {
   const store = useStore();
-  const { pack } = store;
+  const pack = usePack();
   const { t } = useTranslator();
   const router = useRouter();
   const feedback = useFeedback();
   const shift = useGame((state) => state.shift);
-  const paidOut = useGame((state) => state.career.lastSummary !== null);
+  const finished = useGame((state) => state.finished);
   const [accepted, setAccepted] = useState(false);
   useBack(() => router.dismissTo('/'));
 
@@ -41,7 +49,7 @@ export default function ResultScreen() {
     return (
       <>
         <Backdrop />
-        <Redirect href={shift ? '/desk' : paidOut ? '/summary' : '/'} />
+        <Redirect href={shift ? '/desk' : finished === 'daily' ? '/daily' : finished === 'career' ? '/summary' : '/'} />
       </>
     );
   }
@@ -49,7 +57,8 @@ export default function ResultScreen() {
   const person = currentCase(shift);
   // The explanation would give the answer away, so the offer comes first.
   const offering = !accepted && canTakeSecondChance(pack, shift);
-  const last = shift.reputation <= 0 || shift.index + 1 >= shift.cases.length;
+  const daily = shift.mode === 'daily';
+  const last = (!daily && shift.reputation <= 0) || shift.index + 1 >= shift.cases.length;
 
   return (
     <Screen
@@ -107,12 +116,14 @@ export default function ResultScreen() {
                   </Text>
                 )}
               </View>
-              <View style={styles.gain} accessible accessibilityLabel={`${t('status.reputation')}: ${signed(verdict.reputation)}`}>
-                <Glyph shape={iconShapes.shield} size={18} color={verdict.reputation < 0 ? '#D93562' : '#1FAF82'} contrast="#FFFFFF" />
-                <Text variant="strong" color={verdict.reputation < 0 ? colors.bad : colors.good}>
-                  {signed(verdict.reputation)}
-                </Text>
-              </View>
+              {!daily && (
+                <View style={styles.gain} accessible accessibilityLabel={`${t('status.reputation')}: ${signed(verdict.reputation)}`}>
+                  <Glyph shape={iconShapes.shield} size={18} color={verdict.reputation < 0 ? '#D93562' : '#1FAF82'} contrast="#FFFFFF" />
+                  <Text variant="strong" color={verdict.reputation < 0 ? colors.bad : colors.good}>
+                    {signed(verdict.reputation)}
+                  </Text>
+                </View>
+              )}
             </View>
           </Card>
           <Explanation person={person} />

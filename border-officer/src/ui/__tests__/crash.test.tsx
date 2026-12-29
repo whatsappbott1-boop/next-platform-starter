@@ -6,7 +6,7 @@ import { Text } from 'react-native';
 import { pack } from '@/content';
 import { newCareer, startShift } from '@/engine';
 import { SAVE_KEY } from '@/state/gameStore';
-import { DEFAULT_SETTINGS, parseSave, serializeSave } from '@/state/save';
+import { newSave, parseSave, serializeSave } from '@/state/save';
 
 import { Crash } from '../Crash';
 
@@ -30,7 +30,7 @@ beforeEach(async () => {
   jest.spyOn(console, 'error').mockImplementation(() => {});
   await AsyncStorage.setItem(
     SAVE_KEY,
-    serializeSave(pack, { career, shift: startShift(pack, career), guide: [], settings: DEFAULT_SETTINGS, ageGroup: 'adult' }),
+    serializeSave({ ...newSave(11), career, shift: startShift(pack, career), ageGroup: 'adult' }),
   );
 });
 afterEach(() => jest.restoreAllMocks());
@@ -41,7 +41,7 @@ it('explains an error instead of showing a white page, and opens the game again'
   broken = false;
   await press('crash-retry');
   expect(await screen.findByText('Back at work')).toBeTruthy();
-  expect(parseSave(pack, (await AsyncStorage.getItem(SAVE_KEY)) ?? '')?.shift).not.toBeNull();
+  expect(parseSave((await AsyncStorage.getItem(SAVE_KEY)) ?? '')?.shift).not.toBeNull();
 });
 
 it('can restart the shift without touching the career', async () => {
@@ -50,5 +50,5 @@ it('can restart the shift without touching the career', async () => {
   broken = false;
   await press('crash-restart');
   expect(await screen.findByText('Back at work')).toBeTruthy();
-  expect(parseSave(pack, (await AsyncStorage.getItem(SAVE_KEY)) ?? '')).toMatchObject({ career: { day: 6, money: 340 }, shift: null });
+  expect(parseSave((await AsyncStorage.getItem(SAVE_KEY)) ?? '')).toMatchObject({ career: { day: 6, money: 340 }, shift: null });
 });

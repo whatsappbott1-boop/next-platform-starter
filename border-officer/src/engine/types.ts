@@ -17,7 +17,11 @@ export type Ref =
   | { readonly world: string }
   | { readonly lookup: string; readonly key: Ref };
 
-export type Operand = Ref | { readonly value: Value };
+export type Operand =
+  | Ref
+  | { readonly value: Value }
+  /** Number of things in the bag, counting every copy. */
+  | { readonly pieces: true };
 
 export interface ItemFilter {
   readonly tag?: string;
@@ -37,6 +41,8 @@ export type Condition =
   | { readonly not: Condition }
   | { readonly compare: readonly [Operand, Comparator, Operand] }
   | { readonly hasItem: ItemFilter }
+  /** True when nothing with this tag is in the bag. */
+  | { readonly lacksItem: string }
   /** True when another active rule carrying this tag is broken. */
   | { readonly ruleBroken: string };
 
@@ -63,6 +69,9 @@ export type Clue =
   | { readonly kind: 'answer'; readonly question: string; readonly value: Value }
   | { readonly kind: 'world'; readonly key: string; readonly value: Value }
   | { readonly kind: 'lookup'; readonly table: string; readonly key: Value; readonly value: Value }
+  | { readonly kind: 'pieces'; readonly value: number }
+  /** Something that had to be in the bag and was not. */
+  | { readonly kind: 'absent'; readonly tag: string }
   | {
       readonly kind: 'item';
       readonly itemId: string;
@@ -89,7 +98,9 @@ export type ValueExpr =
   | { readonly int: readonly [number, number] }
   | { readonly sum: readonly ValueExpr[] }
   | { readonly join: readonly ValueExpr[] }
-  | { readonly lookup: string; readonly key: ValueExpr };
+  | { readonly lookup: string; readonly key: ValueExpr }
+  /** Number of things in the bag, counting every copy. */
+  | { readonly pieces: true };
 
 /** A change applied on top of a consistent, innocent case. */
 export type Mutation =
@@ -103,14 +114,21 @@ export type Mutation =
       /** List field that legitimately covers the item. The document is created if needed. */
       readonly coveredBy?: { readonly doc: string; readonly field: string };
     }
+  /** Takes everything with this tag out of the bag. */
+  | { readonly removeItem: string }
   /** Lists an item with this tag that is not in the bag, e.g. paperwork for the wrong thing. */
   | { readonly listItem: string; readonly in: { readonly doc: string; readonly field: string } };
 
-export type FieldFormat = 'text' | 'date' | 'days' | 'key' | 'seal' | 'items';
+export type FieldFormat = 'text' | 'date' | 'days' | 'key' | 'seal' | 'items' | 'pieces';
 
 export interface DocumentDef {
   readonly id: string;
-  readonly fields: readonly { readonly id: string; readonly format: FieldFormat }[];
+  readonly fields: readonly {
+    readonly id: string;
+    readonly format: FieldFormat;
+    /** Names the values of a `key` field, e.g. `country`. Defaults to the field id. */
+    readonly words?: string;
+  }[];
 }
 
 export interface ItemDef {
@@ -174,12 +192,32 @@ export interface ScenarioDef {
   readonly minDay: number;
   readonly weight: number;
   readonly ops: readonly Mutation[];
+  /** Only makes sense for two people traveling together. */
+  readonly company?: boolean;
+}
+
+/** A second person at the desk. Laid over the innocent case before anything goes wrong. */
+export interface CompanyDef {
+  readonly fromDay: number;
+  /** How often people travel together when their case does not need it. */
+  readonly chance: number;
+  readonly vars: readonly (readonly [string, ValueExpr])[];
+  readonly nameVar: string;
+  readonly documents: Readonly<Record<string, Readonly<Record<string, ValueExpr>>>>;
+  readonly answers: Readonly<Record<string, ValueExpr>>;
+}
+
+export interface Companion {
+  readonly name: string;
+  readonly look: Readonly<Record<string, string>>;
+  readonly lookSeed: number;
 }
 
 export interface StoryDef {
   readonly id: string;
   /** A second visit. The greeting depends on how the first one was judged. */
   readonly sequel?: { readonly of: string; readonly good: string; readonly bad: string };
+  readonly companion?: Companion;
   readonly archetype: string;
   readonly name: string;
   readonly look: Readonly<Record<string, string>>;
@@ -218,6 +256,84 @@ export interface CircularDef {
 export interface DecorationDef {
   readonly id: string;
   readonly cost: number;
+}
+
+export interface PaintDef {
+  readonly id: string;
+  readonly part: 'wall' | 'floor';
+  readonly color: string;
+  /** Free paint is there from the start. */
+  readonly cost: number;
+}
+
+/**
+ * Something that happens in the middle of a shift. What it hides is never held against anybody:
+ * every rule that would need it is suspended for the people it touches.
+ */
+export interface EventDef {
+  readonly id: string;
+  /** How many people in a row it lasts. */
+  readonly span: number;
+  readonly fromDay: number;
+  readonly suspends: readonly string[];
+  readonly hides: { readonly bag?: boolean; readonly document?: string };
+  /** Multiplies the speed bonus. */
+  readonly speed?: number;
+  /** Multiplies every change of reputation. */
+  readonly stakes?: number;
+}
+
+/** The chief wants a certain decision. Sometimes that is even the right one. */
+export interface OrderDef {
+  readonly id: string;
+  readonly day: number;
+  readonly wants: string;
+  /** Whether the wish happens to agree with the rules. */
+  readonly right: boolean;
+  /** The order is about this story person. Otherwise somebody suitable is found. */
+  readonly story?: string;
+}
+
+/** "Are you sure?" A bet on one answer: liars slip, honest people take offense. */
+export interface PressingDef {
+  readonly fromDay: number;
+  readonly caught: { readonly money: number; readonly reputation: number };
+  readonly offended: { readonly money: number; readonly reputation: number };
+  /** What a liar says, by question. */
+  readonly slips: Readonly<Record<string, readonly string[]>>;
+  readonly honest: readonly string[];
+}
+
+export interface DifficultyDef {
+  readonly id: string;
+  /** Multiplies what a wrong decision costs. */
+  readonly penalty: number;
+  /** Multiplies the pay for a right decision. */
+  readonly pay: number;
+  /** Multiplies the time in which the speed bonus runs out. */
+  readonly time: number;
+  readonly hintsPerShift: number;
+}
+
+/** One shift a day that is the same for everybody. */
+export interface DailyDef extends Pick<DayDef, 'guilty' | 'itemCount' | 'comboChance'> {
+  /** The rules of this day apply. Opens when the career reaches it, so nobody meets a new rule here. */
+  readonly day: number;
+  readonly pay: number;
+}
+
+/** Something to do this week. Missing it costs nothing. */
+export interface GoalDef {
+  readonly id: string;
+  readonly counter: string;
+  readonly target: number;
+  readonly fromDay: number;
+}
+
+export interface AchievementDef {
+  readonly id: string;
+  readonly counter: string;
+  readonly target: number;
 }
 
 /**
@@ -273,7 +389,6 @@ export interface EconomyDef {
     readonly firstDay: number;
     readonly secondChancesPerShift: number;
     readonly hintsPerCase: number;
-    readonly hintsPerShift: number;
   };
 }
 
@@ -321,6 +436,23 @@ export interface ContentPack {
   readonly mood: MoodDef;
   readonly tells: TellsDef;
   readonly guide: readonly GuideStep[];
+  readonly company: CompanyDef | null;
+  readonly pressing: PressingDef;
+  readonly events: { readonly chance: number; readonly list: readonly EventDef[] };
+  readonly orders: {
+    readonly list: readonly OrderDef[];
+    /** For doing what the chief wants against the rules. */
+    readonly obeyed: { readonly money: number; readonly reputation: number };
+    /** On top of the usual pay for sticking to the rules. */
+    readonly refused: { readonly money: number; readonly reputation: number };
+  };
+  readonly difficulties: readonly DifficultyDef[];
+  readonly daily: DailyDef;
+  readonly paints: readonly PaintDef[];
+  /** A day after the last written one that is no ordinary overtime: no order, all the old friends. */
+  readonly finale: { readonly day: number; readonly guilty: DayDef['guilty'] } | null;
+  /** Short news before the shift, by day. */
+  readonly news: readonly { readonly day: number; readonly id: string }[];
   readonly pools: Readonly<Record<string, readonly string[]>>;
   readonly tables: Readonly<Record<string, Readonly<Record<string, Value>>>>;
   /** Values that are the same for everybody on a given day. */
@@ -331,6 +463,10 @@ export interface ContentPack {
     readonly nameVar: string;
     readonly documents: Readonly<Record<string, Readonly<Record<string, ValueExpr>>>>;
     readonly answers: Readonly<Record<string, ValueExpr>>;
+    /** Tags of which everybody packs one thing. */
+    readonly packs?: readonly string[];
+    /** Fields that depend on the finished bag. */
+    readonly afterPacking?: Readonly<Record<string, Readonly<Record<string, ValueExpr>>>>;
     /** Tag that is legal on every day. Archetype items must carry it. */
     readonly safeTag: string;
   };
@@ -348,6 +484,11 @@ export interface Line {
 export interface GameCase {
   readonly id: string;
   readonly day: number;
+  /** The rules that count for this person. */
+  readonly rules: readonly string[];
+  readonly event: string | null;
+  readonly order: { readonly id: string; readonly wants: string; readonly right: boolean } | null;
+  readonly companion: Companion | null;
   readonly archetypeId: string;
   readonly storyId: string | null;
   readonly name: string;
@@ -380,20 +521,54 @@ export interface Verdict {
   readonly speedBonus: number;
   readonly reputation: number;
   readonly elapsedMs: number;
+  /** What the player made of an order that was against the rules. */
+  readonly order: 'obeyed' | 'refused' | null;
+}
+
+/** One "are you sure?" and what came of it. */
+export interface Press {
+  readonly index: number;
+  readonly question: string;
+  readonly caught: boolean;
+  readonly money: number;
+  readonly reputation: number;
+}
+
+export type ShiftMode = 'career' | 'daily';
+
+/** What a shift remembers of the career so far. Changes only words, never who is guilty. */
+export interface ShiftContext {
+  readonly deckSeed: number;
+  /** Number of shifts played before this one. */
+  readonly turn: number;
+  /** How earlier story people were judged. */
+  readonly past: Readonly<Record<string, boolean>>;
+}
+
+/** With the same recipe the same people come again. */
+export interface ShiftRecipe {
+  readonly mode: ShiftMode;
+  readonly day: number;
+  readonly seed: number;
+  readonly context: ShiftContext;
 }
 
 export type ShiftPhase = 'inspecting' | 'verdict' | 'finished';
 
-export interface ShiftState {
-  readonly day: number;
+export interface ShiftState extends ShiftRecipe {
+  /** The content pack it was made from. */
+  readonly packId: string;
+  /** Calendar day of a daily shift. */
+  readonly date: string | null;
+  readonly difficulty: string;
   readonly attempt: number;
-  readonly seed: number;
   readonly cases: readonly GameCase[];
   readonly index: number;
   readonly phase: ShiftPhase;
   readonly startReputation: number;
   readonly reputation: number;
   readonly verdicts: readonly Verdict[];
+  readonly presses: readonly Press[];
   readonly secondChancesUsed: number;
   /** Case being judged again after a second chance. */
   readonly retriedCase: number | null;
@@ -413,11 +588,14 @@ export type ShiftAction =
     }
   | { readonly type: 'secondChance' }
   | { readonly type: 'hint' }
+  | { readonly type: 'press'; readonly question: string }
   | { readonly type: 'charge' }
   | { readonly type: 'next' };
 
 /** One wrong decision, kept so that the player can learn from it after the shift. */
 export interface MistakeNote {
+  /** Place in the shift. */
+  readonly index: number;
   readonly name: string;
   readonly archetypeId: string;
   readonly storyId: string | null;
@@ -441,7 +619,13 @@ export interface ShiftSummary {
   readonly reputationAfter: number;
   readonly elapsedMs: number;
   readonly doubled: boolean;
+  /** Earned or lost by asking "are you sure?". */
+  readonly pressing: number;
   readonly mistakes: readonly MistakeNote[];
+  /** Which decisions were right, in order. */
+  readonly marks: readonly boolean[];
+  /** To open a case again. `null` in summaries from before this existed. */
+  readonly recipe: ShiftRecipe | null;
 }
 
 export interface Career {
@@ -453,9 +637,45 @@ export interface Career {
   readonly reputation: number;
   readonly upgrades: Readonly<Record<string, number>>;
   readonly decorations: readonly string[];
+  readonly paints: readonly string[];
+  readonly wall: string;
+  readonly floor: string;
+  /** Orders against the rules, by what the player made of them. */
+  readonly orders: Readonly<Record<string, 'obeyed' | 'refused'>>;
   /** Whether each story person was judged correctly. */
   readonly stories: Readonly<Record<string, boolean>>;
   readonly guideDone: boolean;
   readonly totals: { readonly correct: number; readonly judged: number; readonly shifts: number };
   readonly lastSummary: ShiftSummary | null;
+}
+
+// ── Everything that outlives a career ───────────────────────────────────────
+
+/** Things worth telling after a shift. */
+export interface News {
+  readonly items: readonly string[];
+  readonly archetypes: readonly string[];
+  readonly achievements: readonly string[];
+  /** The goal of the week was reached with this shift. */
+  readonly goal: { readonly id: string; readonly trophy: string | null; readonly money: number } | null;
+}
+
+export interface DailyResult {
+  /** Calendar day, e.g. `2026-12-29`. */
+  readonly date: string;
+  readonly summary: ShiftSummary;
+}
+
+export interface Profile {
+  readonly counters: Readonly<Record<string, number>>;
+  /** Everybody and everything the player has met. */
+  readonly album: {
+    readonly archetypes: readonly string[];
+    readonly items: readonly string[];
+    readonly stories: readonly string[];
+  };
+  readonly trophies: readonly string[];
+  readonly week: { readonly key: string; readonly goal: string; readonly from: number; readonly done: boolean } | null;
+  readonly daily: DailyResult | null;
+  readonly news: News | null;
 }

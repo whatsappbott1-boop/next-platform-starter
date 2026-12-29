@@ -1,29 +1,35 @@
-import { pack } from '@/content';
-import { sequels, specials } from '@/content/stories';
-import { buildShiftCases, solve, activeRules } from '@/engine';
+import { airports } from '@/content/airports';
+import { ambitions } from '@/content/ambitions';
+import { isLesson } from '@/content/stories';
+import { buildShiftCases, solve, type ContentPack } from '@/engine';
 
-import { createTranslator, dictionaries } from '..';
-import { fieldFormat, formatValue } from '../formatValue';
+import { createTranslator, dictionaries, languages } from '..';
+import { fieldOf, formatValue } from '../formatValue';
 import { uiEn } from '../ui.en';
 import { uiTr } from '../ui.tr';
 
-const { tr, en } = dictionaries;
+const { tr } = dictionaries;
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
+const others = languages.map(({ id }) => id).filter((id) => id !== 'tr');
 
 /** Every key that the game builds from data at run time. */
-function keysFromData(): string[] {
-  const { archetypes, circulars, decisions, decorations, documents, guide, items, pools, questions, rules, scenarios, tables, tells, upgrades } = pack;
-  const texts = [
+function keysFromData(pack: ContentPack): string[] {
+  const { archetypes, circulars, decisions, decorations, documents, guide, items, pools, questions, rules, scenarios, stories, tables, tells, upgrades } = pack;
+  const guests = stories.filter(({ id }) => !isLesson(id));
+  const spoken = [
     ...questions.flatMap(({ lines }) => Object.values(lines).flat()),
     ...pack.mood.calmLines,
     ...pack.mood.nervousLines,
     ...archetypes.flatMap(({ greetings }) => greetings),
     ...scenarios.flatMap(({ ops }) => ops.flatMap((op) => ('setAnswer' in op && op.line ? [op.line] : []))),
     ...tells.lines,
-    ...pack.stories.flatMap((story) => [...(story.sequel ? [story.sequel.good, story.sequel.bad] : [story.greeting]), story.moodLine, ...Object.values(story.answers).map(({ line }) => line)]),
+    ...Object.values(pack.pressing.slips).flat(),
+    ...pack.pressing.honest,
+    ...stories.flatMap((story) => [...(story.sequel ? [story.sequel.good, story.sequel.bad] : [story.greeting]), story.moodLine, ...Object.values(story.answers).map(({ line }) => line)]),
   ];
+  const last = pack.finale?.day;
   return [
-    ...texts,
+    ...spoken,
     ...archetypes.map(({ id }) => `type.${id}`),
     ...decisions.map(({ id }) => `decision.${id}`),
     ...documents.flatMap(({ id, fields }) => [`doc.${id}`, ...fields.map((field) => `doc.${id}.${field.id}`)]),
@@ -38,64 +44,84 @@ function keysFromData(): string[] {
     ...Object.keys(pack.world).map((id) => `world.${id}`),
     ...[0, 1, 2, 3].map((level) => `mood.${level}`),
     'note.honest_tell',
+    ...(pack.orders.list.length > 0 ? ['note.order_right', 'note.order_wrong'] : []),
+    ...(pack.baseline.packs ?? []).map((tag) => `absent.${tag}`),
     ...['docs', 'bag', 'talk'].map((station) => `hint.clear.${station}`),
-    ...pack.days.flatMap(({ day }) => [`day.${day}.title`, `day.${day}.memo`]),
+    ...[...pack.days.map(({ day }) => day), ...(last === undefined ? [] : [last])].flatMap((day) => [`day.${day}.title`, `day.${day}.memo`]),
     ...circulars.flatMap(({ id }) => [`circular.${id}.title`, `circular.${id}.text`]),
     ...decorations.flatMap(({ id }) => [`decor.${id}.name`, `decor.${id}.text`]),
-    ...specials.map(({ id }) => `souvenir.${id}`),
-    ...[...specials, ...sequels].flatMap(({ id }) => ['title', 'good', 'bad'].map((part) => `story.${id}.${part}`)),
+    ...pack.paints.map(({ id }) => `paint.${id}`),
+    ...guests.filter(({ sequel }) => !sequel).map(({ id }) => `souvenir.${id}`),
+    ...guests.flatMap(({ id }) => ['title', 'good', 'bad'].map((part) => `story.${id}.${part}`)),
+    ...pack.events.list.flatMap(({ id }) => ['title', 'text', 'short'].map((part) => `event.${id}.${part}`)),
+    ...pack.orders.list.flatMap(({ id, right }) => [`order.${id}.note`, ...(right ? [] : [`order.${id}.obeyed`, `order.${id}.refused`])]),
+    ...pack.news.flatMap(({ id }) => [`news.${id}.title`, `news.${id}.text`]),
+    ...pack.difficulties.flatMap(({ id }) => [`difficulty.${id}.name`, `difficulty.${id}.text`]),
+    ...(pack.finale ? ['best', 'good', 'bad'].flatMap((id) => [`ending.${id}.title`, `ending.${id}.text`]) : []),
     ...upgrades.flatMap(({ id, levels }) => [
       `upgrade.${id}.name`,
       `upgrade.${id}.text`,
       ...levels.map((_, index) => `upgrade.${id}.${index + 1}`),
       ...levels.flatMap(({ effect }) => (effect.checks ?? []).map((rule) => `desk.scan.${rule}`)),
     ]),
+    'app.airport',
+    'app.airport.about',
   ];
 }
 
+/** The text that a pack really uses for a key: its own, if it has one. */
+const resolve = (pack: ContentPack, key: string) => (`${pack.id}.${key}` in tr ? `${pack.id}.${key}` : key);
+const asked = new Set([
+  ...airports.flatMap((pack) => keysFromData(pack).map((key) => resolve(pack, key))),
+  ...ambitions.goals.map(({ id }) => `goal.${id}`),
+  ...ambitions.trophies.map((id) => `trophy.${id}`),
+  ...ambitions.achievements.flatMap(({ id }) => [`achievement.${id}.name`, `achievement.${id}.text`]),
+]);
+
 describe('texts', () => {
-  it('have the same keys in both languages, and interface and content never collide', () => {
-    expect(Object.keys(en).sort()).toEqual(Object.keys(tr).sort());
+  it('have the same keys in every language, and interface and content never collide', () => {
+    for (const id of others) expect([id, Object.keys(dictionaries[id]).sort()]).toEqual([id, Object.keys(tr).sort()]);
     const contentKeys = Object.keys(tr).length - Object.keys(uiTr).length;
     expect(contentKeys).toBeGreaterThan(0);
     expect(Object.keys(uiEn).sort()).toEqual(Object.keys(uiTr).sort());
   });
 
-  it.each(['tr', 'en'] as const)('are never empty and always finished (%s)', (language) => {
+  it.each(languages.map(({ id }) => id))('are never empty and always finished (%s)', (language) => {
     const bad = Object.entries(dictionaries[language]).filter(([, text]) => text.trim() !== text || text.length === 0 || /TODO|FIXME|\?\?\?|lorem/i.test(text));
     expect(bad).toEqual([]);
   });
 
-  it('use the same placeholders in both languages', () => {
-    const different = Object.keys(tr).filter((key) => placeholders(tr[key] ?? '').join() !== placeholders(en[key] ?? '').join());
+  it.each(others)('use the same placeholders everywhere (%s)', (id) => {
+    const different = Object.keys(tr).filter((key) => placeholders(tr[key] ?? '').join() !== placeholders(dictionaries[id][key] ?? '').join());
     expect(different).toEqual([]);
   });
 
   it('exist for every key that the data asks for', () => {
-    expect([...new Set(keysFromData())].filter((key) => !(key in tr) || !(key in en))).toEqual([]);
+    expect([...asked].filter((key) => !(key in tr))).toEqual([]);
   });
 
   it('are all used', () => {
-    const fromData = new Set(keysFromData());
-    const unused = Object.keys(tr).filter((key) => !(key in uiTr) && !fromData.has(key));
-    // Materials are data for the artist; everything else must be reachable.
+    const unused = Object.keys(tr).filter((key) => !(key in uiTr) && !asked.has(key));
     expect(unused).toEqual([]);
   });
 
-  it('contain no Turkish in the English version', () => {
-    expect(Object.entries(en).filter(([, text]) => /[ğışİĞŞ]/.test(text))).toEqual([]);
+  it.each(others)('contain no Turkish in other versions (%s)', (id) => {
+    expect(Object.entries(dictionaries[id]).filter(([, text]) => /[ğışİĞŞ]/.test(text))).toEqual([]);
   });
 
-  it('were really translated', () => {
-    const allowed = /^(item|country|say|story|doc|purpose|type|tag|material|app|common)\./;
-    const same = Object.keys(tr).filter((key) => tr[key] === en[key] && !allowed.test(key));
+  it.each(others)('were really translated (%s)', (id) => {
+    // Names and short words can be the same by chance.
+    const allowed = /^(polar\.)?(item|country|say|story|doc|purpose|type|tag|material|app|common|album\.count|paint|trophy|decor)\b/;
+    const same = Object.keys(tr).filter((key) => tr[key] === dictionaries[id][key] && !allowed.test(key));
     expect(same).toEqual([]);
   });
 });
 
-describe.each(['tr', 'en'] as const)('spoken lines and documents (%s)', (language) => {
-  const translator = createTranslator(language);
-  const people = Array.from({ length: 54 }, (_, seed) => buildShiftCases(pack, 1 + (seed % 27), seed)).flat();
+const combinations = languages.flatMap(({ id }) => airports.map((pack) => [id, pack.id, pack] as const));
+
+describe.each(combinations)('spoken lines and documents (%s, %s)', (language, airport, pack) => {
+  const translator = createTranslator(language, airport);
+  const people = Array.from({ length: 54 }, (_, seed) => buildShiftCases(pack, 1 + (seed % 30), seed)).flat();
 
   it('have no holes', () => {
     const holes: string[] = [];
@@ -105,7 +131,7 @@ describe.each(['tr', 'en'] as const)('spoken lines and documents (%s)', (languag
         ...Object.values(person.tells).map((tell) => translator.content(tell)),
       ];
       const values = Object.entries(person.evidence.documents).flatMap(([doc, fields]) =>
-        Object.entries(fields).map(([field, value]) => formatValue(translator, fieldFormat(pack, doc, field), field, value)),
+        Object.entries(fields).map(([field, value]) => formatValue(translator, fieldOf(pack, doc, field), value)),
       );
       holes.push(...[...lines, ...values].filter((text) => text === '' || /[{}]|undefined|NaN|^\w+\.\w+\./.test(text)));
     }
@@ -114,18 +140,24 @@ describe.each(['tr', 'en'] as const)('spoken lines and documents (%s)', (languag
 
   it('let the player recognise a different purpose or length of stay', () => {
     for (const person of people) {
-      const { findings } = solve(pack, person.evidence, activeRules(pack, person.day));
+      const { findings } = solve(pack, person.evidence, person.rules);
       const claim = findings.find(({ ruleId }) => ruleId === 'story_mismatch')?.clues.find((clue) => clue.kind === 'answer');
-      if (claim?.kind !== 'answer' || claim.question !== 'stay') continue;
-      const line = person.answers['stay'];
+      if (claim?.kind !== 'answer' || (claim.question !== 'stay' && claim.question !== 'companion')) continue;
+      const line = person.answers[claim.question];
       expect(line && translator.say(line)).toContain(String(claim.value));
     }
   });
+});
 
-  it('format numbers, dates and durations', () => {
-    expect(translator.number(1234567)).toBe(language === 'tr' ? '1.234.567' : '1,234,567');
+describe('numbers, dates and durations', () => {
+  it.each([
+    ['tr', '1.234.567', '1 Haz 2042'],
+    ['en', '1,234,567', 'Jun 1, 2042'],
+  ] as const)('look right (%s)', (language, number, date) => {
+    const translator = createTranslator(language);
+    expect(translator.number(1234567)).toBe(number);
     expect(translator.number(45)).toBe('45');
-    expect(translator.date(26_449)).toBe(language === 'tr' ? '1 Haz 2042' : 'Jun 1, 2042');
+    expect(translator.date(26_449)).toBe(date);
     expect(translator.duration(245_000)).toBe('4:05');
   });
 });

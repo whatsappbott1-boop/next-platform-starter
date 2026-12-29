@@ -1,6 +1,6 @@
 import type { Mutation, ScenarioDef } from '@/engine';
 
-type Options = Partial<Pick<ScenarioDef, 'needs' | 'unless' | 'minDay' | 'weight'>>;
+type Options = Partial<Pick<ScenarioDef, 'needs' | 'unless' | 'minDay' | 'weight' | 'company'>>;
 
 const DECLARED = { doc: 'form', field: 'declared' } as const;
 const PRESCRIBED = { doc: 'prescription', field: 'items' } as const;
@@ -127,6 +127,26 @@ export const scenarios: readonly ScenarioDef[] = [
   violation('other_purpose', 'purpose', ['story_mismatch'], [
     { setAnswer: 'purpose', to: { pickOther: 'purposes', than: { field: { doc: 'form', field: 'purpose' } } } },
   ]),
+
+  // ── Violations: the second person ──
+  violation('company_expired', 'expiry', ['expired_passport'], [
+    { setField: { doc: 'companion', field: 'expiry' }, to: { sum: [{ world: 'today' }, { int: [-400, -2] }] } },
+  ], { company: true }),
+  violation('company_other_name', 'name', ['name_mismatch'], [
+    {
+      setField: { doc: 'form', field: 'companion' },
+      to: { join: [{ pickOther: 'firstNames', than: { var: 'companionFirst' } }, { var: 'lastName' }] },
+    },
+  ], { company: true }),
+  violation('company_forged_seal', 'seal', ['forged_seal'], [
+    {
+      setField: { doc: 'companion', field: 'seal' },
+      to: { pickOther: 'seals', than: { field: { doc: 'companion', field: 'seal' } } },
+    },
+  ], { company: true, weight: 0.6 }),
+  violation('company_other_stay', 'stay', ['story_mismatch'], [
+    { setAnswer: 'companion', to: { sum: [{ field: { doc: 'form', field: 'stay' } }, { int: [3, 14] }] } },
+  ], { company: true }),
 
   // ── Decoys: suspicious at first glance, fine on a second look ──
   decoy('nervous_wreck', 'mood', null, [{ setMood: 3 }], { weight: 0.25 }),

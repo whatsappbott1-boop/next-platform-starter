@@ -1,4 +1,4 @@
-import type { EconomyDef, UpgradeDef } from '@/engine';
+import type { ContentPack, DifficultyDef, EconomyDef, UpgradeDef } from '@/engine';
 
 export const economy: EconomyDef = {
   casesPerShift: 8,
@@ -15,8 +15,18 @@ export const economy: EconomyDef = {
     wrongSanction: { money: -10, reputation: -13 },
   },
   speed: { bonus: 15, fullUntilMs: 20_000, zeroAtMs: 40_000 },
-  offers: { firstDay: 3, secondChancesPerShift: 1, hintsPerCase: 1, hintsPerShift: 2 },
+  offers: { firstDay: 3, secondChancesPerShift: 1, hintsPerCase: 1 },
 };
+
+/** The people are the same on every level. Only what a mistake costs is different. Texts: `difficulty.<id>`. */
+export const difficulties: readonly DifficultyDef[] = [
+  { id: 'gentle', penalty: 0.5, pay: 0.9, time: 1.6, hintsPerShift: 3 },
+  { id: 'normal', penalty: 1, pay: 1, time: 1, hintsPerShift: 2 },
+  { id: 'strict', penalty: 1.4, pay: 1.25, time: 0.8, hintsPerShift: 1 },
+];
+
+/** One shift a day, the same for everybody, with the rules of the first eight days. */
+export const daily: ContentPack['daily'] = { day: 8, guilty: [3, 6], itemCount: [4, 5], comboChance: 0.3, pay: 20 };
 
 /**
  * Upgrades save time. They never reveal anything a player without them could not find out,

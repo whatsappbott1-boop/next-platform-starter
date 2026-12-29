@@ -13,12 +13,14 @@ interface TravelerStageProps {
   readonly person: GameCase;
   readonly line: Line;
   readonly size: number;
+  /** The other one is talking. */
+  readonly companionSpeaks?: boolean;
   /** Speech above the traveler instead of next to them. For wide screens. */
   readonly tall?: boolean;
 }
 
 /** The traveler at the counter, what they just said, and how they look saying it. */
-export function TravelerStage({ person, line, size, tall = false }: TravelerStageProps) {
+export function TravelerStage({ person, line, size, companionSpeaks = false, tall = false }: TravelerStageProps) {
   const { say, content } = useTranslator();
   const reducedMotion = useReducedMotion();
   const [entrance] = useState(() => new Animated.Value(0));
@@ -41,21 +43,36 @@ export function TravelerStage({ person, line, size, tall = false }: TravelerStag
     return () => loop.stop();
   }, [person.mood, reducedMotion, shake]);
 
+  const { companion } = person;
+  // Two people need more room, and the words still have to fit next to them.
+  const front = companion ? Math.min(size, tall ? size : 150) * 0.85 : size;
   return (
     <View style={[styles.stage, tall && styles.tallStage]}>
       <Animated.View
         style={{
+          flexDirection: 'row',
+          alignItems: 'flex-end',
           transform: [
             { translateX: entrance.interpolate({ inputRange: [0, 1], outputRange: [-size, 0] }) },
             { translateX: shake.interpolate({ inputRange: [-1, 1], outputRange: [-2, 2] }) },
           ],
         }}
       >
-        <Traveler seed={person.lookSeed} look={person.look} mood={person.mood} size={size} />
+        {companion && (
+          <View style={{ marginRight: -front * 0.26 }} testID="companion">
+            <Traveler seed={companion.lookSeed} look={companion.look} mood={0} size={front * 0.72} />
+          </View>
+        )}
+        <Traveler seed={person.lookSeed} look={person.look} mood={person.mood} size={front} />
       </Animated.View>
       <View style={[styles.side, tall && styles.tallSide]}>
         <View style={styles.bubble} accessibilityLiveRegion="polite" testID="speech">
           <View style={[styles.tail, tall && styles.tallTail]} />
+          {companion && companionSpeaks && (
+            <Text variant="label" color={colors.violet}>
+              {companion.name}
+            </Text>
+          )}
           <Text variant={tall ? 'body' : 'small'}>{say(line)}</Text>
         </View>
         <View style={styles.tags}>

@@ -34,6 +34,10 @@ export function validateContent(pack: ContentPack): string[] {
     story: pack.stories,
     upgrade: pack.upgrades,
     'guide step': pack.guide,
+    event: pack.events.list,
+    'chief order': pack.orders.list,
+    difficulty: pack.difficulties,
+    paint: pack.paints,
     circular: pack.circulars,
     decoration: pack.decorations,
   })) {
@@ -56,7 +60,7 @@ export function validateContent(pack: ContentPack): string[] {
     }
   };
   const checkOperand = (operand: Operand, where: string) => {
-    if (!('value' in operand)) checkRef(operand, where);
+    if (!('value' in operand) && !('pieces' in operand)) checkRef(operand, where);
   };
   const checkCondition = (condition: Condition, where: string): void => {
     if ('all' in condition) condition.all.forEach((part) => checkCondition(part, where));
@@ -68,12 +72,14 @@ export function validateContent(pack: ContentPack): string[] {
       const { tag, notListedIn } = condition.hasItem;
       if (tag !== undefined) expect(itemTags.has(tag), `${where}: no item is tagged "${tag}"`);
       if (notListedIn) checkField(notListedIn.doc, notListedIn.field, where);
+    } else if ('lacksItem' in condition) {
+      expect(itemTags.has(condition.lacksItem), `${where}: no item is tagged "${condition.lacksItem}"`);
     } else {
       checkOperand(condition.compare[0], where);
       checkOperand(condition.compare[2], where);
     }
   };
-  const varNames = new Set(['item', ...pack.baseline.vars.map(([name]) => name)]);
+  const varNames = new Set(['item', ...[...pack.baseline.vars, ...(pack.company?.vars ?? [])].map(([name]) => name)]);
   const checkExpr = (expr: ValueExpr, where: string): void => {
     if ('var' in expr) expect(varNames.has(expr.var), `${where}: unknown variable "${expr.var}"`);
     else if ('world' in expr) expect(expr.world in pack.world, `${where}: unknown world value "${expr.world}"`);
@@ -104,8 +110,18 @@ export function validateContent(pack: ContentPack): string[] {
       checkExpr(expr, `Baseline ${doc}.${field}`);
     }
   }
+  if (pack.company) {
+    for (const [name, expr] of pack.company.vars) checkExpr(expr, `Company variable "${name}"`);
+    for (const [doc, docFields] of Object.entries(pack.company.documents)) {
+      for (const [field, expr] of Object.entries(docFields)) {
+        checkField(doc, field, 'Company');
+        checkExpr(expr, `Company ${doc}.${field}`);
+      }
+    }
+  }
+  const inCompany = new Set(Object.keys(pack.company?.answers ?? {}));
   for (const question of pack.questions) {
-    if (question.id === pack.mood.question) continue;
+    if (question.id === pack.mood.question || inCompany.has(question.id)) continue;
     expect(question.id in pack.baseline.answers, `Question "${question.id}" has no baseline answer`);
   }
 
@@ -141,6 +157,8 @@ export function validateContent(pack: ContentPack): string[] {
       } else if ('addItem' in op) {
         expect(itemTags.has(op.addItem), `${where}: no item is tagged "${op.addItem}"`);
         if (op.coveredBy) checkField(op.coveredBy.doc, op.coveredBy.field, where);
+      } else if ('removeItem' in op) {
+        expect(itemTags.has(op.removeItem), `${where}: no item is tagged "${op.removeItem}"`);
       } else if ('listItem' in op) {
         expect(itemTags.has(op.listItem), `${where}: no item is tagged "${op.listItem}"`);
         checkField(op.in.doc, op.in.field, where);
@@ -161,6 +179,52 @@ export function validateContent(pack: ContentPack): string[] {
       `Circular "${circular.id}" suspends the rule it is about`,
     );
   }
+  for (const event of pack.events.list) {
+    const where = `Event "${event.id}"`;
+    for (const ruleId of event.suspends) expect(ruleIds.has(ruleId), `${where}: unknown rule "${ruleId}"`);
+    // A rule that needs hidden evidence would make people guilty of something nobody can see.
+    const needsHidden = (condition: Condition): boolean => {
+      if ('all' in condition) return condition.all.some(needsHidden);
+      if ('any' in condition) return condition.any.some(needsHidden);
+      if ('not' in condition) return needsHidden(condition.not);
+      if ('ruleBroken' in condition)
+        return pack.rules.some(
+          (rule) => !event.suspends.includes(rule.id) && rule.tags.includes(condition.ruleBroken) && needsHidden(rule.brokenWhen),
+        );
+      const { bag, document } = event.hides;
+      if ('lacksItem' in condition) return bag === true;
+      if ('hasItem' in condition)
+        return bag === true || (document !== undefined && condition.hasItem.notListedIn?.doc === document);
+      return [condition.compare[0], condition.compare[2]].some(
+        (operand) => ('pieces' in operand && bag === true) || ('doc' in operand && operand.doc === document),
+      );
+    };
+    for (const rule of pack.rules) {
+      expect(
+        event.suspends.includes(rule.id) || !needsHidden(rule.brokenWhen),
+        `${where} hides the evidence for rule "${rule.id}" without suspending it`,
+      );
+    }
+  }
+  for (const order of pack.orders.list) {
+    const where = `Chief order "${order.id}"`;
+    expect(decisionIds.has(order.wants), `${where}: unknown decision "${order.wants}"`);
+    expect(
+      order.story === undefined || pack.stories.some(({ id }) => id === order.story),
+      `${where}: unknown story "${order.story ?? ''}"`,
+    );
+  }
+  for (const id of duplicates(pack.orders.list.map(({ day }) => String(day)))) problems.push(`Two chief orders on day ${id}`);
+  for (const question of Object.keys(pack.tells.lies)) {
+    expect((pack.pressing.slips[question]?.length ?? 0) > 0, `Pressing: nothing to say when caught lying about "${question}"`);
+  }
+  for (const part of ['wall', 'floor'] as const) {
+    expect(
+      pack.paints.some((paint) => paint.part === part && paint.cost === 0),
+      `No free paint for the ${part}`,
+    );
+  }
+  expect(pack.difficulties.length > 0, 'There is no difficulty');
   for (const { day, slot, story } of pack.visits) {
     expect(day > pack.days.length, `Visit of "${story}" on day ${day}: use the day itself for written days`);
     expect(slot >= 0 && slot < pack.economy.casesPerShift, `Visit of "${story}": slot ${slot} does not exist`);
@@ -186,7 +250,7 @@ export function validateContent(pack: ContentPack): string[] {
     for (const { itemId } of story.items) expect(itemIds.has(itemId), `${where}: unknown item "${itemId}"`);
     for (const ruleId of story.breaks) expect(ruleIds.has(ruleId), `${where}: unknown rule "${ruleId}"`);
     for (const question of pack.questions) {
-      if (question.id !== pack.mood.question)
+      if (question.id !== pack.mood.question && (story.companion || !inCompany.has(question.id)))
         expect(question.id in story.answers, `${where}: no answer to "${question.id}"`);
     }
   }

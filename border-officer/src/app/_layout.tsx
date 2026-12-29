@@ -36,7 +36,8 @@ export default function RootLayout() {
   useEffect(() => {
     void store.load();
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state !== 'active') void store.flush();
+      if (state === 'active') store.refreshDay();
+      else void store.flush();
     });
     return () => subscription.remove();
   }, [store]);

@@ -2,8 +2,23 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { canTakeHint, currentCase, currentStep, hintFor, offersEnabled, type Line, type ShiftState } from '@/engine';
-import { useFeedback, useGame, useStore, useTranslator } from '@/state/GameProvider';
+import {
+  canPress,
+  canTakeHint,
+  chargesLeft,
+  currentCase,
+  currentStep,
+  difficultyOf,
+  hintFor,
+  offersEnabled,
+  pressReply,
+  upgradeEffect,
+  type Line,
+  type ShiftState,
+} from '@/engine';
+import { useFeedback, useGame, usePack, useStore, useTranslator } from '@/state/GameProvider';
+
+import { careerAt } from '@/state/gameStore';
 
 import { Button, IconButton } from '../Button';
 import { Dialog } from '../Dialog';
@@ -21,18 +36,20 @@ import { DocsPanel } from './DocsPanel';
 import { GuideBanner } from './GuideBanner';
 import { guideTarget, type DeskTab } from './guideTarget';
 import { HighlightContext } from './Highlight';
+import { EventNote, noticesFor, NoticeDialog } from './Notices';
 import { RulesPanel } from './RulesPanel';
 import { ShiftProgress } from './ShiftProgress';
 import { TabBar } from './TabBar';
-import { TalkPanel } from './TalkPanel';
+import { TalkPanel, type PressedAnswer } from './TalkPanel';
 import { TravelerStage } from './TravelerStage';
 import { useStopwatch } from './useStopwatch';
 
 /** The inspection desk for one traveler. Everything the player has found out lives and ends here. */
 export function Desk({ shift }: { readonly shift: ShiftState }) {
   const store = useStore();
-  const { pack } = store;
+  const pack = usePack();
   const { t, content } = useTranslator();
+  const career = useGame((state) => careerAt(state, shift.packId) ?? state.career);
   const feedback = useFeedback();
   const router = useRouter();
   const { width, height } = useWindowDimensions();
@@ -46,33 +63,48 @@ export function Desk({ shift }: { readonly shift: ShiftState }) {
 
   const [tab, setTab] = useState<DeskTab>('docs');
   const [line, setLine] = useState<Line>(person.greeting);
+  const [speaker, setSpeaker] = useState<string | null>(null);
+  const [notices, setNotices] = useState(() => noticesFor(shift));
   const [asked, setAsked] = useState<ReadonlySet<string>>(new Set());
   const [identified, setIdentified] = useState<ReadonlySet<string>>(new Set());
   const [sniffed, setSniffed] = useState<readonly string[] | null>(null);
   const [dialog, setDialog] = useState<'pause' | 'hint' | null>(null);
-  const stopwatch = useStopwatch(dialog === null && !busy);
+  const [notice] = notices;
+  const stopwatch = useStopwatch(dialog === null && !notice && !busy);
   useBack(() => setDialog((open) => (open ? null : 'pause')));
 
   const hinted = shift.hintedCases.includes(shift.index);
   const hint = hinted ? hintFor(pack, person) : null;
-  const { hintsPerShift } = pack.economy.offers;
+  const { hintsPerShift } = difficultyOf(pack, shift.difficulty);
+  const daily = shift.mode === 'daily';
+  const noXray = pack.events.list.find(({ id }) => id === person.event)?.hides.bag === true;
+
+  const dog = upgradeEffect(pack, career, 'dog');
+  const press = shift.presses.find(({ index }) => index === shift.index);
+  const pressed: PressedAnswer | null = press
+    ? {
+        ...pressReply(pack, person, press.question),
+        question: press.question,
+        outcome: press.caught ? t('desk.press.caught', { n: press.money }) : t('desk.press.offended', { n: -press.reputation }),
+      }
+    : null;
 
   const panel = (which: typeof tab) => {
     switch (which) {
       case 'docs':
-        return <DocsPanel person={person} />;
+        return <DocsPanel person={person} scanner={upgradeEffect(pack, career, 'scanner')} />;
       case 'bag':
-        return (
+        // The note above the panel says why there is nothing to see.
+        return noXray ? null : (
           <BagPanel
-            shift={shift}
             items={person.evidence.items}
             identified={identified}
             onIdentify={(itemId) => {
               setIdentified((known) => new Set(known).add(itemId));
               store.guideEvent(`item:${itemId}`);
             }}
-            sniffed={sniffed}
-            onSniff={setSniffed}
+            flags={upgradeEffect(pack, career, 'xray').flags ?? []}
+            dog={dog.charges === undefined ? null : { left: chargesLeft(shift, dog), found: sniffed, onSniff: () => setSniffed(store.sniff()) }}
           />
         );
       case 'talk':
@@ -83,17 +115,27 @@ export function Desk({ shift }: { readonly shift: ShiftState }) {
             onAsk={(questionId) => {
               const answer = person.answers[questionId];
               if (answer) setLine(answer);
+              setSpeaker(questionId);
               setAsked((known) => new Set(known).add(questionId));
               store.guideEvent(`ask:${questionId}`);
             }}
+            canPress={(questionId) => canPress(pack, shift, questionId)}
+            onPress={(questionId) => {
+              const caught = store.press(questionId);
+              if (caught === null) return;
+              feedback(caught ? 'coin' : 'wrong');
+              setLine(pressReply(pack, person, questionId).line);
+              setSpeaker(questionId);
+            }}
+            pressed={pressed}
           />
         );
       case 'rules':
-        return <RulesPanel day={shift.day} />;
+        return <RulesPanel person={person} ordinary={!daily} />;
     }
   };
 
-  const stage = (size: number) => <TravelerStage person={person} line={line} size={size} tall={wide} />;
+  const stage = (size: number) => <TravelerStage person={person} line={line} companionSpeaks={speaker === 'companion'} size={size} tall={wide} />;
   const paperwork = (
     <>
       <TabBar
@@ -105,6 +147,7 @@ export function Desk({ shift }: { readonly shift: ShiftState }) {
       />
       <View style={[styles.sheet, wide && styles.wideSheet]}>
         <ScrollView key={tab} contentContainerStyle={styles.panel} testID={`panel-${tab}`}>
+          <EventNote person={person} />
           {panel(tab)}
           {/* Room for both: whatever is open can be compared with the documents. */}
           {wide && <View style={styles.companion}>{panel(tab === 'docs' ? 'talk' : 'docs')}</View>}
@@ -117,6 +160,7 @@ export function Desk({ shift }: { readonly shift: ShiftState }) {
       {step && <GuideBanner stepId={step.id} />}
       <DecisionBar
         day={shift.day}
+        wanted={person.order?.wants ?? null}
         onDecide={(decision) => {
           feedback('stamp');
           store.guideEvent(`decide:${decision}`);
@@ -132,12 +176,12 @@ export function Desk({ shift }: { readonly shift: ShiftState }) {
         <View style={styles.header}>
           <IconButton icon="pause" label={t('desk.pause')} onPress={() => setDialog('pause')} testID="pause" />
           <ShiftProgress shift={shift} />
-          <Reputation value={shift.reputation} max={pack.economy.maxReputation} compact={width < 400} />
-          {offersEnabled(pack, shift.day) && (
+          {!daily && <Reputation value={shift.reputation} max={pack.economy.maxReputation} compact={width < 400} />}
+          {!daily && offersEnabled(pack, shift.day) && (
             <IconButton icon="bulb" label={t('desk.hint')} onPress={() => setDialog('hint')} face={colors.sun} testID="hint" />
           )}
         </View>
-        {timed && <BonusTimer stopwatch={stopwatch} />}
+        {timed && !daily && <BonusTimer stopwatch={stopwatch} shift={shift} />}
 
         {wide ? (
           <View style={styles.wide}>
@@ -156,6 +200,7 @@ export function Desk({ shift }: { readonly shift: ShiftState }) {
         )}
       </Screen>
 
+      {notice && dialog === null && <NoticeDialog key={notice.title} notice={notice} onClose={() => setNotices((open) => open.slice(1))} />}
       {dialog === 'pause' && (
         <Dialog title={t('desk.pause.title')} text={t('desk.pause.text')} onClose={() => setDialog(null)} testID="pause-dialog">
           <Button label={t('desk.pause.resume')} onPress={() => setDialog(null)} testID="resume" />

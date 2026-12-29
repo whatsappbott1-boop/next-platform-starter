@@ -1,5 +1,4 @@
 import {
-  activeRules,
   availableDecisions,
   buildShiftCases,
   defensibleDecisions,
@@ -33,7 +32,7 @@ describe(`${RANDOM_CASES} random travellers`, () => {
   it('can all be solved from visible evidence, with the intended rules and decision', () => {
     for (const person of cases) {
       // `solve` receives only the evidence. The author's intention stays in `truth`.
-      const solution = solve(pack, person.evidence, activeRules(pack, person.day));
+      const solution = solve(pack, person.evidence, person.rules);
       expect([describeCase(person), solution.findings.map((finding) => finding.ruleId).sort(), solution.decision]).toEqual(
         [describeCase(person), [...person.truth.brokenRules].sort(), person.truth.decision],
       );
@@ -42,7 +41,7 @@ describe(`${RANDOM_CASES} random travellers`, () => {
 
   it('have exactly one defensible decision each', () => {
     for (const person of cases) {
-      expect([describeCase(person), defensibleDecisions(pack, person.evidence, activeRules(pack, person.day))]).toEqual([
+      expect([describeCase(person), defensibleDecisions(pack, person.evidence, person.rules)]).toEqual([
         describeCase(person),
         [person.truth.decision],
       ]);
@@ -51,7 +50,7 @@ describe(`${RANDOM_CASES} random travellers`, () => {
 
   it('back every broken rule with evidence that can be shown', () => {
     for (const person of cases) {
-      const { findings } = solve(pack, person.evidence, activeRules(pack, person.day));
+      const { findings } = solve(pack, person.evidence, person.rules);
       for (const finding of findings) expect([describeCase(person), finding.clues.length > 0]).toEqual([describeCase(person), true]);
     }
   });
@@ -130,7 +129,7 @@ describe('every part of the desk matters', () => {
     const people = crowd.filter((person) => person.day >= from);
     const ignored = new Set(pack.rules.filter(skipped).map(({ id }) => id));
     const right = people.filter((person) => {
-      const seen = activeRules(pack, person.day).filter((id) => !ignored.has(id));
+      const seen = person.rules.filter((id) => !ignored.has(id));
       return solve(pack, person.evidence, seen).decision === person.truth.decision;
     });
     return right.length / people.length;

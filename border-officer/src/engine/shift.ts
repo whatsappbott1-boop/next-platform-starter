@@ -1,16 +1,20 @@
-import { activeRules, circularOn, lastDay } from './days';
+import { circularOn, lastDay } from './days';
 import { defaultDecision, findRule, findViolations } from './evaluate';
-import { buildShiftCases, type ShiftContext } from './planner';
+import { pressReply } from './pressing';
+import { buildShiftCases } from './planner';
 import { createRng, hashSeed } from './rng';
 import type {
   Career,
   ContentPack,
-  Evidence,
+  DifficultyDef,
+  EventDef,
   Finding,
   GameCase,
   MistakeKind,
   MistakeNote,
   ShiftAction,
+  ShiftContext,
+  ShiftRecipe,
   ShiftState,
   ShiftSummary,
   UpgradeEffect,
@@ -21,6 +25,10 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 
 // ── Career ──────────────────────────────────────────────────────────────────
 
+function freePaint(pack: ContentPack, part: 'wall' | 'floor'): string {
+  return pack.paints.find((paint) => paint.part === part && paint.cost === 0)?.id ?? '';
+}
+
 export function newCareer(pack: ContentPack, seed: number): Career {
   return {
     seed,
@@ -30,6 +38,10 @@ export function newCareer(pack: ContentPack, seed: number): Career {
     reputation: pack.economy.startReputation,
     upgrades: {},
     decorations: [],
+    paints: [],
+    wall: freePaint(pack, 'wall'),
+    floor: freePaint(pack, 'floor'),
+    orders: {},
     stories: {},
     guideDone: false,
     totals: { correct: 0, judged: 0, shifts: 0 },
@@ -70,6 +82,20 @@ export function buyDecoration(pack: ContentPack, career: Career, decorationId: s
   };
 }
 
+/** Buys a color if necessary, and puts it on. */
+export function paintOffice(pack: ContentPack, career: Career, paintId: string): Career {
+  const paint = pack.paints.find((entry) => entry.id === paintId);
+  if (!paint) return career;
+  const owned = paint.cost === 0 || career.paints.includes(paintId);
+  if (!owned && career.money < paint.cost) return career;
+  return {
+    ...career,
+    money: owned ? career.money : career.money - paint.cost,
+    paints: owned ? career.paints : [...career.paints, paintId],
+    [paint.part]: paintId,
+  };
+}
+
 /** Whether a story person was judged correctly at least once, on the first or the second visit. */
 export function storySolved(pack: ContentPack, career: Career, storyId: string): boolean {
   return pack.stories.some(
@@ -93,19 +119,57 @@ export function shiftContext(career: Career): ShiftContext {
   return { deckSeed: career.seed, turn: career.totals.shifts, past: career.stories };
 }
 
-export function startShift(pack: ContentPack, career: Career): ShiftState {
-  const seed = shiftSeed(career);
+export function recipeOf({ mode, day, seed, context }: ShiftRecipe): ShiftRecipe {
+  return { mode, day, seed, context };
+}
+
+export function casesOf(pack: ContentPack, { day, seed, context, mode }: ShiftRecipe): GameCase[] {
+  return buildShiftCases(pack, day, seed, context, mode);
+}
+
+export function difficultyOf(pack: ContentPack, id: string): DifficultyDef {
+  const found = pack.difficulties.find((entry) => entry.id === id) ?? pack.difficulties[0];
+  if (!found) throw new Error('Content error: no difficulty');
+  return found;
+}
+
+export function startShift(pack: ContentPack, career: Career, difficulty = 'normal'): ShiftState {
   const reputation = Math.max(career.reputation, pack.economy.minShiftReputation);
+  const recipe = { mode: 'career', day: career.day, seed: shiftSeed(career), context: shiftContext(career) } as const;
+  return openShift(pack, recipe, null, career.attempt, reputation, difficulty);
+}
+
+/** The same eight people for everybody who plays on this date. Nothing is at stake but the result. */
+export function startDaily(pack: ContentPack, date: string): ShiftState {
+  return openShift(pack, dailyRecipe(pack, date), date, 0, pack.economy.maxReputation, 'normal');
+}
+
+export function dailyRecipe(pack: ContentPack, date: string): ShiftRecipe {
+  const seed = hashSeed(pack.id, 'daily', date);
+  return { mode: 'daily', day: pack.daily.day, seed, context: { deckSeed: seed, turn: 0, past: {} } };
+}
+
+function openShift(
+  pack: ContentPack,
+  recipe: ShiftRecipe,
+  date: string | null,
+  attempt: number,
+  reputation: number,
+  difficulty: string,
+): ShiftState {
   return {
-    day: career.day,
-    attempt: career.attempt,
-    seed,
-    cases: buildShiftCases(pack, career.day, seed, shiftContext(career)),
+    ...recipe,
+    packId: pack.id,
+    date,
+    difficulty: difficultyOf(pack, difficulty).id,
+    attempt,
+    cases: casesOf(pack, recipe),
     index: 0,
     phase: 'inspecting',
     startReputation: reputation,
     reputation,
     verdicts: [],
+    presses: [],
     secondChancesUsed: 0,
     retriedCase: null,
     hintedCases: [],
@@ -121,25 +185,60 @@ export function currentCase(state: ShiftState): GameCase {
   return current;
 }
 
-export function speedBonus(pack: ContentPack, elapsedMs: number): number {
+export function eventOf(pack: ContentPack, person: GameCase): EventDef | null {
+  return pack.events.list.find(({ id }) => id === person.event) ?? null;
+}
+
+/** How long the speed bonus lasts and what it is worth for this person. */
+export function speedTerms(pack: ContentPack, state: ShiftState): { bonus: number; fullUntilMs: number; zeroAtMs: number } {
   const { bonus, fullUntilMs, zeroAtMs } = pack.economy.speed;
+  const { time } = difficultyOf(pack, state.difficulty);
+  const person = state.cases[state.index];
+  const rate = (person && eventOf(pack, person)?.speed) ?? 1;
+  return { bonus: bonus * rate, fullUntilMs: fullUntilMs * time, zeroAtMs: zeroAtMs * time };
+}
+
+export function speedBonus(pack: ContentPack, state: ShiftState, elapsedMs: number): number {
+  const { bonus, fullUntilMs, zeroAtMs } = speedTerms(pack, state);
   return Math.round(bonus * clamp((zeroAtMs - elapsedMs) / (zeroAtMs - fullUntilMs), 0, 1));
 }
 
-function judge(pack: ContentPack, person: GameCase, decision: string, elapsedMs: number, mayEarnBonus: boolean): Verdict {
-  const correctDecision = person.truth.decision;
+function mistakeIn(pack: ContentPack, decision: string, correctDecision: string): MistakeKind | null {
   const innocent = defaultDecision(pack);
-  const correct = decision === correctDecision;
-  const mistake: MistakeKind | null = correct
-    ? null
-    : correctDecision === innocent
-      ? 'accusedInnocent'
-      : decision === innocent
-        ? 'missed'
-        : 'wrongSanction';
+  if (decision === correctDecision) return null;
+  if (correctDecision === innocent) return 'accusedInnocent';
+  return decision === innocent ? 'missed' : 'wrongSanction';
+}
+
+function judge(pack: ContentPack, state: ShiftState, decision: string, elapsedMs: number, mayEarnBonus: boolean): Verdict {
+  const person = currentCase(state);
+  const correctDecision = person.truth.decision;
+  const mistake = mistakeIn(pack, decision, correctDecision);
+  const correct = mistake === null;
+  const { order } = person;
+  // Only an order against the rules puts anybody to the test.
+  const test = order && !order.right ? (correct ? 'refused' : decision === order.wants ? 'obeyed' : null) : null;
+
+  const { penalty, pay } = difficultyOf(pack, state.difficulty);
+  const stakes = eventOf(pack, person)?.stakes ?? 1;
   const { correct: reward, wrong, veteran } = pack.economy;
-  const change = mistake ? wrong[mistake] : person.day >= veteran.fromDay ? { ...reward, reputation: veteran.reputation } : reward;
-  const rate = correct ? (circularOn(pack, person.day)?.pay ?? 1) : 1;
+  let { money, reputation } = reward;
+  if (state.mode === 'daily') {
+    money = correct ? pack.daily.pay : 0;
+    reputation = 0;
+  } else if (correct) {
+    if (person.day >= veteran.fromDay) reputation = veteran.reputation;
+    money *= (circularOn(pack, person.day)?.pay ?? 1) * pay;
+    reputation *= stakes;
+  } else {
+    const loss = test === 'obeyed' ? pack.orders.obeyed : wrong[mistake];
+    money = loss.money > 0 ? loss.money : loss.money * penalty;
+    reputation = loss.reputation * penalty * stakes;
+  }
+  if (test === 'refused') {
+    money += pack.orders.refused.money;
+    reputation += pack.orders.refused.reputation;
+  }
   return {
     caseId: person.id,
     storyId: person.storyId,
@@ -147,10 +246,11 @@ function judge(pack: ContentPack, person: GameCase, decision: string, elapsedMs:
     correctDecision,
     correct,
     mistake,
-    money: Math.round(change.money * rate),
-    speedBonus: correct && mayEarnBonus ? speedBonus(pack, elapsedMs) : 0,
-    reputation: change.reputation,
+    money: Math.round(money),
+    speedBonus: correct && mayEarnBonus && state.mode === 'career' ? speedBonus(pack, state, elapsedMs) : 0,
+    reputation: Math.round(reputation),
     elapsedMs,
+    order: test,
   };
 }
 
@@ -161,7 +261,7 @@ export function reduceShift(pack: ContentPack, state: ShiftState, action: ShiftA
       if (state.phase !== 'inspecting') return state;
       if (!pack.decisions.some((entry) => entry.id === action.decision)) return state;
       const mayEarnBonus = action.timed !== false && state.retriedCase !== state.index;
-      const verdict = judge(pack, currentCase(state), action.decision, action.elapsedMs, mayEarnBonus);
+      const verdict = judge(pack, state, action.decision, action.elapsedMs, mayEarnBonus);
       return {
         ...state,
         phase: 'verdict',
@@ -176,9 +276,19 @@ export function reduceShift(pack: ContentPack, state: ShiftState, action: ShiftA
         ...state,
         phase: 'inspecting',
         verdicts,
-        reputation: replayReputation(pack, state.startReputation, verdicts),
+        reputation: replayReputation(pack, state, verdicts),
         secondChancesUsed: state.secondChancesUsed + 1,
         retriedCase: state.index,
+      };
+    }
+    case 'press': {
+      if (!canPress(pack, state, action.question)) return state;
+      const { caught } = pressReply(pack, currentCase(state), action.question);
+      const { money, reputation } = caught ? pack.pressing.caught : pack.pressing.offended;
+      return {
+        ...state,
+        presses: [...state.presses, { index: state.index, question: action.question, caught, money, reputation }],
+        reputation: afterPress(pack, state.reputation, reputation),
       };
     }
     case 'hint':
@@ -189,15 +299,25 @@ export function reduceShift(pack: ContentPack, state: ShiftState, action: ShiftA
         : state;
     case 'next': {
       if (state.phase !== 'verdict') return state;
-      const failed = state.reputation <= 0;
+      const failed = state.mode === 'career' && state.reputation <= 0;
       const done = failed || state.index + 1 >= state.cases.length;
       return done ? { ...state, phase: 'finished', failed } : { ...state, phase: 'inspecting', index: state.index + 1 };
     }
   }
 }
 
-function replayReputation(pack: ContentPack, start: number, verdicts: readonly Verdict[]): number {
-  return verdicts.reduce((sum, entry) => clamp(sum + entry.reputation, 0, pack.economy.maxReputation), start);
+/** An offended traveler costs reputation, but never the last bit of it. */
+function afterPress(pack: ContentPack, before: number, change: number): number {
+  return Math.max(Math.min(before, 1), clamp(before + change, 0, pack.economy.maxReputation));
+}
+
+function replayReputation(pack: ContentPack, state: ShiftState, verdicts: readonly Verdict[]): number {
+  let reputation = state.startReputation;
+  for (let index = 0; index <= state.index; index++) {
+    for (const press of state.presses) if (press.index === index) reputation = afterPress(pack, reputation, press.reputation);
+    reputation = clamp(reputation + (verdicts[index]?.reputation ?? 0), 0, pack.economy.maxReputation);
+  }
+  return reputation;
 }
 
 // ── Optional offers ─────────────────────────────────────────────────────────
@@ -206,9 +326,26 @@ export function offersEnabled(pack: ContentPack, day: number): boolean {
   return day >= pack.economy.offers.firstDay;
 }
 
-export function canTakeHint(pack: ContentPack, state: ShiftState): boolean {
-  const { hintsPerCase, hintsPerShift } = pack.economy.offers;
+export function pressingOpen(pack: ContentPack, state: Pick<ShiftState, 'mode' | 'day'>): boolean {
+  return state.mode === 'career' && state.day >= pack.pressing.fromDay;
+}
+
+/** One "are you sure?" per person, about an answer that can be true or false. */
+export function canPress(pack: ContentPack, state: ShiftState, question: string): boolean {
   return (
+    pressingOpen(pack, state) &&
+    state.phase === 'inspecting' &&
+    question in pack.tells.lies &&
+    question in currentCase(state).answers &&
+    !state.presses.some(({ index }) => index === state.index)
+  );
+}
+
+export function canTakeHint(pack: ContentPack, state: ShiftState): boolean {
+  const { hintsPerCase } = pack.economy.offers;
+  const { hintsPerShift } = difficultyOf(pack, state.difficulty);
+  return (
+    state.mode === 'career' &&
     offersEnabled(pack, state.day) &&
     state.phase === 'inspecting' &&
     state.hintedCases.length < hintsPerShift &&
@@ -218,6 +355,7 @@ export function canTakeHint(pack: ContentPack, state: ShiftState): boolean {
 
 export function canTakeSecondChance(pack: ContentPack, state: ShiftState): boolean {
   return (
+    state.mode === 'career' &&
     offersEnabled(pack, state.day) &&
     state.phase === 'verdict' &&
     state.verdicts.at(-1)?.correct === false &&
@@ -242,7 +380,7 @@ export interface Hint {
  */
 export function hintFor(pack: ContentPack, person: GameCase): Hint {
   const rng = createRng(hashSeed(person.id, 'hint'));
-  const rules = activeRules(pack, person.day).map((ruleId) => findRule(pack, ruleId));
+  const rules = person.rules.map((ruleId) => findRule(pack, ruleId));
   const troubled = person.truth.brokenRules.map((ruleId) => findRule(pack, ruleId).station);
   const stations = [...new Set(rules.map((rule) => rule.station))].filter((station) => !troubled.includes(station));
   if (stations.length === 0) return { clear: null, ruledOut: null };
@@ -265,14 +403,12 @@ export function settlingRule(pack: ContentPack, person: GameCase): string | null
 /** Runs the automatic checks of an upgrade. `true` means the check passed. */
 export function runChecks(
   pack: ContentPack,
-  evidence: Evidence,
-  day: number,
+  person: Pick<GameCase, 'evidence' | 'rules'>,
   effect: UpgradeEffect,
 ): { ruleId: string; passed: boolean; finding: Finding | null }[] {
-  const active = activeRules(pack, day);
-  const findings = findViolations(pack, evidence, active);
+  const findings = findViolations(pack, person.evidence, person.rules);
   return (effect.checks ?? [])
-    .filter((ruleId) => active.includes(ruleId))
+    .filter((ruleId) => person.rules.includes(ruleId))
     .map((ruleId) => {
       const finding = findings.find((entry) => entry.ruleId === ruleId) ?? null;
       return { ruleId, passed: finding === null, finding };
@@ -280,7 +416,7 @@ export function runChecks(
 }
 
 /** Items a detector reacts to. A reaction is a reason to look, not proof. */
-export function detectItems(pack: ContentPack, evidence: Evidence, effect: UpgradeEffect): string[] {
+export function detectItems(pack: ContentPack, { evidence }: Pick<GameCase, 'evidence'>, effect: UpgradeEffect): string[] {
   const tags = effect.detects ?? [];
   return evidence.items
     .filter(
@@ -302,6 +438,7 @@ function noteMistakes(pack: ContentPack, state: ShiftState): MistakeNote[] {
     if (!person || verdict.mistake === null) return [];
     return [
       {
+        index,
         name: person.name,
         archetypeId: person.archetypeId,
         storyId: person.storyId,
@@ -319,27 +456,32 @@ export function summarize(pack: ContentPack, state: ShiftState): ShiftSummary {
   const sum = (read: (verdict: Verdict) => number) => state.verdicts.reduce((total, entry) => total + read(entry), 0);
   const bonus = sum((verdict) => verdict.speedBonus);
   const pay = sum((verdict) => verdict.money);
+  const pressing = state.presses.reduce((total, press) => total + press.money, 0);
   const { from, rate } = pack.economy.trust;
-  const trustBonus = state.reputation >= from ? Math.max(0, Math.round(pay * rate)) : 0;
+  const trustBonus = state.mode === 'career' && state.reputation >= from ? Math.max(0, Math.round(pay * rate)) : 0;
   return {
     day: state.day,
     failed: state.failed,
     correct: state.verdicts.filter((verdict) => verdict.correct).length,
     total: state.cases.length,
-    earnings: state.failed ? 0 : Math.max(0, pay + bonus + trustBonus),
+    earnings: state.failed ? 0 : Math.max(0, pay + bonus + trustBonus + pressing),
     speedBonus: state.failed ? 0 : bonus,
     trustBonus: state.failed ? 0 : trustBonus,
     reputationBefore: state.startReputation,
     reputationAfter: state.reputation,
     elapsedMs: sum((verdict) => verdict.elapsedMs),
     doubled: false,
+    pressing: state.failed ? 0 : pressing,
     mistakes: noteMistakes(pack, state),
+    marks: state.verdicts.map((verdict) => verdict.correct),
+    recipe: recipeOf(state),
   };
 }
 
 /** Pays the shift out. A failed day pays nothing and is played again with different people. */
 export function settleShift(pack: ContentPack, career: Career, state: ShiftState): Career {
-  if (state.phase !== 'finished' || state.day !== career.day || state.attempt !== career.attempt) return career;
+  if (state.phase !== 'finished' || state.mode !== 'career') return career;
+  if (state.day !== career.day || state.attempt !== career.attempt) return career;
   const summary = summarize(pack, state);
   const stories = Object.fromEntries(
     state.verdicts.flatMap((verdict) => (verdict.storyId ? [[verdict.storyId, verdict.correct]] : [])),
@@ -351,6 +493,15 @@ export function settleShift(pack: ContentPack, career: Career, state: ShiftState
     money: career.money + summary.earnings,
     reputation: state.failed ? pack.economy.minShiftReputation : state.reputation,
     stories: { ...career.stories, ...stories },
+    orders: {
+      ...career.orders,
+      ...Object.fromEntries(
+        state.verdicts.flatMap((verdict, index) => {
+          const order = state.cases[index]?.order;
+          return order && verdict.order ? [[order.id, verdict.order]] : [];
+        }),
+      ),
+    },
     totals: {
       correct: career.totals.correct + summary.correct,
       judged: career.totals.judged + state.verdicts.length,

@@ -25,6 +25,13 @@ export const iconShapes = {
   mail: { body: [box(4, 9, 40, 30, 4)], lines: [['M6 13l18 14 18-14', 4]] },
   up: { body: ['M24 4l18 19H31v21H17V23H6Z'] },
   eye: { body: ['M3 24Q24 2 45 24 24 46 3 24Z'], cut: [circle(24, 24, 9)], strokes: [['M24 24h.1', 9]] },
+  alert: { body: ['M24 3L46 43H2Z'], lines: [['M24 17v12', 5], ['M24 36.5h.1', 5.5]] },
+  star: { body: ['M24 3l6.4 13.6L45 18.4 34.4 28.6 37 43.5 24 36.2 11 43.5l2.6-14.9L3 18.4l14.6-1.8Z'] },
+  calendar: { body: [box(5, 9, 38, 34, 5), box(13, 4, 5, 9, 2), box(30, 4, 5, 9, 2)], cut: [box(10, 19, 28, 19, 2)], strokes: [['M17 29l5 5 10-10', 4]] },
+  album: { body: [box(7, 4, 34, 40, 4)], cut: [circle(24, 19, 7), 'M13 36q2-9 11-9t11 9Z'] },
+  share: { body: [circle(12, 24, 6.5), circle(36, 10, 6.5), circle(36, 38, 6.5)], strokes: [['M12 24L36 10', 4], ['M12 24l24 14', 4]] },
+  globe: { body: [circle(24, 24, 20)], lines: [['M4 24h40', 3], ['M24 4q-18 20 0 40', 3], ['M24 4q18 20 0 40', 3]] },
+  chief: { body: ['M6 24q0-14 18-14t18 14l-3 7H9Z', box(9, 32, 30, 7, 3)], cut: ['M24 14l2.4 5 5.4.6-4 3.8 1 5.4-4.8-2.6-4.8 2.6 1-5.4-4-3.8 5.4-.6Z'] },
   retry: { body: ['M36 3v16H20Z'], strokes: [['M34 13a16 16 0 1 0 5 15', 6]] },
 } satisfies Record<string, Shape>;
 

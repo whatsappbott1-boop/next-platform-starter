@@ -9,6 +9,7 @@ import {
   chargesLeft,
   currentCase,
   detectItems,
+  difficultyOf,
   doubleEarnings,
   hintFor,
   isCareerComplete,
@@ -46,7 +47,7 @@ describe('a shift', () => {
     expect(summarize(pack, done)).toMatchObject({ correct: 8, total: 8, failed: false });
     const career = settleShift(pack, careerOn(1), done);
     expect(career.day).toBe(2);
-    expect(career.money).toBe(8 * (economy.correct.money + speedBonus(pack, 30_000)));
+    expect(career.money).toBe(8 * (economy.correct.money + speedBonus(pack, shift, 30_000)));
     expect(career.reputation).toBe(economy.startReputation + 8 * economy.correct.reputation);
   });
 
@@ -91,8 +92,8 @@ describe('a shift', () => {
   });
 
   it('gives a speed bonus that fades, and none without the timer', () => {
-    expect([0, 20_000, 30_000, 40_000, 900_000].map((ms) => speedBonus(pack, ms))).toEqual([15, 15, 8, 0, 0]);
     const shift = startShift(pack, careerOn(1));
+    expect([0, 20_000, 30_000, 40_000, 900_000].map((ms) => speedBonus(pack, shift, ms))).toEqual([15, 15, 8, 0, 0]);
     const relaxed = reduceShift(pack, shift, { type: 'decide', decision: right(shift), elapsedMs: 1, timed: false });
     expect(relaxed.verdicts[0]).toMatchObject({ correct: true, speedBonus: 0 });
   });
@@ -142,7 +143,7 @@ describe('optional offers', () => {
 
   it('allow one hint per person and two per shift', () => {
     let shift = startShift(pack, careerOn(6));
-    for (let taken = 0; taken < economy.offers.hintsPerShift; taken++) {
+    for (let taken = 0; taken < difficultyOf(pack, 'normal').hintsPerShift; taken++) {
       expect(canTakeHint(pack, shift)).toBe(true);
       shift = reduceShift(pack, shift, { type: 'hint' });
       expect(canTakeHint(pack, shift)).toBe(false);
@@ -182,7 +183,7 @@ describe('reputation as currency', () => {
     const pay = trusted.verdicts.reduce((sum, verdict) => sum + verdict.money, 0);
     expect(summary.trustBonus).toBe(Math.round(pay * rate));
     expect(summary.earnings).toBe(pay + summary.speedBonus + summary.trustBonus);
-    const known = playAll(startShift(pack, careerOn(9, { reputation: from - 1 - 8 * economy.veteran.reputation })), right);
+    const known = playAll(startShift(pack, careerOn(10, { reputation: from - 1 - 8 * economy.veteran.reputation })), right);
     expect(known.reputation).toBeLessThan(from);
     expect(summarize(pack, known).trustBonus).toBe(0);
   });
@@ -248,22 +249,24 @@ describe('upgrades', () => {
   });
 
   it('let the scanner check only what it can and what is in force', () => {
-    const career = careerOn(11, { upgrades: { scanner: 3 } });
+    const career = careerOn(13, { upgrades: { scanner: 3 } });
     const effect = upgradeEffect(pack, career, 'scanner');
     const { cases } = startShift(pack, career);
     for (const person of cases) {
-      const checks = runChecks(pack, person.evidence, 11, effect);
-      expect(checks.map((check) => check.ruleId)).toEqual(['expired_passport', 'name_mismatch', 'forged_seal']);
+      const checks = runChecks(pack, person, effect);
+      const able = ['expired_passport', 'name_mismatch', 'forged_seal'].filter((ruleId) => person.rules.includes(ruleId));
+      expect(checks.map((check) => check.ruleId)).toEqual(able);
       for (const { ruleId, passed } of checks) expect(passed).toBe(!person.truth.brokenRules.includes(ruleId));
     }
-    expect(runChecks(pack, (cases[0] as (typeof cases)[0]).evidence, 2, effect)).toHaveLength(1);
+    const early = startShift(pack, { ...career, day: 2 }).cases[0] as (typeof cases)[0];
+    expect(runChecks(pack, early, effect)).toHaveLength(1);
   });
 
   it('let the dog find every hidden item, with a limited number of sniffs', () => {
     const effect = upgradeEffect(pack, careerOn(13, { upgrades: { dog: 1 } }), 'dog');
     let shift = startShift(pack, careerOn(13));
     for (const person of shift.cases) {
-      const found = detectItems(pack, person.evidence, effect);
+      const found = detectItems(pack, person, effect);
       for (const { itemId, hidden } of person.evidence.items) if (hidden) expect(found).toContain(itemId);
     }
     expect(chargesLeft(shift, effect)).toBe(2);

@@ -1,15 +1,10 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { seals, type SealId } from '@/content/world';
-import {
-  runChecks,
-  upgradeEffect,
-  type Clue,
-  type GameCase,
-} from '@/engine';
+import type { SealId } from '@/content/world';
+import { runChecks, type Clue, type GameCase, type UpgradeEffect } from '@/engine';
 import { formatValue } from '@/i18n/formatValue';
-import { useGame, useStore, useTranslator } from '@/state/GameProvider';
+import { usePack, useTranslator } from '@/state/GameProvider';
 
 import { iconShapes } from '../art/iconShapes';
 import { Glyph } from '../art/Glyph';
@@ -20,23 +15,29 @@ import { colors, TOUCH } from '../theme';
 const accents: Readonly<Record<string, string>> = {
   passport: '#5A45E8',
   form: '#1E8FD6',
+  companion: '#5A45E8',
+  ticket: '#C2447E',
   prescription: '#14A37F',
   health: '#D96A12',
 };
 
-export function DocsPanel({ person }: { readonly person: GameCase }) {
-  const { pack } = useStore();
+interface DocsPanelProps {
+  readonly person: GameCase;
+  /** What the document scanner can check. */
+  readonly scanner?: UpgradeEffect;
+  /** Evidence to point at when an old case is opened again. */
+  readonly proof?: readonly Clue[];
+}
+
+export function DocsPanel({ person, scanner = {}, proof = [] }: DocsPanelProps) {
+  const pack = usePack();
   const translator = useTranslator();
   const { t, content, date } = translator;
-  const career = useGame((state) => state.career);
-  const [sealShown, setSealShown] = useState(false);
+  const [sealShown, setSealShown] = useState<string | null>(null);
 
-  const checks = runChecks(pack, person.evidence, person.day, upgradeEffect(pack, career, 'scanner'));
-  const flagged = (doc: string, field: string) =>
-    checks.some(({ finding }) => finding?.clues.some((clue: Clue) => clue.kind === 'field' && clue.doc === doc && clue.field === field));
-
-  const country = String(person.evidence.documents['passport']?.['country'] ?? '');
-  const official = seals[country as keyof typeof seals];
+  const checks = runChecks(pack, person, scanner);
+  const suspicious = [...proof, ...checks.flatMap(({ finding }) => finding?.clues ?? [])];
+  const flagged = (doc: string, field: string) => suspicious.some((clue) => clue.kind === 'field' && clue.doc === doc && clue.field === field);
 
   return (
     <View style={styles.panel}>
@@ -61,55 +62,66 @@ export function DocsPanel({ person }: { readonly person: GameCase }) {
       <View style={styles.documents}>
         {pack.documents
           .filter((doc) => doc.id in person.evidence.documents)
-          .map((doc) => (
-            <View key={doc.id} style={[styles.document, { borderTopColor: accents[doc.id] ?? colors.violet }]} testID={`doc-${doc.id}`}>
-              <Text variant="label" color={accents[doc.id] ?? colors.violet}>
-                {content(`doc.${doc.id}`)}
-              </Text>
-              {doc.fields.map(({ id, format }) => {
-                const value = person.evidence.documents[doc.id]?.[id] ?? '';
-                const text = formatValue(translator, format, id, value);
-                const words = (
-                  <View style={styles.words}>
-                    <Text variant="label" color={colors.inkSoft}>
-                      {content(`doc.${doc.id}.${id}`)}
-                    </Text>
-                    <Text variant="strong" color={flagged(doc.id, id) ? colors.bad : colors.ink} testID={`field-${doc.id}-${id}`}>
-                      {text}
-                    </Text>
-                  </View>
-                );
-                if (format !== 'seal') {
-                  return (
-                    <View key={id} accessible>
-                      {words}
+          .map((doc) => {
+            const values = person.evidence.documents[doc.id] ?? {};
+            const official = pack.tables['seals']?.[String(values['country'] ?? '')] as SealId | undefined;
+            return (
+              <View key={doc.id} style={[styles.document, { borderTopColor: accents[doc.id] ?? colors.violet }]} testID={`doc-${doc.id}`}>
+                <Text variant="label" color={accents[doc.id] ?? colors.violet}>
+                  {content(`doc.${doc.id}`)}
+                </Text>
+                {doc.fields.map((field) => {
+                  const { id, format } = field;
+                  const value = values[id];
+                  // Not everybody has everything, e.g. somebody to travel with.
+                  if (value === undefined) return null;
+                  const text = formatValue(translator, field, value);
+                  const wrong = flagged(doc.id, id);
+                  const words = (
+                    <View style={styles.words}>
+                      <Text variant="label" color={colors.inkSoft}>
+                        {content(`doc.${doc.id}.${id}`)}
+                      </Text>
+                      <View style={styles.value}>
+                        {wrong && <Glyph shape={iconShapes.alert} size={14} color={colors.bad} contrast="#FFFFFF" />}
+                        <Text variant="strong" color={wrong ? colors.bad : colors.ink} style={styles.shrink} testID={`field-${doc.id}-${id}`}>
+                          {text}
+                        </Text>
+                      </View>
                     </View>
                   );
-                }
-                return (
-                  <Pressable
-                    key={id}
-                    onPress={() => setSealShown((shown) => !shown)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${content(`doc.${doc.id}.${id}`)}: ${text}. ${t('desk.seal.show')}`}
-                    testID="seal"
-                    style={styles.seal}
-                  >
-                    {words}
-                    <Glyph shape={sealShapes[value as SealId]} size={34} color={flagged(doc.id, id) ? colors.bad : colors.violet} contrast="#FFFFFF" />
-                  </Pressable>
-                );
-              })}
-              {doc.id === 'passport' && sealShown && (
-                <View style={styles.official} accessibilityLiveRegion="polite">
-                  <Glyph shape={sealShapes[official]} size={30} color={colors.good} contrast={colors.goodTint} />
-                  <Text variant="small" color={colors.good} style={styles.words}>
-                    {t('desk.seal.official', { seal: content(`seal.${official}`) })}
-                  </Text>
-                </View>
-              )}
-            </View>
-          ))}
+                  if (format !== 'seal') {
+                    return (
+                      <View key={id} accessible>
+                        {words}
+                      </View>
+                    );
+                  }
+                  return (
+                    <Pressable
+                      key={id}
+                      onPress={() => setSealShown((shown) => (shown === doc.id ? null : doc.id))}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${content(`doc.${doc.id}.${id}`)}: ${text}. ${t('desk.seal.show')}`}
+                      testID={doc.id === 'passport' ? 'seal' : `seal-${doc.id}`}
+                      style={styles.seal}
+                    >
+                      {words}
+                      <Glyph shape={sealShapes[value as SealId]} size={34} color={wrong ? colors.bad : colors.violet} contrast="#FFFFFF" />
+                    </Pressable>
+                  );
+                })}
+                {official && sealShown === doc.id && (
+                  <View style={styles.official} accessibilityLiveRegion="polite">
+                    <Glyph shape={sealShapes[official]} size={30} color={colors.good} contrast={colors.goodTint} />
+                    <Text variant="small" color={colors.good} style={styles.words}>
+                      {t('desk.seal.official', { seal: content(`seal.${official}`) })}
+                    </Text>
+                  </View>
+                )}
+              </View>
+            );
+          })}
       </View>
     </View>
   );
@@ -131,6 +143,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   words: { flexShrink: 1, flexGrow: 1 },
+  value: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  shrink: { flexShrink: 1 },
   seal: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: TOUCH, borderRadius: 10 },
   official: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.goodTint, borderRadius: 10, padding: 6 },
 });

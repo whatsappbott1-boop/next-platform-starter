@@ -1,6 +1,6 @@
 import { findRule } from './evaluate';
 import { createRng, hashSeed } from './rng';
-import type { CircularDef, ContentPack, DayDef } from './types';
+import type { CircularDef, ContentPack, DayDef, ShiftMode } from './types';
 
 export function lastDay(pack: ContentPack): number {
   return pack.days.length;
@@ -11,15 +11,25 @@ export function lastDay(pack: ContentPack): number {
  * everything that knows the day also knows today's rules. All orders are used before one returns.
  */
 export function circularOn(pack: ContentPack, day: number): CircularDef | null {
-  const turn = day - lastDay(pack) - 1;
-  const { circulars } = pack;
-  if (turn < 0 || circulars.length === 0) return null;
+  const { circulars, finale } = pack;
+  // The finale has a story instead of an order, and the deck waits for it.
+  const turn = day - lastDay(pack) - 1 - (finale !== null && day > finale.day ? 1 : 0);
+  if (turn < 0 || day === finale?.day || circulars.length === 0) return null;
   const round = Math.floor(turn / circulars.length);
   const deck = (index: number) => createRng(hashSeed(pack.id, 'circulars', index)).shuffle(circulars);
   const order = deck(round);
   // Never the same order on two days in a row, also when a new round begins.
   if (round > 0 && order.length > 1 && order[0] === deck(round - 1).at(-1)) order.push(...order.splice(0, 1));
   return order[turn % circulars.length] ?? null;
+}
+
+/** The shift that is the same for everybody. It follows the rules of a written day. */
+function dailyDay(pack: ContentPack): DayDef {
+  return { ...pack.daily, newRule: null, fixed: [] };
+}
+
+export function planOf(pack: ContentPack, day: number, mode: ShiftMode): DayDef {
+  return mode === 'daily' ? dailyDay(pack) : getDay(pack, day);
 }
 
 /** Days after the last written one keep the rules and introduce nothing new. */
@@ -30,6 +40,7 @@ export function getDay(pack: ContentPack, day: number): DayDef {
   return {
     ...pack.afterLastDay,
     ...(circular?.guilty ? { guilty: circular.guilty } : {}),
+    ...(day === pack.finale?.day ? { guilty: pack.finale.guilty } : {}),
     day,
     newRule: null,
     fixed: pack.visits.filter((visit) => visit.day === day),
@@ -46,7 +57,8 @@ export function activeRules(pack: ContentPack, day: number): string[] {
 
 /** Decisions that some active rule can lead to. The others stay locked in the interface. */
 export function availableDecisions(pack: ContentPack, day: number): string[] {
-  const reachable = new Set(activeRules(pack, day).map((ruleId) => findRule(pack, ruleId).decision));
+  const known = pack.days.flatMap((entry) => (entry.newRule && entry.day <= day ? [entry.newRule] : []));
+  const reachable = new Set(known.map((ruleId) => findRule(pack, ruleId).decision));
   const mildest = Math.min(...pack.decisions.map((entry) => entry.severity));
   return pack.decisions
     .filter((entry) => entry.severity === mildest || reachable.has(entry.id))

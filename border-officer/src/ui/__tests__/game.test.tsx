@@ -6,16 +6,16 @@ import { pack } from '@/content';
 import { currentCase, newCareer, reduceShift, startShift } from '@/engine';
 import { createTranslator } from '@/i18n';
 import { SAVE_KEY } from '@/state/gameStore';
-import { DEFAULT_SETTINGS, parseSave, serializeSave, type SaveData } from '@/state/save';
+import { DEFAULT_SETTINGS, newSave, parseSave, serializeSave, type SaveData } from '@/state/save';
 
 const store = async (data: Partial<SaveData>) =>
   AsyncStorage.setItem(
     SAVE_KEY,
-    serializeSave(pack, { career: newCareer(pack, 11), shift: null, guide: [], settings: { ...DEFAULT_SETTINGS, language: 'en' }, ageGroup: 'adult', ...data }),
+    serializeSave({ ...newSave(11), settings: { ...DEFAULT_SETTINGS, language: 'en' }, ageGroup: 'adult', ...data }),
   );
 const stored = async () => {
   const raw = await AsyncStorage.getItem(SAVE_KEY);
-  return raw === null ? null : parseSave(pack, raw);
+  return raw === null ? null : parseSave(raw);
 };
 const tap = async (id: string) => {
   const node = await screen.findByTestId(id);
@@ -127,7 +127,7 @@ describe('a later day', () => {
     await tap('age-next');
     expect(await screen.findByTestId('start-shift')).toBeTruthy();
     const save = await AsyncStorage.getItem(SAVE_KEY);
-    expect(parseSave(pack, save ?? '')?.ageGroup).toBe('adult');
+    expect(parseSave(save ?? '')?.ageGroup).toBe('adult');
     // The year itself is nobody's business.
     expect(save).not.toContain('1999');
   });

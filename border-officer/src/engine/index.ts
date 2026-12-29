@@ -5,6 +5,8 @@ export * from './lines';
 export * from './days';
 export * from './caseBuilder';
 export * from './planner';
+export * from './pressing';
 export * from './shift';
+export * from './profile';
 export * from './guide';
 export * from './validate';

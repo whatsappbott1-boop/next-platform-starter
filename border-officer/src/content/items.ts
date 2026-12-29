@@ -9,7 +9,7 @@ const item = (id: string, tag: string, material: Material, value: number): ItemD
   value,
 });
 
-/** 40 items. Every item has exactly one tag, so no item can break two rules by accident. */
+/** 40 items and one that is missing. Every item has exactly one tag, so no item can break two rules by accident. */
 export const items: readonly ItemDef[] = [
   // Always legal
   item('tshirt', 'everyday', 'organic', 15),
@@ -57,4 +57,6 @@ export const items: readonly ItemDef[] = [
   item('turtle', 'living', 'organic', 50),
   item('rabbit', 'living', 'organic', 40),
   item('parrot', 'living', 'organic', 180),
+  // Only in the finale. No rule is about it, because nobody would write "do not steal our stamp".
+  item('golden_stamp', 'stolen', 'metal', 12000),
 ];

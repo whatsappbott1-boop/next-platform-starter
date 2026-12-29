@@ -1,8 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 
-import { activeRules, solve, type Clue, type GameCase } from '@/engine';
-import { fieldFormat, formatValue } from '@/i18n/formatValue';
-import { useStore, useTranslator } from '@/state/GameProvider';
+import { eventOf, solve, type Clue, type GameCase } from '@/engine';
+import { fieldOf, formatValue } from '@/i18n/formatValue';
+import { usePack, useTranslator } from '@/state/GameProvider';
 
 import { Card } from './Card';
 import { DecisionChip } from './RuleRow';
@@ -11,10 +11,10 @@ import { colors } from './theme';
 
 /** Shows which rules were broken, with the evidence for each, and which suspicions were wrong. */
 export function Explanation({ person }: { readonly person: GameCase }) {
-  const { pack } = useStore();
+  const pack = usePack();
   const translator = useTranslator();
   const { t, content, say, date } = translator;
-  const { findings, decision, lied } = solve(pack, person.evidence, activeRules(pack, person.day));
+  const { findings, decision, lied } = solve(pack, person.evidence, person.rules);
 
   const rowsFor = (clue: Clue): readonly (readonly [label: string, value: string])[] => {
     switch (clue.kind) {
@@ -22,17 +22,21 @@ export function Explanation({ person }: { readonly person: GameCase }) {
         return [
           [
             `${content(`doc.${clue.doc}`)} · ${content(`doc.${clue.doc}.${clue.field}`)}`,
-            formatValue(translator, fieldFormat(pack, clue.doc, clue.field), clue.field, clue.value),
+            formatValue(translator, fieldOf(pack, clue.doc, clue.field), clue.value),
           ],
         ];
       case 'answer': {
         const line = person.answers[clue.question];
-        return line ? [[t('clue.said'), say(line)]] : [];
+        return line ? [[t(clue.question === 'companion' ? 'clue.said.companion' : 'clue.said'), say(line)]] : [];
       }
       case 'world':
         return [[content(`world.${clue.key}`), date(Number(clue.value))]];
       case 'lookup':
         return [[content(`table.${clue.table}`), content(`seal.${String(clue.value)}`)]];
+      case 'pieces':
+        return [[t('clue.pieces'), t('desk.item.qty', { n: clue.value })]];
+      case 'absent':
+        return [[t('clue.bag'), content(`absent.${clue.tag}`)]];
       case 'item': {
         const { missingFrom } = clue;
         const name = `${content(`item.${clue.itemId}.name`)}${clue.qty > 1 ? ` ×${clue.qty}` : ''}`;
@@ -48,6 +52,10 @@ export function Explanation({ person }: { readonly person: GameCase }) {
   const decoys = new Set(person.truth.scenarios.filter((id) => pack.scenarios.some((entry) => entry.id === id && entry.kind === 'decoy')));
   if (person.mood === 3) decoys.add('nervous_wreck');
   if (!lied && Object.keys(person.tells).length > 0) decoys.add('honest_tell');
+  if (person.order) decoys.add(person.order.right ? 'order_right' : 'order_wrong');
+  const notes = [...decoys].map((id) => `note.${id}`);
+  // What could not be seen did not count.
+  if ((eventOf(pack, person)?.suspends.length ?? 0) > 0) notes.push(`event.${String(person.event)}.short`);
 
   return (
     <Card style={styles.card}>
@@ -96,12 +104,12 @@ export function Explanation({ person }: { readonly person: GameCase }) {
         </View>
       )}
 
-      {decoys.size > 0 && (
+      {notes.length > 0 && (
         <View style={styles.finding}>
           <Text variant="strong">{t('result.noticed')}</Text>
-          {[...decoys].map((id) => (
+          {notes.map((id) => (
             <Text key={id} variant="small" color={colors.inkSoft}>
-              {content(`note.${id}`)}
+              {content(id)}
             </Text>
           ))}
         </View>

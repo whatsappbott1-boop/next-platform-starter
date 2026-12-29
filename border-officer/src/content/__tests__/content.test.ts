@@ -7,7 +7,6 @@ import {
   newCareer,
   reduceShift,
   settleShift,
-  speedBonus,
   startShift,
   validateContent,
   type Career,
@@ -29,7 +28,7 @@ describe('content', () => {
       items: pack.items.length,
       rules: pack.rules.length,
       stories: specials.length,
-    }).toEqual({ days: 15, people: 12, items: 40, rules: 12, stories: 5 });
+    }).toEqual({ days: 15, people: 12, items: 41, rules: 12, stories: 5 });
   });
 
   it('introduces every rule once and never two on a day', () => {
@@ -51,11 +50,12 @@ describe('content', () => {
   it('lets a special traveler remember how the first meeting went', () => {
     for (const { story, day } of pack.visits) {
       const def = pack.stories.find(({ id }) => id === story);
+      if (!def?.sequel) continue;
       const greetings = [true, false].map((good) => {
-        const career: Career = { ...newCareer(pack, 5), day, stories: { [def?.sequel?.of ?? '']: good } };
+        const career: Career = { ...newCareer(pack, 5), day, stories: { [def.sequel?.of ?? '']: good } };
         return startShift(pack, career).cases.find(({ storyId }) => storyId === story)?.greeting.text;
       });
-      expect(greetings).toEqual([def?.sequel?.good, def?.sequel?.bad]);
+      expect(greetings).toEqual([def.sequel.good, def.sequel.bad]);
     }
   });
 
@@ -86,6 +86,7 @@ describe('content', () => {
       }
     }
     expect(people.size).toBe(12);
+    // Everything but the golden stamp, which waits for the finale.
     expect(items.size).toBe(40);
   });
 
@@ -111,7 +112,6 @@ describe('content', () => {
     expect(totals.shifts).toBe(15);
     expect(money).toBeGreaterThan(everything * 0.6);
     expect(money).toBeLessThan(everything);
-    expect(speedBonus(pack, 30_000)).toBeGreaterThan(0);
   });
 
   it('still has something to save up for after thirty days', () => {

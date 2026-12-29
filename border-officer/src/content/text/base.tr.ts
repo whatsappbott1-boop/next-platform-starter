@@ -1,5 +1,5 @@
-/** Turkish game texts. The keys of this file are the master list; `en.ts` must match them. */
-export const tr = {
+/** Turkish game texts of the first airport. The keys of the Turkish files are the master list. */
+export const baseTr = {
   // ── Kararlar ──
   'decision.pass': 'Geçir',
   'decision.fine': 'Ceza kes',
@@ -641,5 +641,3 @@ export const tr = {
   'circular.quiet_day.title': 'Sakin Gün',
   'circular.quiet_day.text': 'Bugün gelenlerin çoğu gerçekten masum. Kimseyi boşuna üzme.',
 } as const;
-
-export type ContentKey = keyof typeof tr;
