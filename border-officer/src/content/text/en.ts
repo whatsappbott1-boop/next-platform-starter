@@ -421,7 +421,7 @@ export const en: Record<ContentKey, string> = {
   'tell.6': 'Their smile froze.',
   'tell.7': 'Scratched their ear.',
   'tell.8': 'Bit their lip.',
-  'hint.clear.docs': 'Nothing is wrong with the papers.',
+  'hint.clear.docs': 'The papers themselves are fine.',
   'hint.clear.bag': 'Nothing is wrong with the bag.',
   'hint.clear.talk': 'The answers don’t break any rules.',
 

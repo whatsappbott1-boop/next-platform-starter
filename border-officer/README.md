@@ -19,7 +19,7 @@ Tasarım kararları: [DECISIONS.md](DECISIONS.md) · Plan: [PLAN.md](PLAN.md) ·
 
 ## Kurulum
 
-Node.js 22 gerekir.
+Node.js 22.18 veya daha yeni bir 22 sürümü gerekir.
 
 ```bash
 cd border-officer

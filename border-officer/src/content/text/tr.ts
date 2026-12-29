@@ -415,7 +415,7 @@ export const tr = {
   'tell.6': 'Gülümsemesi dondu.',
   'tell.7': 'Kulağını kaşıdı.',
   'tell.8': 'Dudağını ısırdı.',
-  'hint.clear.docs': 'Belgelerinde sorun yok.',
+  'hint.clear.docs': 'Belgelerin kendisinde sorun yok.',
   'hint.clear.bag': 'Bavulunda sorun yok.',
   'hint.clear.talk': 'Cevapları kurallara aykırı değil.',
 
