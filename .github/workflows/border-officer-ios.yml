@@ -62,6 +62,9 @@ jobs:
           xcrun simctl io "$PHONE" screenshot start.png
           # A crash at the start would have removed the process by now.
           xcrun simctl spawn "$PHONE" launchctl list | grep "$ID"
+          # A small copy in the log, for readers who cannot open the artifact.
+          sips -Z 700 -s format jpeg -s formatOptions 60 start.png --out start.jpg > /dev/null
+          echo "picture:$(base64 -i start.jpg | tr -d '\n')"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
