@@ -1,0 +1,77 @@
+// Plays the packed app on a phone or emulator that adb can see: node device.cjs dist/PawnShopPreview.apk [folder for pictures]
+// Touches, the back key, turning, leaving and coming back all go through Android itself.
+const { _android } = require('playwright-core'), path = require('path'), fs = require('fs'), { find } = require('./touch.cjs')
+const APK = process.argv[2], OUT = process.argv[3] || path.join(__dirname, 'dist/device'), APP = 'com.pawnshopempire.preview'
+const problems = [], wait = ms => new Promise(ok => setTimeout(ok, ms))
+let device, page
+const sh = async c => (await device.shell(c)).toString().trim()
+async function open(coldest) {
+  if (coldest) await sh('am force-stop ' + APP)
+  await sh(`am start -W -n ${APP}/.MainActivity`)
+  page = await (await device.webView({ pkg: APP }, { timeout: 60000 })).page()
+  page.on('console', m => { if (m.type() === 'error') problems.push(m.text().slice(0, 400)) })
+  page.on('pageerror', e => problems.push(e.message.slice(0, 400)))
+  const t = Date.now()
+  await page.waitForFunction(() => window.pse, null, { timeout: 120000 })
+  return Date.now() - t
+}
+const touch = async ([x, y]) => { const d = await page.evaluate(() => devicePixelRatio); await sh(`input tap ${Math.round(x * d)} ${Math.round(y * d)}`); await wait(150) }
+async function tap(name, patience = 0) {
+  for (const end = Date.now() + patience; ;) {
+    const at = await find(page, name)
+    if (at) { await touch(at); return true }
+    if (Date.now() >= end) return false
+    await wait(200)
+  }
+}
+let n = 0
+const shot = async name => fs.writeFileSync(path.join(OUT, `${++n}_${name}.png`), await device.screenshot())
+const must = async (name, patience = 15000) => { if (!await tap(name, patience)) { await shot('stuck'); throw new Error('cannot touch ' + name) } }
+const state = () => page.evaluate(() => { const s = window.pse.state(); return JSON.stringify([s.upgrades, s.stored, s.shown.length]) })
+const expect = (ok, what) => { console.log(ok ? 'ok  ' : 'FAIL', what); if (!ok) problems.push(what) }
+async function main() {
+  fs.mkdirSync(OUT, { recursive: true })
+  ;[device] = await _android.devices()
+  if (!device) throw new Error('adb sees no device')
+  await device.installApk(APK)
+  await sh('settings put system accelerometer_rotation 0'); await sh('settings put system user_rotation 0')
+  await sh('settings put secure immersive_mode_confirmations confirmed')
+  const ms = await open(true)
+  console.log('Android', await sh('getprop ro.build.version.release'), '-', await page.evaluate(() => navigator.userAgent.match(/Chrome\/\S+/)[0]), '- ready after', ms, 'ms -', JSON.stringify(await page.evaluate(() => [innerWidth, innerHeight, devicePixelRatio])))
+  await wait(3000); await shot('menu')
+  await must('play'); await must('ok'); await wait(3000); await shot('shop')
+  let deals = 0
+  for (const end = Date.now() + 150000; deals < 3 && Date.now() < end;) {
+    if (await tap('display_now') || await tap('continue') || await tap('ok')) continue
+    if (await find(page, 'accept')) {
+      if (!deals) {
+        await wait(1500); await shot('customer')
+        await must('inspect'); await wait(3000); await shot('inspection')
+        const [w, h, d] = await page.evaluate(() => [innerWidth, innerHeight, devicePixelRatio])
+        await sh(`input swipe ${Math.round(w * d * 0.2)} ${Math.round(h * d * 0.36)} ${Math.round(w * d * 0.75)} ${Math.round(h * d * 0.37)} 400`); await wait(1500); await shot('turned')
+        await sh('input keyevent 4'); await wait(1500)
+        expect(await find(page, 'accept'), 'the back key leaves the inspection')
+      }
+      if (await tap('accept')) { deals++; await wait(800); if (deals === 1) await shot('deal') }
+      continue
+    }
+    if (!await tap('next_customer')) await wait(300)
+  }
+  expect(deals === 3, deals + ' of 3 deals')
+  for (let i = 0; i < 6 && !await find(page, 'nav_stock'); i++) { await tap('display_now') || await tap('continue') || await tap('ok'); await wait(500) }
+  await must('nav_stock'); await wait(1000); await shot('stock')
+  await sh('settings put system user_rotation 1'); await wait(4000)
+  expect(await page.evaluate(() => innerWidth > innerHeight), 'the page turns with the phone, without a restart'); await shot('stock_wide')
+  await sh('input keyevent 4'); await wait(2500); await shot('shop_wide')
+  expect(await find(page, 'nav_stock'), 'the back key closes the page')
+  await sh('settings put system user_rotation 0'); await wait(2500)
+  const before = await state()
+  await sh('input keyevent 3'); await wait(2000); await sh(`am start -n ${APP}/.MainActivity`); await wait(3000)
+  expect(await state() === before && await find(page, 'nav_stock'), 'leaving and coming back keeps the game open')
+  console.log('drawing', JSON.stringify(await page.evaluate(() => new Promise(ok => { let k = 0; const t = performance.now(); const f = () => { k++; performance.now() - t > 3000 ? ok({ frames: Math.round(k / 3), ...window.pse.info() }) : requestAnimationFrame(f) }; f() }))))
+  await open(true)
+  expect(await state() === before, 'the save is there after a full restart')
+  expect(!await sh(`logcat -d -b crash | grep ${APP} | head -5`), 'no crash in the system log')
+  await device.close()
+}
+main().catch(async e => { problems.push(e.message); try { await shot('end') } catch {} }).finally(() => { problems.slice(0, 15).forEach(p => console.log('PROBLEM', p)); process.exit(problems.length ? 1 : 0) })

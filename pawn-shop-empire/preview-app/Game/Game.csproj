@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!-- The game's own rules and pages, compiled for the browser. Only Host.cs, Dom.cs and WebWorld.cs belong to the preview. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PublishTrimmed>false</PublishTrimmed>
+    <CompressionEnabled>false</CompressionEnabled>
+    <WasmFingerprintAssets>false</WasmFingerprintAssets>
+    <NoWarn>CS0649;CS0660;CS0661;CA1416</NoWarn>
+    <Unity>$(MSBuildThisFileDirectory)../../unity/Assets/PawnShopEmpire</Unity>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs;../../ui-tests/Stub/*.cs;$(Unity)/Core/*.cs;$(Unity)/Runtime/UI/*.cs" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+</Project>

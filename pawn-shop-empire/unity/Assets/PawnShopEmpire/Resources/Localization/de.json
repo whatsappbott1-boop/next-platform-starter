@@ -170,7 +170,7 @@
 "inspect.range": "{0} – {1}",
 "inspect.condition": "Zustand",
 "inspect.percent": "{0} %",
-"inspect.free_left": "Noch {0} Prüfungen ohne Geduldsverlust",
+"inspect.free_left": "Prüfungen ohne Geduldsverlust: {0}",
 "inspect.costs_patience": "Jede weitere Prüfung kostet Geduld",
 "inspect.needs": "Nötig: {0}",
 "inspect.check": "Prüfen",

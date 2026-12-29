@@ -1,5 +1,6 @@
 // A tiny stand-in for the parts of UnityEngine and UI Toolkit that the game's pages use. It lets the real page code run under
 // plain dotnet: tests tap through the game and the tree is written out as HTML to look at. It is never part of the game.
+// preview-app/ compiles the same file for a browser and fills in Display, so that sizes and scrolling come from real elements.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -39,6 +40,16 @@ namespace UnityEngine
 
 namespace UnityEngine.UIElements
 {
+    /// <summary>What only a real screen knows. Tests leave it empty.</summary>
+    public static class Display
+    {
+        public static Func<VisualElement, Rect> Bounds;
+        public static Func<ScrollView, float> Scroll; public static Action<ScrollView, float> ScrollTo;
+        public static Action<Action> Later;
+        /// <summary>Counts every change to the tree, so that a screen can tell whether it has to redraw.</summary>
+        public static int Changes;
+    }
+
     public enum LengthUnit { Pixel, Percent }
     public enum DisplayStyle { Flex, None }
     public enum PickingMode { Position, Ignore }
@@ -63,8 +74,14 @@ namespace UnityEngine.UIElements
 
     public sealed class Style
     {
-        public StyleLength width, left, top, right, bottom;
-        public DisplayStyle display; public StyleBackground backgroundImage;
+        private StyleLength _width, _left, _top, _right, _bottom; private DisplayStyle _display; private StyleBackground _background;
+        public StyleLength width { get { return _width; } set { _width = value; Display.Changes++; } }
+        public StyleLength left { get { return _left; } set { _left = value; Display.Changes++; } }
+        public StyleLength top { get { return _top; } set { _top = value; Display.Changes++; } }
+        public StyleLength right { get { return _right; } set { _right = value; Display.Changes++; } }
+        public StyleLength bottom { get { return _bottom; } set { _bottom = value; Display.Changes++; } }
+        public DisplayStyle display { get { return _display; } set { _display = value; Display.Changes++; } }
+        public StyleBackground backgroundImage { get { return _background; } set { _background = value; Display.Changes++; } }
         public string Css()
         {
             var sb = new StringBuilder();
@@ -90,7 +107,7 @@ namespace UnityEngine.UIElements
 
     public sealed class Clickable { public readonly Action Action; public Clickable(Action a) { Action = a; } }
 
-    public sealed class Schedule { public void Execute(Action a) { a(); } }
+    public sealed class Schedule { public void Execute(Action a) { if (Display.Later != null) Display.Later(a); else a(); } }
 
     public class VisualElement
     {
@@ -99,8 +116,11 @@ namespace UnityEngine.UIElements
         private readonly Dictionary<Type, List<Delegate>> _handlers = new Dictionary<Type, List<Delegate>>();
         public string name; public PickingMode pickingMode;
         public Style style { get; } = new Style();
-        public Rect worldBound { get { return default; } }
-        public ResolvedStyle resolvedStyle { get; } = new ResolvedStyle();
+        private readonly ResolvedStyle _resolved = new ResolvedStyle();
+        public Rect worldBound { get { return Display.Bounds != null ? Display.Bounds(this) : default; } }
+        public ResolvedStyle resolvedStyle { get { if (Display.Bounds != null) { Rect r = Display.Bounds(this); _resolved.width = r.width; _resolved.height = r.height; } return _resolved; } }
+        /// <summary>For whoever shows the tree.</summary>
+        public object Peer;
         public Schedule schedule { get; } = new Schedule();
         public VisualElement parent { get; private set; }
         public Clickable Clickable { get; private set; }
@@ -108,12 +128,12 @@ namespace UnityEngine.UIElements
         public VisualElement this[int i] { get { return _children[i]; } }
         public IEnumerable<VisualElement> Children() { return _children; }
         public IEnumerable<string> GetClasses() { return _classes; }
-        public void Add(VisualElement e) { e.RemoveFromHierarchy(); e.parent = this; _children.Add(e); }
-        public void RemoveAt(int i) { _children[i].parent = null; _children.RemoveAt(i); }
-        public void Clear() { foreach (VisualElement c in _children) c.parent = null; _children.Clear(); }
-        public void RemoveFromHierarchy() { if (parent != null) { parent._children.Remove(this); parent = null; } }
-        public void AddToClassList(string c) { if (!_classes.Contains(c)) _classes.Add(c); }
-        public void RemoveFromClassList(string c) { _classes.Remove(c); }
+        public void Add(VisualElement e) { e.RemoveFromHierarchy(); e.parent = this; _children.Add(e); Display.Changes++; }
+        public void RemoveAt(int i) { _children[i].parent = null; _children.RemoveAt(i); Display.Changes++; }
+        public void Clear() { foreach (VisualElement c in _children) c.parent = null; _children.Clear(); Display.Changes++; }
+        public void RemoveFromHierarchy() { if (parent != null) { parent._children.Remove(this); parent = null; Display.Changes++; } }
+        public void AddToClassList(string c) { if (_classes.Contains(c)) return; _classes.Add(c); Display.Changes++; }
+        public void RemoveFromClassList(string c) { if (_classes.Remove(c)) Display.Changes++; }
         public void EnableInClassList(string c, bool on) { if (on) AddToClassList(c); else RemoveFromClassList(c); }
         public bool ClassListContains(string c) { return _classes.Contains(c); }
         public void AddManipulator(Clickable c) { Clickable = c; }
@@ -132,11 +152,17 @@ namespace UnityEngine.UIElements
         public static List<VisualElement> Query(this VisualElement e, string name = null, string cls = null) { return e.All().Where(x => (name == null || x.name == name) && (cls == null || x.ClassListContains(cls))).ToList(); }
     }
 
-    public class TextElement : VisualElement { public string text = ""; public bool enableRichText = true; }
+    public class TextElement : VisualElement { private string _text = ""; public string text { get { return _text; } set { _text = value; Display.Changes++; } } public bool enableRichText = true; }
 
     public class ScrollView : VisualElement
     {
-        public ScrollerVisibility verticalScrollerVisibility, horizontalScrollerVisibility; public Vector2 scrollOffset;
+        private Vector2 _offset;
+        public ScrollerVisibility verticalScrollerVisibility, horizontalScrollerVisibility;
+        public Vector2 scrollOffset
+        {
+            get { return Display.Scroll != null ? new Vector2(0f, Display.Scroll(this)) : _offset; }
+            set { _offset = value; Display.ScrollTo?.Invoke(this, value.y); }
+        }
         public ScrollView(ScrollViewMode mode) { }
     }
 

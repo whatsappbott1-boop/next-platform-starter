@@ -1,8 +1,12 @@
 name: Pawn Shop Empire - Unity build
 
-# Started by hand: Actions > this workflow > Run workflow. Needs the secrets UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD.
+# Needs the secrets UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD; without them it stops after a few seconds and says so.
 # docs/DEPLOYMENT.md in pawn-shop-empire explains each secret.
+# By hand: Actions > this workflow > Run workflow (GitHub shows that button once this file is on the default branch).
+# On any branch: change unity/build-request.txt, or re-run an earlier run. That makes an Android test app.
 on:
+  push:
+    paths: ["pawn-shop-empire/unity/build-request.txt", ".github/workflows/pawn-shop-empire-build.yml"]
   workflow_dispatch:
     inputs:
       platform:
@@ -26,8 +30,33 @@ env:
   PROJECT: pawn-shop-empire/unity
 
 jobs:
+  licence:
+    name: Is there a Unity licence?
+    runs-on: ubuntu-24.04
+    outputs:
+      ready: ${{ steps.look.outputs.ready }}
+      platform: ${{ inputs.platform || 'Android' }}
+    steps:
+      - id: look
+        env:
+          LICENSE: ${{ secrets.UNITY_LICENSE }}
+          EMAIL: ${{ secrets.UNITY_EMAIL }}
+          PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          missing=""
+          [ -n "$LICENSE" ] || missing="$missing UNITY_LICENSE"
+          [ -n "$EMAIL" ] || missing="$missing UNITY_EMAIL"
+          [ -n "$PASSWORD" ] || missing="$missing UNITY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::warning title=Nothing was built::Missing secrets:$missing. Add them under Settings > Secrets and variables > Actions, then choose Re-run all jobs here."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
   tests:
     name: Import and play-mode tests
+    needs: licence
+    if: needs.licence.outputs.ready == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -61,8 +90,9 @@ jobs:
 
   build:
     name: Build
-    needs: tests
-    if: inputs.platform != 'tests only'
+    needs: [licence, tests]
+    # A test app is built even when a test failed, so that the problem can be looked at on a phone. A store build is not.
+    if: ${{ !cancelled() && needs.licence.outputs.ready == 'true' && needs.licence.outputs.platform != 'tests only' && (needs.tests.result == 'success' || !inputs.store) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
@@ -71,8 +101,8 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ${{ env.PROJECT }}/Library
-          key: pse-library-${{ inputs.platform }}-${{ hashFiles('pawn-shop-empire/unity/Assets/**', 'pawn-shop-empire/unity/Packages/**') }}
-          restore-keys: pse-library-${{ inputs.platform }}-
+          key: pse-library-${{ needs.licence.outputs.platform }}-${{ hashFiles('pawn-shop-empire/unity/Assets/**', 'pawn-shop-empire/unity/Packages/**') }}
+          restore-keys: pse-library-${{ needs.licence.outputs.platform }}-
       - name: Upload key
         if: inputs.platform == 'Android' && inputs.store
         env:
@@ -87,7 +117,7 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           projectPath: ${{ env.PROJECT }}
-          targetPlatform: ${{ inputs.platform }}
+          targetPlatform: ${{ needs.licence.outputs.platform }}
           buildName: PawnShopEmpire
           buildMethod: PawnShopEmpire.EditorTools.Builder.${{ inputs.platform == 'iOS' && 'Ios' || 'Android' }}
           customParameters: -pseBuild ${{ github.run_number }} ${{ inputs.store && '-pseRelease 1' || '' }}
@@ -105,13 +135,20 @@ jobs:
       - run: tar -czf build.tar.gz -C build .
       - uses: actions/upload-artifact@v5
         with:
-          name: ${{ inputs.platform }}
+          name: ${{ needs.licence.outputs.platform }}
           path: build.tar.gz
+      - name: The app by itself
+        uses: actions/upload-artifact@v5
+        if: needs.licence.outputs.platform == 'Android' && !inputs.store
+        with:
+          name: PawnShopEmpire-test-apk
+          path: build/**/*.apk
+          if-no-files-found: error
 
   ios:
     name: Sign for the App Store
     needs: build
-    if: inputs.platform == 'iOS' && inputs.store
+    if: ${{ needs.build.result == 'success' && inputs.platform == 'iOS' && inputs.store }}
     runs-on: macos-15
     timeout-minutes: 90
     steps:

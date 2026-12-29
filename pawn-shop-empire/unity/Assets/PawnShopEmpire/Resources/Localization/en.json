@@ -170,7 +170,7 @@
 "inspect.range": "{0} – {1}",
 "inspect.condition": "Condition",
 "inspect.percent": "{0}%",
-"inspect.free_left": "{0} checks before patience runs down",
+"inspect.free_left": "Checks before patience runs down: {0}",
 "inspect.costs_patience": "Each further check costs patience",
 "inspect.needs": "Needs: {0}",
 "inspect.check": "Check",

@@ -170,7 +170,7 @@ inspect.appraised|Expert value|Expertenwert|Uzman değeri
 inspect.range|{0} – {1}|{0} – {1}|{0} – {1}
 inspect.condition|Condition|Zustand|Durum
 inspect.percent|{0}%|{0} %|%{0}
-inspect.free_left|{0} checks before patience runs down|Noch {0} Prüfungen ohne Geduldsverlust|Sabrı azalmadan {0} kontrol hakkın var
+inspect.free_left|Checks before patience runs down: {0}|Prüfungen ohne Geduldsverlust: {0}|Sabrı azalmadan {0} kontrol hakkın var
 inspect.costs_patience|Each further check costs patience|Jede weitere Prüfung kostet Geduld|Her yeni kontrol sabrını azaltır
 inspect.needs|Needs: {0}|Nötig: {0}|Gerekli: {0}
 inspect.check|Check|Prüfen|Kontrol et
