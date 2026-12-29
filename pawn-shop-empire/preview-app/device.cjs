@@ -25,7 +25,12 @@ async function tap(name, patience = 0) {
   }
 }
 let n = 0
-const shot = async name => fs.writeFileSync(path.join(OUT, `${++n}_${name}.png`), await device.screenshot())
+const shot = async name => {
+  const file = path.join(OUT, `${++n}_${name}.png`)
+  fs.writeFileSync(file, await device.screenshot())
+  // An empty or black 3D view packs into very little; the shop never does.
+  console.log('picture', name, Math.round(fs.statSync(file).size / 1024), 'KB')
+}
 const must = async (name, patience = 15000) => { if (!await tap(name, patience)) { await shot('stuck'); throw new Error('cannot touch ' + name) } }
 const state = () => page.evaluate(() => { const s = window.pse.state(); return JSON.stringify([s.upgrades, s.stored, s.shown.length]) })
 const expect = (ok, what) => { console.log(ok ? 'ok  ' : 'FAIL', what); if (!ok) problems.push(what) }
