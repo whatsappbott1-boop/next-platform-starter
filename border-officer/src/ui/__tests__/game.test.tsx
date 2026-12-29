@@ -116,4 +116,42 @@ describe('a later day', () => {
     expect(await screen.findByText('Ayarlar')).toBeTruthy();
     expect((await stored())?.settings.language).toBe('tr');
   });
+
+  it('asks the age before the first day with ads, and only once', async () => {
+    await store({ career: { ...career, day: 3 }, ageGroup: null });
+    await open();
+    await tap('play');
+    expect(await screen.findByTestId('age')).toBeTruthy();
+    expect(screen.queryByTestId('start-shift')).toBeNull();
+    for (const key of ['1', '9', '9', '9']) await tap(`age-${key}`);
+    await tap('age-next');
+    expect(await screen.findByTestId('start-shift')).toBeTruthy();
+    const save = await AsyncStorage.getItem(SAVE_KEY);
+    expect(parseSave(pack, save ?? '')?.ageGroup).toBe('adult');
+    // The year itself is nobody's business.
+    expect(save).not.toContain('1999');
+  });
+
+  it('shows the privacy policy without a connection', async () => {
+    await store({ career });
+    await open();
+    await tap('menu-settings');
+    await tap('privacy-policy');
+    expect(await screen.findByText('Privacy policy')).toBeTruthy();
+    expect(screen.getByText(/no account and no server/)).toBeTruthy();
+  });
+
+  it('starts the music, and stops it when the player does not want it', async () => {
+    const { createAudioPlayer } = jest.requireMock<{ createAudioPlayer: jest.Mock }>('expo-audio');
+    createAudioPlayer.mockClear();
+    await store({ career });
+    await open();
+    const music = createAudioPlayer.mock.results[0]?.value;
+    expect(music).toMatchObject({ loop: true });
+    expect(music.play).toHaveBeenCalled();
+    music.pause.mockClear();
+    await tap('menu-settings');
+    await tap('toggle-music');
+    expect(music.pause).toHaveBeenCalled();
+  });
 });

@@ -9,7 +9,10 @@ const { fieldFormat, formatValue } = require('@/i18n/formatValue');
 const { SAVE_KEY } = require('@/state/gameStore');
 const { parseSave } = require('@/state/save');
 
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.ico': 'image/x-icon', '.json': 'application/json' };
+// Installed on demand (see README.md), so it is not a dependency of the game.
+const { chromium } = require('playwright');
+
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.ico': 'image/x-icon', '.json': 'application/json', '.wav': 'audio/wav', '.m4a': 'audio/mp4' };
 
 /** Serves the web build the way a single-page app needs it. */
 function serve(root) {
@@ -36,7 +39,7 @@ class Game {
     this.problems = new Set();
   }
 
-  static async open(browser, url, { width, height, language, fontScale = 1 }) {
+  static async open(browser, url, { width, height, language, fontScale = 1, save }) {
     const context = await browser.newContext({ viewport: { width, height }, locale: language === 'tr' ? 'tr-TR' : 'en-US' });
     const page = await context.newPage();
     // A development build looks for its dev server and reloads the page while there is none.
@@ -47,6 +50,10 @@ class Game {
       if (message.type() === 'error') game.problems.add(`console: ${message.text().slice(0, 200)}`);
     });
     await page.addInitScript({ path: path.join(__dirname, 'eyes.js') });
+    if (save) {
+      const [key, value] = [SAVE_KEY, save].map((part) => JSON.stringify(part));
+      await page.addInitScript({ content: `if (localStorage.getItem(${key}) === null) localStorage.setItem(${key}, ${value});` });
+    }
     if (fontScale !== 1) await page.addInitScript({ content: growText(fontScale) });
     await page.goto(url);
     await game.see('play');
@@ -64,6 +71,11 @@ class Game {
 
   text(id) {
     return this.page.evaluate((target) => window.eyes.text(target), id);
+  }
+
+  /** How many of these are on the screen. */
+  count(id) {
+    return this.page.evaluate((target) => document.querySelectorAll(`[data-testid="${target}"]`).length, id);
   }
 
   async audit(where) {
@@ -97,6 +109,7 @@ class Game {
           return { hidden, details: `${content(`item.${itemId}.name`)}${amount}${content(`tag.${item.tags[0]}`)}` };
         }),
       answers: Object.fromEntries(Object.entries(person.answers).map(([id, line]) => [id, say(line)])),
+      tells: Object.fromEntries(Object.entries(person.tells).map(([id, tell]) => [id, content(tell)])),
     };
   }
 
@@ -111,4 +124,47 @@ class Game {
   }
 }
 
-module.exports = { Game, serve };
+/** A browser and a web server for one test file. */
+function openArcade() {
+  let browser;
+  let site;
+  beforeAll(async () => {
+    // The presses of the tests come from code, which does not count as touching the page.
+    browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+    site = await serve(path.join(__dirname, '..', 'dist-e2e'));
+  });
+  afterAll(async () => {
+    await browser?.close();
+    site?.server.close();
+  });
+  return { open: (options) => Game.open(browser, site.url, options), url: () => site.url };
+}
+
+const right = (person) => person.truth.decision;
+
+/** Plays the open day. The hooks can do something special before and after a decision. */
+async function playShift(game, { decide = right, before = async () => {}, after = async () => {} } = {}) {
+  await game.see('start-shift');
+  await game.audit('briefing');
+  await game.press('start-shift');
+  for (let index = 0; index < pack.economy.casesPerShift; index += 1) {
+    const person = await game.inspect();
+    const { shift } = await game.save();
+    expect(shift.index).toBe(index);
+    await before(index, person);
+    await game.press(`decide-${decide(person, index, shift)}`);
+    await after(index, person);
+    if ((await game.see('next', 'accept')) === 'accept') {
+      await game.press('accept');
+      await game.see('next');
+    }
+    await game.audit('result');
+    await game.press('next');
+    if ((await game.see('tab-docs', 'summary-title')) === 'summary-title') break;
+  }
+  await game.audit('summary');
+  const { mistakes } = (await game.save()).career.lastSummary;
+  expect(await game.count('mistake')).toBe(mistakes.length);
+}
+
+module.exports = { openArcade, playShift, right };

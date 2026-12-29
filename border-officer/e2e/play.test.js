@@ -1,12 +1,9 @@
-const path = require('node:path');
-
 const { pack } = require('@/content');
 const { availableDecisions, nextUpgradeCost } = require('@/engine');
 
-const { Game, serve } = require('./game');
+const { openArcade, playShift, right } = require('./game');
 
-// Installed on demand (see README.md), so it is not a dependency of the game.
-const { chromium } = require('playwright');
+const arcade = openArcade();
 
 const screens = [
   { language: 'tr', width: 320, height: 568 },
@@ -15,52 +12,19 @@ const screens = [
   { language: 'en', width: 412, height: 915 },
   // The largest system font that the game follows.
   { language: 'tr', width: 360, height: 640, fontScale: 1.3 },
+  // Two columns. Large screens may turn the game sideways, whatever it asks for.
+  { language: 'en', width: 800, height: 1280 },
+  { language: 'tr', width: 1280, height: 800 },
 ];
-
-let browser;
-let site;
-beforeAll(async () => {
-  site = await serve(path.join(__dirname, '..', 'dist-e2e'));
-  browser = await chromium.launch();
-});
-afterAll(async () => {
-  await browser?.close();
-  site?.server.close();
-});
-
-const right = (person) => person.truth.decision;
-
-/** Plays the open day. The hooks can do something special before and after a decision. */
-async function playShift(game, { decide = right, before = async () => {}, after = async () => {} } = {}) {
-  await game.see('start-shift');
-  await game.audit('briefing');
-  await game.press('start-shift');
-  for (let index = 0; index < pack.economy.casesPerShift; index += 1) {
-    const person = await game.inspect();
-    const { shift } = await game.save();
-    expect(shift.index).toBe(index);
-    await before(index, person);
-    await game.press(`decide-${decide(person, index, shift)}`);
-    await after(index, person);
-    if ((await game.see('next', 'accept')) === 'accept') {
-      await game.press('accept');
-      await game.see('next');
-    }
-    await game.audit('result');
-    await game.press('next');
-    if ((await game.see('tab-docs', 'summary-title')) === 'summary-title') break;
-  }
-  await game.audit('summary');
-}
 
 /** Any decision that is open today and wrong. */
 const wrong = (person, _index, shift) => availableDecisions(pack, shift.day).find((id) => id !== person.truth.decision);
 
 test.concurrent.each(screens)('fifteen days in $language at $width × $height', async (screen) => {
-  const game = await Game.open(browser, site.url, screen);
+  const game = await arcade.open(screen);
   const reload = async (...ids) => {
     const saved = await game.save();
-    await game.page.goto(site.url);
+    await game.page.goto(arcade.url());
     await game.press('play');
     await game.see(...ids);
     expect(await game.save()).toEqual(saved);
@@ -70,6 +34,10 @@ test.concurrent.each(screens)('fifteen days in $language at $width × $height', 
   await game.press('menu-settings');
   await game.see('toggle-timer');
   await game.audit('settings');
+  await game.press('privacy-policy');
+  await game.see('privacy');
+  await game.audit('privacy');
+  await game.press('back');
   await game.press('back');
   await game.press('play');
 
@@ -86,6 +54,17 @@ test.concurrent.each(screens)('fifteen days in $language at $width × $height', 
     }
 
     if (day === 3) {
+      // Before the first ad could be prepared, and never again.
+      await game.see('age-next');
+      expect(before.ageGroup).toBeNull();
+      for (const key of ['2', '9', '9', '9']) await game.press(`age-${key}`);
+      await game.audit('impossible year');
+      for (const key of ['delete', 'delete', 'delete', 'delete', '1', '9', '9', '0']) await game.press(`age-${key}`);
+      await game.audit('age');
+      await game.press('age-next');
+      await game.see('start-shift');
+      expect((await game.save()).ageGroup).toBe('adult');
+
       // One mistake, taken back with a second chance. The development web build simulates the ad.
       await playShift(game, {
         decide: (person, index, shift) => (index === 2 ? wrong(person, index, shift) : right(person)),
@@ -133,6 +112,16 @@ test.concurrent.each(screens)('fifteen days in $language at $width × $height', 
     // Spend everything, so that every upgrade level is used on the way.
     await game.press('summary-upgrades');
     await game.see('level-dog');
+    if (day === 6) {
+      const { money } = (await game.save()).career;
+      const [first] = pack.decorations;
+      await game.press('part-office');
+      await game.press(`decorate-${first.id}`);
+      await game.see(`owned-${first.id}`);
+      expect((await game.save()).career).toMatchObject({ money: money - first.cost, decorations: [first.id] });
+      await game.audit('office');
+      await game.press('part-gear');
+    }
     for (const { id } of pack.upgrades) {
       const now = (await game.save()).career;
       const cost = nextUpgradeCost(pack, now, id);
@@ -144,13 +133,18 @@ test.concurrent.each(screens)('fifteen days in $language at $width × $height', 
     await game.audit('upgrades');
     await game.press('back');
     if (day === pack.days.length) await game.see('career-done');
-    await game.press('continue');
+    if (day === 7) {
+      // The menu now shows the office.
+      await game.page.goto(arcade.url());
+      await game.see('office');
+      await game.audit('menu with office');
+      await game.press('play');
+    } else {
+      await game.press('continue');
+    }
   }
 
-  // Overtime: the game goes on after the story.
-  await playShift(game);
-  expect((await game.save()).career).toMatchObject({ day: 17, stories: { diva: true, granny: true, inspector: true, magician: true, shadow: true } });
-
+  expect((await game.save()).career).toMatchObject({ day: 16, stories: { diva: true, granny: true, inspector: true, magician: true, shadow: true } });
   expect([...game.problems]).toEqual([]);
   await game.page.context().close();
 });

@@ -74,7 +74,7 @@ export function TravelerStage({ person, line, size, tall = false }: TravelerStag
 const styles = StyleSheet.create({
   stage: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 10, overflow: 'hidden' },
   tallStage: { flex: 1, flexDirection: 'column-reverse', alignItems: 'center', justifyContent: 'flex-start', gap: 14 },
-  tallSide: { flex: 0, alignSelf: 'stretch', paddingLeft: 0 },
+  tallSide: { flex: 0, flexDirection: 'column-reverse', alignSelf: 'stretch', paddingLeft: 0 },
   tallTail: { left: '50%', bottom: -6 },
   side: { flex: 1, gap: 6, alignSelf: 'center', paddingLeft: 4 },
   bubble: { backgroundColor: colors.paper, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 9 },

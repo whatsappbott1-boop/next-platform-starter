@@ -7,4 +7,6 @@ module.exports = {
   rootDir: '..',
   testMatch: ['<rootDir>/e2e/*.test.js'],
   testTimeout: 280_000,
+  // All layouts of a file at once: most of the time is spent waiting for the next frame.
+  maxConcurrency: 8,
 };

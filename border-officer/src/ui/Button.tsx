@@ -42,6 +42,7 @@ export function Button({ label, onPress, tone = 'primary', icon, disabled = fals
         styles.button,
         small && styles.small,
         { backgroundColor: look.face, borderBottomColor: look.edge },
+        look.face === '#FFFFFF' && { borderWidth: 1.5, borderBottomWidth: 4, borderColor: look.edge },
         pressed && styles.pressed,
         disabled && styles.disabled,
         style,

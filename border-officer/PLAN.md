@@ -34,3 +34,10 @@ bir şey içe aktarmasını engeller.
 - [x] 7. Testler: motor, 1.000 yolcu, metin bütünlüğü, kayıt, arayüz; tarayıcıda 15 gün oynatma
 - [x] 8. Tip kontrolü, lint, imzalı Android AAB; yayın sürümü emülatörde açıldı ve oynandı
 - [x] 9. README, DECISIONS, kapanış raporu
+
+## İkinci tur: eksiklerin giderilmesi
+
+- [x] 1. Sorgu, gerginlik, tepki ve ipucu yeniden dengelendi; simülasyonla ölçüldü
+- [x] 2. Replik destesi, itibar primi, ofis ve hatıralar, fazla mesai genelgeleri, dönen hikâye yolcuları
+- [x] 3. Yaş ekranı, gizlilik politikası, yalnızca kaydı kapsayan yedek, yayın denetimi
+- [x] 4. Ses ve müzik, hata listeli özet, hata ekranı, tablet düzeni, GitHub denetimleri

@@ -57,8 +57,8 @@ export function Desk({ shift }: { readonly shift: ShiftState }) {
   const hint = hinted ? hintFor(pack, person) : null;
   const { hintsPerShift } = pack.economy.offers;
 
-  const panel = () => {
-    switch (tab) {
+  const panel = (which: typeof tab) => {
+    switch (which) {
       case 'docs':
         return <DocsPanel person={person} />;
       case 'bag':
@@ -105,7 +105,9 @@ export function Desk({ shift }: { readonly shift: ShiftState }) {
       />
       <View style={[styles.sheet, wide && styles.wideSheet]}>
         <ScrollView key={tab} contentContainerStyle={styles.panel} testID={`panel-${tab}`}>
-          {panel()}
+          {panel(tab)}
+          {/* Room for both: whatever is open can be compared with the documents. */}
+          {wide && <View style={styles.companion}>{panel(tab === 'docs' ? 'talk' : 'docs')}</View>}
         </ScrollView>
       </View>
     </>
@@ -199,6 +201,7 @@ const styles = StyleSheet.create({
   wide: { flex: 1, flexDirection: 'row', gap: 16, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24 },
   counter: { flex: 1, justifyContent: 'space-between', gap: 16 },
   paperwork: { flex: 1.35 },
+  companion: { marginTop: 20 },
   wideSheet: { borderBottomLeftRadius: 20, borderBottomRightRadius: 20 },
   wideDecisions: { borderRadius: 20 },
 });

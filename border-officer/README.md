@@ -2,7 +2,7 @@
 
 Kurgusal bir havalimanında geçen, dikey ekranlı mobil karar oyunu. Soru hep aynı: *Bu yolcu yalan mı söylüyor?*
 
-15 gün, 12 kural, 40 eşya, 12 yolcu tipi, 5 hikâye yolcusu. Türkçe ve İngilizce. Çevrimdışı çalışır, hesap istemez.
+15 gün, 12 kural, 40 eşya, 12 yolcu tipi, 5 hikâye yolcusu. Sonrasında 12 farklı genelgeyle dönen fazla mesai. Türkçe ve İngilizce. Çevrimdışı çalışır, hesap istemez.
 
 Expo SDK 58 · React Native 0.88 · TypeScript strict · Expo Router
 
@@ -10,11 +10,12 @@ Expo SDK 58 · React Native 0.88 · TypeScript strict · Expo Router
 - [Telefonda çalıştırma](#telefonda-çalıştırma)
 - [Testler](#testler)
 - [AAB alma](#aab-alma)
+- [Yayın listesi](#yayın-listesi)
 - [Gerçek reklam kimlikleri](#gerçek-reklam-kimlikleri)
 - [Reklamsız satın alımı bağlama](#reklamsız-satın-alımı-bağlama)
 - [İçerik ekleme ve aynı motorla başka oyun yapma](#i̇çerik-ekleme-ve-aynı-motorla-başka-oyun-yapma)
 
-Tasarım kararları: [DECISIONS.md](DECISIONS.md) · Plan: [PLAN.md](PLAN.md)
+Tasarım kararları: [DECISIONS.md](DECISIONS.md) · Plan: [PLAN.md](PLAN.md) · Eklenebilecekler: [FIKIRLER.md](FIKIRLER.md)
 
 ## Kurulum
 
@@ -75,12 +76,14 @@ npm run verify:bundle   # üretim paketinde sahte mağaza olmadığını kanıtl
 
 1.000 rastgele yolcunun çözülebilir olduğunu ve tek doğru kararı bulunduğunu `src/content/__tests__/fairness.test.ts` denetler.
 
-Tarayıcı testi gerçek arayüzde 15 günü baştan sona oynar. Beş düzende koşar: iki dil, 320×568'den 412×915'e üç ekran boyutu ve büyütülmüş yazı. Taşmayı, 48 dp dokunma alanını, kaydı ve ekrandaki bütün kanıtı denetler. Oyunun bağımlılığı olmadığı için bir kez kurman gerekir:
+Tarayıcı testi gerçek arayüzde 15 günü baştan sona oynar. Yedi düzende koşar: iki dil, 320×568'den 412×915'e üç telefon boyutu, büyütülmüş yazı, dik ve yatay tablet. İkinci bir test, fazla mesainin 12 genelgesini oynar. Taşmayı, 48 dp dokunma alanını, kaydı ve ekrandaki bütün kanıtı denetler. Oyunun bağımlılığı olmadığı için bir kez kurman gerekir:
 
 ```bash
 npm install --no-save playwright && npx playwright install chromium
 npm run e2e
 ```
+
+Bu denetimlerin hepsi GitHub'da da koşar: `border-officer/` altında bir şey değiştiren her gönderimde (`.github/workflows/border-officer.yml`). Android derlemesi orada yok; onu yayından önce elle al.
 
 ## AAB alma
 
@@ -127,6 +130,21 @@ Sonuç: `android/app/build/outputs/bundle/release/app-release.aab`
 
 İkinci adımı atlarsan paket Expo'nun deneme anahtarıyla imzalanır; Play bunu kabul etmez. Her yeni yüklemede `app.config.ts` içindeki `versionCode` değerini artır. `android/` klasörü üretilir, depoya girmez; elle değiştirme.
 
+## Yayın listesi
+
+```bash
+npm run release:check   # hâlâ boş ya da test olan değerleri listeler
+npm run privacy         # legal/privacy-policy.html dosyasını yazar
+```
+
+1. **Geliştirici adı ve e-posta.** `src/config/legal.ts` içine yaz. Oyundaki gizlilik politikasında görünürler.
+2. **Gizlilik politikası adresi.** `npm run privacy` çalıştır, çıkan dosyayı herkese açık bir adrese koy (GitHub Pages olur). Adresi hem `policyUrl` alanına hem Play Console'a yaz. Play, politikanın [hem mağazada hem uygulama içinde](https://support.google.com/googleplay/android-developer/answer/10144311?hl=en) olmasını ister. Metni ben yazdım, bir hukukçu bakmadı; yayından önce oku.
+3. **Kapalı test.** 13 Kasım 2023'ten sonra açılan kişisel Play hesapları, yayından önce en az [12 kişiyle 14 gün kesintisiz kapalı test](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) yapmak zorunda. En uzun iş bu; ilk AAB hazır olunca başlat.
+4. **Hedef yaş.** Oyun çizgi film gibi göründüğü için Play, çocuklara da hitap ettiğini düşünebilir. Önerim: hedef kitle olarak **16-17 ve 18+** seç. Oyun, 3. günden önce doğum yılını tarafsız bir ekranla sorar; 16 yaşından küçüklere reklam hizmetini hiç başlatmaz. 13 yaş altını hedef seçersen [Aile Politikası](https://support.google.com/googleplay/android-developer/answer/9893335?hl=en) devreye girer ve reklam tarafı yeniden ele alınmalıdır.
+5. **Veri güvenliği formu.** Bize giden veri yok. AdMob'un topladıklarını beyan et: yaklaşık konum, uygulama etkileşimleri, tanılama verileri, cihaz kimlikleri. Güncel liste AdMob'un kendi belgesinde.
+6. **Reklam kimlikleri.** Aşağıdaki bölüm.
+7. **Telefonda son deneme.** Yayın sürümünü aç: ses, bir ödüllü reklam, onay formu, uygulamayı öldürüp geri dönme.
+
 ## Gerçek reklam kimlikleri
 
 Projede yalnızca Google'ın herkese açık **test** kimlikleri var. Yayından hemen önce değiştir:
@@ -139,9 +157,9 @@ Projede yalnızca Google'ın herkese açık **test** kimlikleri var. Yayından h
 
 Gerçek kimliklerle kendi reklamına tıklama, hesabın kapanabilir. Telefonunu AdMob'da **test cihazı** olarak ekle.
 
-Play Console'da ayrıca: "reklam içerir" işareti, reklam kimliği (Advertising ID) beyanı, veri güvenliği formu ve bir gizlilik politikası adresi gerekir.
+Play Console'da ayrıca "reklam içerir" işaretini ve reklam kimliği (Advertising ID) beyanını doldur.
 
-Akış: 3. gün başlayınca önce onay bilgisi alınır, gerekiyorsa form gösterilir, sonra SDK başlar ve reklam yüklenir. Onay gerektiren bölgelerde Ayarlar'da "Reklam gizlilik tercihleri" düğmesi çıkar.
+Akış: 3. günden önce doğum yılı sorulur. 16 yaşından küçükler için burada biter. Diğerleri için önce onay bilgisi alınır, gerekiyorsa form gösterilir, sonra SDK başlar ve reklam yüklenir. Onay gerektiren bölgelerde Ayarlar'da "Reklam gizlilik tercihleri" düğmesi çıkar.
 
 ## Reklamsız satın alımı bağlama
 
@@ -158,7 +176,7 @@ Ekranlarda değişiklik gerekmez.
 src/engine/    Saf TypeScript motor. Havalimanından haberi yok, dışarıdan hiçbir şey içe aktaramaz (lint kuralı).
 src/content/   Bu oyunun verisi ve metinleri.
 src/state/     Kayıt ve oyun deposu.
-src/services/  Reklam, satın alma, titreşim, depolama.
+src/services/  Reklam, satın alma, ses, titreşim, yaş, depolama.
 src/ui/        Çizimler ve bileşenler.
 src/app/       Ekranlar.
 ```
@@ -167,8 +185,12 @@ src/app/       Ekranlar.
 
 **Kural eklemek:** `src/content/rules.ts` içine koşulu, `scenarios.ts` içine onu bozan en az bir senaryoyu, `days.ts` içine başladığı günü yaz. Adalet testi kuralın çözülebilir olduğunu denetler.
 
+**Genelge eklemek:** `src/content/days.ts` içindeki `circulars` listesine satır, metinlere `circular.<id>.title` ve `.text`. Bir genelge kural askıya alabilir (`suspends`), bir kuralı öne çıkarabilir (`focus`), suçlu sayısını ya da ödemeyi değiştirebilir.
+
+**Süs eklemek:** `src/content/decorations.ts` içine satır, `src/ui/art/Office.tsx` içine çizim, metinlere `decor.<id>.name` ve `.text`.
+
 **Dikkat:** İçerik değişince `src/content/index.ts` içindeki `version` değerini artır. Yarım kalmış vardiyalar böylece başka yolcularla karışmaz.
 
 **Başka oyun yapmak:** Yeni bir `ContentPack` yaz (belgeler, eşyalar, sorular, kurallar, senaryolar, günler) ve testinde `validateContent(pack)` çağır. Küçük çalışan örnek: `src/engine/__fixtures__/libraryGame.ts`, bir kütüphane iade masası.
 
-İkon ve açılış görselleri koddan üretilir: `npm run assets`.
+İkon ve açılış görselleri koddan üretilir: `npm run assets`. Sesler ve müzik de öyle: `npm run audio` (müzik için ffmpeg gerekir).

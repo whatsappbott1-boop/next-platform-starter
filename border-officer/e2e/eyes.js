@@ -41,7 +41,7 @@
   /** Opens every panel, taps every item, asks every question and writes down what is shown. */
   const inspect = async () => {
     const problems = [];
-    const seen = { fields: {}, items: [], answers: {} };
+    const seen = { fields: {}, items: [], answers: {}, tells: {} };
     await press('tab-docs');
     problems.push(...audit('docs'));
     seen.today = text('today');
@@ -61,6 +61,8 @@
     for (const id of all('[data-testid^="ask-"]').map((node) => node.dataset.testid)) {
       await press(id);
       seen.answers[id.slice(4)] = text('speech');
+      const tell = text(`tell-${id.slice(4)}`);
+      if (tell !== null) seen.tells[id.slice(4)] = tell;
     }
     problems.push(...audit('talk'));
     await press('tab-rules');

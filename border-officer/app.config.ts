@@ -34,8 +34,8 @@ const config: ExpoConfig = {
   android: {
     package: APP_ID,
     versionCode: 1,
-    // Progress stays on this phone, as the settings screen says.
-    allowBackup: false,
+    // What is backed up, and what is not: plugins/withGameBackup.js.
+    allowBackup: true,
     predictiveBackGestureEnabled: false,
     adaptiveIcon: {
       backgroundColor: '#5A45E8',
@@ -48,6 +48,7 @@ const config: ExpoConfig = {
       'android.permission.SYSTEM_ALERT_WINDOW',
       'android.permission.READ_EXTERNAL_STORAGE',
       'android.permission.WRITE_EXTERNAL_STORAGE',
+      'android.permission.RECORD_AUDIO',
     ],
   },
   ios: {
@@ -59,6 +60,9 @@ const config: ExpoConfig = {
   plugins: [
     'expo-router',
     './plugins/withReleaseSigning',
+    './plugins/withGameBackup',
+    // The game plays sounds. It never records, and it is silent in the background.
+    ['expo-audio', { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false }],
     ['expo-localization', { supportedLocales: ['en', 'tr'], supportsRTL: false }],
     ['expo-splash-screen', { backgroundColor: '#BFE4FF', image: './assets/images/splash-icon.png', imageWidth: 180 }],
     [

@@ -1,0 +1,51 @@
+name: Border Officer
+
+on:
+  push:
+    paths: ['border-officer/**', '.github/workflows/border-officer.yml']
+  pull_request:
+    paths: ['border-officer/**', '.github/workflows/border-officer.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: border-officer-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: border-officer
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: border-officer/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run verify:bundle
+
+  play:
+    name: play every day in a browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: border-officer/package-lock.json
+      - run: npm ci
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
