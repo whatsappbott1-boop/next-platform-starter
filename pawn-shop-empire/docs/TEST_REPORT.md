@@ -4,7 +4,7 @@ As of 29 December 2026. All results come from runs on the build machine of this 
 
 ## The most important sentence first
 
-**The game has not run inside Unity or on a phone yet.** This machine had no Unity licence, no graphics card, no Android SDK and no Mac. What could be
+**The game has not run inside Unity or on a real phone yet.** (The preview app without Unity has run in an Android emulator, see below.) This machine had no Unity licence, no graphics card, no Android SDK and no Mac. What could be
 tested without them was tested thoroughly. What could not is listed below under [Not tested](#not-tested).
 
 ## Passed
@@ -22,6 +22,7 @@ tested without them was tested thoroughly. What could not is listed below under 
 | Unity code | Compiled against the real assemblies of Unity 6000.3.28f1, URP 17.3, IAP 4.15.1, AdMob 11.8 as editor, Android, iOS, and without the ad and store packages | no errors, no warnings |
 | Editor scripts and play-mode tests | Compiled the same way | no errors, no warnings |
 | Preview app in a browser | Played by touches in a phone-sized Chromium, both orientations, three languages: buying, inspecting, haggling, selling, a whole shop day, all pages and views, restart with the save. Also the fully upgraded shop with 24 goods | no errors |
+| Preview app on Android | Android 15 in GitHub's emulator, touches through Android itself: install, three deals, inspection, back key, turning, leaving and coming back, full restart with the save | passed. Emulator without a graphics card, so this says nothing about speed |
 | Installation on a server | Fresh start, HTTPS with a self-signed certificate, pages, backup, restore, monitoring, in Docker | passed |
 | Database | Migration compared with the models | no difference |
 | Models | 37 goods, 10 customers, shop exported and read back: size, names, materials, movements, second UV layer | passed |

@@ -63,7 +63,7 @@ jobs:
         if: failure()
         run: |
           tail -20 "$RUNNER_TEMP/emulator.log"
-          adb logcat -d | grep -E "PawnShopPreview|chromium|AndroidRuntime|cr_" | tail -80
+          adb logcat -d | grep -E " PawnShopPreview|chromium|AndroidRuntime|cr_" | tail -80
       - uses: actions/upload-artifact@v5
         if: always()
         with:
