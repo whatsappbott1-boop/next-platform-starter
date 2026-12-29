@@ -501,7 +501,7 @@ export function order(what, data) {
 // ---------------------------------------------------------------- picture quality
 
 const levels = [{ ratio: 1, shadows: false, samples: 2 }, { ratio: 1.5, shadows: true, samples: 4 }, { ratio: 2, shadows: true, samples: 4 }]
-let auto = true, level = 2, slow = 0, frames = 0, fast = true
+let auto = true, level = 2, slow = 0, frames = 0, stalls = 0, fast = true
 export function quality(name, high) {
   auto = name === 'auto'; fast = high
   if (!auto) use(name === 'low' ? 0 : 2)
@@ -513,9 +513,19 @@ function use(l) {
   film.resize(coarse ? 0 : levels[l].samples)
   if (key.castShadow !== levels[l].shadows) key.castShadow = levels[l].shadows
 }
-/** Three seconds below 28 pictures a second lower the quality by one step. */
+/**
+ * Three seconds below 28 pictures a second lower the quality by one step. One picture that takes over half a second is loading or coming back to
+ * the app and does not count, but three in a row are a phone that cannot keep up at all.
+ */
 function watch(ms) {
-  if (!auto || level === 0 || document.hidden || ms > 500) return
+  if (!auto || level === 0 || document.hidden) { stalls = 0; return }
+  if (ms > 500) {
+    if (++stalls < 3) return
+    use(level - 1)
+    stalls = slow = frames = 0
+    return
+  }
+  stalls = 0
   slow += ms; frames++
   if (slow < 3000) return
   if (frames / slow * 1000 < 28) use(level - 1)
@@ -588,8 +598,15 @@ export function due(ms) { return fast || ms - last > 30 }
 export function frame(ms, w, h) {
   const real = ms - last
   last = ms
-  dt = Math.min(0.1, real / 1000); now += dt
   watch(real)
+  // A slow phone shows fewer pictures, but time in the shop goes on: up to a second is caught up in small steps.
+  const passed = Math.min(1, real / 1000), steps = Math.max(1, Math.ceil(passed * 10))
+  dt = passed / steps
+  for (let i = 0; i < steps; i++) step(w, h)
+  film.render(scene, camera)
+}
+function step(w, h) {
+  now += dt
   for (const g of [...tasks]) if (g.next().done) tasks.delete(g)
   customer?.update()
   for (const l of walkers) l.view.update()
@@ -600,5 +617,4 @@ export function frame(ms, w, h) {
   veil.visible = veilNow > 0; veil.material.opacity = veilNow
   look.settle(1 - Math.exp(-5 * dt))
   rig.update(w, h)
-  film.render(scene, camera)
 }

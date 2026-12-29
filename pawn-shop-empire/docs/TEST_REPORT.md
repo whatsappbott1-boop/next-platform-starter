@@ -38,6 +38,8 @@ tested without them was tested thoroughly. What could not is listed below under 
 - The first light maps were grainy; they are now denoised.
 - A test expected game settings version 1 and failed once the dashboard tests had raised it.
 - The data export lacked the play statistics. It now contains them.
+- On a phone slower than 4 pictures a second (preview: 2) the automatic picture quality never went down, because every slow picture was taken for a
+  pause. Found when one emulator run got stuck in slow motion. Fixed in the preview and in the Unity code; the Unity side is compiled, not yet run.
 
 ## Not tested
 

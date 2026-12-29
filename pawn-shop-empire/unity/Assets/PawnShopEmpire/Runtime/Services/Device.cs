@@ -48,7 +48,7 @@ namespace PawnShopEmpire.Services
     {
         private const float MinScale = 0.6f;
         private float _ceiling = 1f, _scale = 1f, _time, _wait = 3f;
-        private int _frames, _target = 60;
+        private int _frames, _stalls, _target = 60;
 
         public bool High { get; private set; }
 
@@ -85,7 +85,15 @@ namespace PawnShopEmpire.Services
         public void Tick()
         {
             float dt = Time.unscaledDeltaTime;
-            if (dt > 0.25f) return; // a pause or a load, not a slow frame
+            if (dt > 0.25f)
+            {
+                // Once is a pause or a load. Three in a row are a phone that cannot keep up at all.
+                if (++_stalls < 3) return;
+                Set(MinScale);
+                _stalls = _frames = 0; _time = 0f; _wait = 1f;
+                return;
+            }
+            _stalls = 0;
             if (_wait > 0f) { _wait -= dt; return; }
             _time += dt;
             if (++_frames < 90) return;

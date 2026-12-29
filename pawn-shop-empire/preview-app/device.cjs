@@ -63,6 +63,7 @@ async function main() {
     if (!await tap('next_customer')) await wait(300)
   }
   expect(deals === 3, deals + ' of 3 deals')
+  console.log('state', JSON.stringify(await page.evaluate(() => window.pse.info())))
   for (let i = 0; i < 6 && !await find(page, 'nav_stock'); i++) { await tap('display_now') || await tap('continue') || await tap('ok'); await wait(500) }
   await must('nav_stock'); await wait(1000); await shot('stock')
   await sh('settings put system user_rotation 1'); await wait(4000)
