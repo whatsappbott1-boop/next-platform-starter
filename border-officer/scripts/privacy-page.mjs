@@ -2,14 +2,20 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 import { LEGAL } from '../src/config/legal.ts';
-import { privacy } from '../src/content/privacy.ts';
+import { REMOVE_ADS_PRODUCT_ID } from '../src/config/shop.ts';
+import { partsInUse, policyFor } from '../src/content/privacy.ts';
 
 const escape = (text) => text.replace(/[&<>"]/g, (sign) => `&#${sign.charCodeAt(0)};`);
-const names = { tr: 'Gümrük Memuru', en: 'Border Officer' };
+const languages = [
+  { id: 'tr', label: 'Türkçe', name: 'Gümrük Memuru' },
+  { id: 'en', label: 'English', name: 'Border Officer' },
+  { id: 'de', label: 'Deutsch', name: 'Zollkontrolle' },
+  { id: 'es', label: 'Español', name: 'En la aduana' },
+];
 
-const article = ([language, policy]) => `
-<article lang="${language}" id="${language}">
-<h1>${escape(`${names[language]}: ${policy.title}`)}</h1>
+const article = ({ id, name, policy }) => `
+<article lang="${id}" id="${id}">
+<h1>${escape(`${name}: ${policy.title}`)}</h1>
 ${policy.sections
   .map(({ title, text }) => `<h2>${escape(title)}</h2>\n${text.map((paragraph) => `<p>${escape(paragraph)}</p>`).join('\n')}`)
   .join('\n')}
@@ -22,12 +28,15 @@ ${policy.sections
   .join('<br>\n')}</p>
 </article>`;
 
+const parts = partsInUse(LEGAL.contact, REMOVE_ADS_PRODUCT_ID);
+const articles = languages.map((language) => ({ ...language, policy: policyFor(language.id, parts) }));
+
 const page = `<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${names.tr} / ${names.en}: ${privacy.tr.title}</title>
+<title>${languages.map(({ name }) => name).join(' / ')}</title>
 <style>
 body { font: 17px/1.6 system-ui, sans-serif; color: #221c52; background: #f4f1ff; margin: 0; padding: 24px 16px; }
 nav, article { max-width: 680px; margin: 0 auto 24px; }
@@ -38,8 +47,8 @@ p { margin: 8px 0; }
 </style>
 </head>
 <body>
-<nav><a href="#tr">Türkçe</a> · <a href="#en">English</a></nav>
-${Object.entries(privacy).map(article).join('\n')}
+<nav>${languages.map(({ id, label }) => `<a href="#${id}">${label}</a>`).join(' · ')}</nav>
+${articles.map(article).join('\n')}
 </body>
 </html>
 `;

@@ -227,3 +227,11 @@ export function defensibleDecisions(
     .filter((entry) => entry.severity === top && findings.some((finding) => finding.decision === entry.id))
     .map((entry) => entry.id);
 }
+
+/** Whether a condition compares something with this value of the world. */
+export function asksForWorld(condition: Condition, key: string): boolean {
+  if ('all' in condition) return condition.all.some((part) => asksForWorld(part, key));
+  if ('any' in condition) return condition.any.some((part) => asksForWorld(part, key));
+  if ('not' in condition) return asksForWorld(condition.not, key);
+  return 'compare' in condition && condition.compare.some((side) => typeof side === 'object' && 'world' in side && side.world === key);
+}

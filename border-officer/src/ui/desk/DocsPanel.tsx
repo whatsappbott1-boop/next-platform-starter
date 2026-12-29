@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { SealId } from '@/content/world';
-import { runChecks, type Clue, type GameCase, type UpgradeEffect } from '@/engine';
+import { asksForWorld, findRule, runChecks, type Clue, type GameCase, type UpgradeEffect } from '@/engine';
 import { formatValue } from '@/i18n/formatValue';
 import { usePack, useTranslator } from '@/state/GameProvider';
 
@@ -19,6 +19,7 @@ const accents: Readonly<Record<string, string>> = {
   ticket: '#C2447E',
   prescription: '#14A37F',
   health: '#D96A12',
+  permit: '#0E8C8C',
 };
 
 interface DocsPanelProps {
@@ -35,6 +36,8 @@ export function DocsPanel({ person, scanner = {}, proof = [] }: DocsPanelProps) 
   const { t, content, date } = translator;
   const [sealShown, setSealShown] = useState<string | null>(null);
 
+  // Dates that a rule of today asks for, so that nobody has to count days.
+  const limits = Object.keys(pack.world).filter((key) => key !== 'today' && person.rules.some((id) => asksForWorld(findRule(pack, id).brokenWhen, key)));
   const checks = runChecks(pack, person, scanner);
   const suspicious = [...proof, ...checks.flatMap(({ finding }) => finding?.clues ?? [])];
   const flagged = (doc: string, field: string) => suspicious.some((clue) => clue.kind === 'field' && clue.doc === doc && clue.field === field);
@@ -45,6 +48,11 @@ export function DocsPanel({ person, scanner = {}, proof = [] }: DocsPanelProps) 
         <Text variant="strong" testID="today">
           {t('desk.today', { date: date(Number(person.evidence.world['today'])) })}
         </Text>
+        {limits.map((key) => (
+          <Text key={key} variant="small" color={colors.inkSoft} testID={`world-${key}`}>
+            {content(`world.${key}`)}: {date(Number(person.evidence.world[key]))}
+          </Text>
+        ))}
         {checks.map(({ ruleId, passed }) => (
           <View
             key={ruleId}

@@ -5,7 +5,7 @@ import { usePack, useTranslator } from '@/state/GameProvider';
 
 import { iconShapes, type IconName } from '../art/iconShapes';
 import { Glyph } from '../art/Glyph';
-import { Text } from '../Text';
+import { FitText } from '../Text';
 import { colors, decisionColors } from '../theme';
 import { Highlight } from './Highlight';
 
@@ -40,9 +40,9 @@ export function DecisionBar({ day, wanted, onDecide }: DecisionBarProps) {
               style={({ pressed }) => [styles.button, { backgroundColor: face }, locked && styles.locked, pressed && styles.pressed]}
             >
               <Glyph shape={iconShapes[icons[id] ?? 'check']} size={20} color={colors.ink} contrast={face} />
-              <Text variant="label" center numberOfLines={2} maxFontSizeMultiplier={1.1} style={styles.label}>
+              <FitText variant="label" center size={12} keep="word" maxFontSizeMultiplier={1.1}>
                 {name}
-              </Text>
+              </FitText>
               {id === wanted && (
                 <View style={styles.wish} testID="wish">
                   <Glyph shape={iconShapes.chief} size={18} color={colors.violetDark} contrast="#FFFFFF" />
@@ -71,7 +71,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 2,
     paddingVertical: 4,
   },
-  label: { fontSize: 12 },
   wish: { position: 'absolute', top: 3, right: 5 },
   locked: { opacity: 0.32 },
   pressed: { transform: [{ translateY: 2 }] },

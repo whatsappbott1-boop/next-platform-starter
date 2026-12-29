@@ -80,7 +80,7 @@ export function BagPanel({ items, identified, onIdentify, flags = [], dog = null
             </Text>
           )}
           {flags.includes('tags') && !item.tags.includes(pack.baseline.safeTag) && (
-            <Text variant="label" style={[styles.mark, { backgroundColor: tagColors[item.tags[0] ?? ''] }]} numberOfLines={1}>
+            <Text variant="label" center style={[styles.mark, { backgroundColor: tagColors[item.tags[0] ?? ''] }]} numberOfLines={2}>
               {content(`tag.${item.tags[0] ?? ''}`)}
             </Text>
           )}

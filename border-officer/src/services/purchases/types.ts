@@ -3,7 +3,8 @@ export interface Product {
   readonly price: string;
 }
 
-export type PurchaseOutcome = 'purchased' | 'cancelled' | 'failed';
+/** `pending`: paid with a method that needs time, e.g. cash at a kiosk or a parent's approval. */
+export type PurchaseOutcome = 'purchased' | 'pending' | 'cancelled' | 'failed';
 
 /**
  * One product: "remove ads". Rewards then come without watching an ad.

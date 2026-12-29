@@ -19,6 +19,7 @@ try {
   const checks = [
     ['contains the game', code.includes('border-officer/save')],
     ['contains the AdMob ad unit from src/config/ads.ts', /ca-app-pub-\d+\/\d+/.test(code)],
+    ['contains the adapter for the real store', code.includes('border-officer/remove-ads')],
     ['does not contain the pretend store', !code.includes('FAKE_PURCHASES_DEVELOPMENT_ONLY')],
   ];
   for (const [what, ok] of checks) console.log(`${ok ? 'ok  ' : 'FAIL'} production bundle ${what}`);

@@ -123,6 +123,33 @@ function Outfit({ id, main, second }: { readonly id: string; readonly main: stri
           <Path d="M100 144l-16-8v16ZM100 144l16-8v16Z" fill="#E8476A" />
         </>
       );
+    case 'parka':
+      return (
+        <>
+          {plain}
+          <Path d="M100 150v50" stroke={WHITE} strokeWidth={4} />
+          <Path d="M58 176h22M120 176h22" stroke={second} strokeWidth={5} strokeLinecap="round" />
+          <Path d="M58 138q6-12 18-8 10-8 24-4 14-4 24 4 12-4 18 8 2 12-10 14-10 10-32 10t-32-10q-12-2-10-14Z" fill="#FFF6E6" />
+        </>
+      );
+    case 'snowsuit':
+      return (
+        <>
+          {plain}
+          <Path d="M34 168q66 22 132 0l3 14q-69 22-138 0Z" fill={second} />
+          <Path d="M78 134h44v16q-22 12-44 0Z" fill={second} />
+          <Path d="M100 156v44" stroke={WHITE} strokeWidth={4} />
+        </>
+      );
+    case 'penguin':
+      return (
+        <>
+          <Path d="M26 200Q26 136 74 132h52q48 4 48 68Z" fill={INK} />
+          <Path d="M62 200q0-58 38-62 38 4 38 62Z" fill={WHITE} />
+          <Path d="M100 146l-18-9v18ZM100 146l18-9v18Z" fill="#E8476A" />
+          <Path d={circle(100, 170, 3) + circle(100, 186, 3)} fill={INK} />
+        </>
+      );
     default:
       return plain;
   }
@@ -233,6 +260,49 @@ function Prop({ id, main, second, hair }: { readonly id: string; readonly main: 
           <Ellipse cx={100} cy={46} rx={56} ry={9} fill={INK} />
         </>
       );
+    case 'beanie':
+      return (
+        <>
+          <Circle cx={100} cy={8} r={11} fill={WHITE} />
+          <Path d="M54 52q0-40 46-40t46 40Z" fill={main} />
+          <Path d={box(48, 44, 104, 17, 8)} fill={second} />
+          <Path d="M66 45v15M83 45v15M100 45v15M117 45v15M134 45v15" stroke={INK} strokeOpacity={0.25} strokeWidth={3} />
+        </>
+      );
+    case 'furhood':
+      return (
+        <Path
+          d="M100 12q60 0 58 66 0 36-20 54l-10-8q16-16 16-44 0-46-44-46T56 80q0 28 16 44l-10 8Q42 114 42 78q-2-66 58-66Z"
+          fill="#FFF6E6"
+          stroke={main}
+          strokeWidth={5}
+        />
+      );
+    case 'earmuffs':
+      return (
+        <>
+          <Path d="M50 84Q46 20 100 20t50 64" stroke={INK} strokeWidth={7} fill="none" />
+          <Path d={circle(48, 88, 17) + circle(152, 88, 17)} fill={second} />
+          <Path d={circle(48, 88, 8) + circle(152, 88, 8)} fill={WHITE} opacity={0.5} />
+        </>
+      );
+    case 'skigoggles':
+      return (
+        <>
+          <Path d="M50 44h100v12H50Z" fill={second} />
+          <Path d="M62 30h76q10 0 10 14 0 18-16 18-14 0-24-8h-16q-10 8-24 8-16 0-16-18 0-14 10-14Z" fill="#FFB057" stroke={INK} strokeWidth={4} />
+          <Path d="M66 40l10-4M118 40l12-4" stroke={WHITE} strokeWidth={4} strokeLinecap="round" />
+        </>
+      );
+    case 'beak':
+      return (
+        <>
+          <Path d="M54 78q-4-48 46-48t46 48q2-32-46-26-48-6-46 26Z" fill={INK} />
+          <Path d="M56 26q44-22 88 0l-4 18H60Z" fill={INK} />
+          <Path d="M82 94q18-10 36 0l-18 26Z" fill="#F08A24" />
+          <Path d="M84 96q16 6 32 0" stroke={INK} strokeWidth={3} fill="none" />
+        </>
+      );
     case 'fedora':
       return (
         <>
@@ -247,7 +317,7 @@ function Prop({ id, main, second, hair }: { readonly id: string; readonly main: 
 }
 
 /** Props that replace or cover the hair. */
-const HATS = new Set(['sunhat', 'toque', 'beret', 'tophat', 'fedora', 'moustache']);
+const HATS = new Set(['sunhat', 'toque', 'beret', 'tophat', 'fedora', 'moustache', 'beanie', 'furhood', 'beak']);
 
 function Face({ mood }: { readonly mood: number }) {
   const gaze = mood === 1 ? 4 : 0;

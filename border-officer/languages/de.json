@@ -1,0 +1,4 @@
+{
+  "android": { "app_name": "Zollkontrolle" },
+  "ios": { "CFBundleDisplayName": "Zollkontrolle" }
+}

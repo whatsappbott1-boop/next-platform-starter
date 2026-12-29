@@ -1,5 +1,15 @@
+import { REMOVE_ADS_PRODUCT_ID } from '@/config/shop';
+
 import { closedShop, createPurchases } from '../purchases';
 import type { KeyValueStorage } from '../storage';
+
+// The library as it answers for an account that owns the product. The names are checked by the compiler.
+jest.mock('expo-iap', () => ({
+  initConnection: async () => true,
+  fetchProducts: async ({ skus }: { skus: string[] }) => skus.map((id) => ({ id, displayPrice: '$1.99' })),
+  getAvailablePurchases: async () => [{ productId: 'remove_ads', purchaseState: 'purchased' }],
+  finishTransaction: async () => {},
+}));
 
 const storage = (): KeyValueStorage => {
   const data = new Map<string, string>();
@@ -34,4 +44,19 @@ it('sells and gives nothing in production', async () => {
   expect(await shop.getRemoveAds()).toBeNull();
   expect(await shop.ownsRemoveAds()).toBe(false);
   expect(await shop.buyRemoveAds()).toBe('failed');
+});
+
+it('opens the real store, and never the pretend one, as soon as a product id is set', async () => {
+  const id = REMOVE_ADS_PRODUCT_ID.ios;
+  REMOVE_ADS_PRODUCT_ID.ios = 'remove_ads';
+  try {
+    for (const dev of [true, false]) {
+      const shop = withDev(dev, () => createPurchases(storage()));
+      expect(shop).not.toBe(closedShop);
+      expect(await shop.getRemoveAds()).toEqual({ price: '$1.99' });
+      expect(await shop.ownsRemoveAds()).toBe(true);
+    }
+  } finally {
+    REMOVE_ADS_PRODUCT_ID.ios = id;
+  }
 });

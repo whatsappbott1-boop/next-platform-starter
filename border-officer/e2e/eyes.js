@@ -11,6 +11,22 @@
     await frame();
   };
 
+  /** Words that do not fit on a line are split without a hyphen. That happens first in German. */
+  const splitWords = (node) => {
+    const found = [];
+    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+    for (let part = walker.nextNode(); part; part = walker.nextNode()) {
+      for (const { 0: word, index } of part.data.matchAll(/[\p{L}\p{N}]{6,}/gu)) {
+        const range = document.createRange();
+        // The browser draws the hyphen of a broken word as a part of the letter after it.
+        range.setStart(part, index + (part.data[index - 1] === '\u00AD' ? 1 : 0));
+        range.setEnd(part, index + word.length);
+        if (new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size > 1) found.push(word);
+      }
+    }
+    return found;
+  };
+
   /** Reports everything that sticks out of the screen, is cut off or is too small to tap. */
   const audit = (where) => {
     const width = window.innerWidth;
@@ -25,9 +41,10 @@
       const box = node.getBoundingClientRect();
       const words = node.textContent.slice(0, 40);
       if (box.left < -0.5 || box.right > width + 0.5) problems.push(`${where}: "${words}" leaves the screen`);
-      if (node.scrollWidth > node.clientWidth + 1 && node.clientWidth > 0) problems.push(`${where}: "${words}" is cut off sideways`);
+      if (node.scrollWidth > node.clientWidth + 1 && node.clientWidth > 0) problems.push(`${where}: "${words}" is cut off sideways (${node.scrollWidth} > ${node.clientWidth})`);
       if (getComputedStyle(node).overflowY === 'hidden' && node.scrollHeight > node.clientHeight + 3) problems.push(`${where}: "${words}" is cut off`);
-      if (/\{\w+\}|undefined|NaN|\[object/.test(node.textContent) || /^(item|rule|say|story|day|note|doc|desk|guide|tag|mood|type)\.\w/.test(node.textContent)) {
+      for (const word of splitWords(node)) problems.push(`${where}: the word "${word}" is split over two lines`);
+      if (/\{\w+\}|undefined|NaN|\[object/.test(node.textContent) || /^(polar\.)?(item|rule|say|story|day|note|doc|desk|guide|tag|mood|type|event|order|news|goal|trophy|achievement|paint|difficulty|ending|absent)\.\w/.test(node.textContent)) {
         problems.push(`${where}: "${words}" is not a finished text`);
       }
     }

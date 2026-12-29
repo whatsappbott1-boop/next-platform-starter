@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 
 import { LEGAL } from '../src/config/legal.ts';
+import { REMOVE_ADS_PRODUCT_ID } from '../src/config/shop.ts';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const GOOGLE_TEST_ACCOUNT = '3940256099942544';
@@ -17,4 +18,5 @@ const open = [
 
 for (const text of open) console.log(`EKSİK  ${text}`);
 console.log(open.length === 0 ? 'Yayın için değiştirilmesi gereken bir değer kalmadı.' : `${open.length} eksik var.`);
+if (!REMOVE_ADS_PRODUCT_ID.android) console.log('BİLGİ  src/config/shop.ts: ürün kimliği boş, “Reklamsız” satışı kapalı. Kapalı yayınlamak sorun değil.');
 process.exitCode = open.length === 0 ? 0 : 1;

@@ -45,6 +45,9 @@ export const tagColors: Readonly<Record<string, string>> = {
   medicine: '#D5E6FF',
   living: '#D3F2C2',
   stolen: '#FFC9D5',
+  hot: '#FFC9D5',
+  warm: '#D9F5E8',
+  sample: '#D5E6FF',
 };
 
 /** Smallest side of anything that can be tapped, in dp. */

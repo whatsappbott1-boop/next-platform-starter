@@ -41,3 +41,10 @@ yarn-error.*
 *.tsbuildinfo
 coverage/
 dist-e2e/
+dist-store/
+
+# trailers, made by `npm run store`
+store/video/
+
+# screenshots for the App Store, made by `npm run store`
+store/ios/*/ip*/

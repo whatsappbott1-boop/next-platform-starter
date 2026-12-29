@@ -30,7 +30,7 @@ const config: ExpoConfig = {
   userInterfaceStyle: 'light',
   backgroundColor: '#BFE4FF',
   icon: './assets/images/icon.png',
-  locales: { en: './languages/en.json', tr: './languages/tr.json' },
+  locales: { en: './languages/en.json', tr: './languages/tr.json', de: './languages/de.json', es: './languages/es.json' },
   android: {
     package: APP_ID,
     versionCode: 1,
@@ -53,7 +53,11 @@ const config: ExpoConfig = {
   },
   ios: {
     bundleIdentifier: APP_ID,
-    supportsTablet: false,
+    buildNumber: '1',
+    // The two-column layout for large screens is the one of Android tablets.
+    supportsTablet: true,
+    // The game uses no encryption of its own, so App Store Connect need not ask at every upload.
+    config: { usesNonExemptEncryption: false },
     infoPlist: { CFBundleAllowMixedLocalizations: true },
   },
   web: { output: 'single', favicon: './assets/images/favicon.png' },
@@ -63,7 +67,7 @@ const config: ExpoConfig = {
     './plugins/withGameBackup',
     // The game plays sounds. It never records, and it is silent in the background.
     ['expo-audio', { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false }],
-    ['expo-localization', { supportedLocales: ['en', 'tr'], supportsRTL: false }],
+    ['expo-localization', { supportedLocales: ['en', 'tr', 'de', 'es'], supportsRTL: false }],
     ['expo-splash-screen', { backgroundColor: '#BFE4FF', image: './assets/images/splash-icon.png', imageWidth: 180 }],
     [
       'react-native-google-mobile-ads',
@@ -72,6 +76,9 @@ const config: ExpoConfig = {
         iosAppId: ADMOB_APP_ID.ios,
         // Nothing is measured before the player has answered the consent form.
         delayAppMeasurementInit: true,
+        // iOS only. Google's own id; the full list of its partners: "iOS" in README.md.
+        // No `userTrackingUsageDescription`: the game does not ask to track the player.
+        skAdNetworkItems: ['cstr6suwn9.skadnetwork'],
       },
     ],
     [

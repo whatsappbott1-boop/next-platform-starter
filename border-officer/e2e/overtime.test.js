@@ -1,12 +1,14 @@
 const { pack } = require('@/content');
 const { newCareer } = require('@/engine');
-const { DEFAULT_SETTINGS, serializeSave } = require('@/state/save');
+const { DEFAULT_SETTINGS, newSave, serializeSave } = require('@/state/save');
 
 const { openArcade, playShift } = require('./game');
 
 const arcade = openArcade();
 const screens = [
   { language: 'tr', width: 320, height: 568 },
+  { language: 'de', width: 320, height: 568 },
+  { language: 'es', width: 360, height: 640, fontScale: 1.3 },
   { language: 'en', width: 412, height: 915 },
 ];
 
@@ -17,7 +19,7 @@ test.concurrent.each(screens)('every order of overtime in $language at $width ×
   const game = await arcade.open({
     ...screen,
     // A player who said they are a child: rewards without ads, and no ad settings.
-    save: serializeSave(pack, { career, shift: null, guide: [], settings, ageGroup: 'child' }),
+    save: serializeSave({ ...newSave(1), career, settings, ageGroup: 'child' }),
   });
   await game.press('menu-settings');
   await game.see('privacy-policy');
@@ -42,7 +44,8 @@ test.concurrent.each(screens)('every order of overtime in $language at $width ×
   await game.press('part-office');
   await game.audit('full office');
   const { stories } = (await game.save()).career;
-  expect(Object.keys(stories).sort()).toEqual(pack.visits.map(({ story }) => story).sort());
+  const guests = pack.visits.filter(({ day }) => day < first + pack.circulars.length);
+  expect(Object.keys(stories).sort()).toEqual(guests.map(({ story }) => story).sort());
   expect([...game.problems]).toEqual([]);
   await game.page.context().close();
 });

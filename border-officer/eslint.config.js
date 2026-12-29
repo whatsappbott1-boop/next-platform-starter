@@ -23,7 +23,7 @@ module.exports = defineConfig([
     },
   },
   {
-    files: ['e2e/*.js'],
+    files: ['e2e/*.js', 'store/*.js'],
     languageOptions: {
       sourceType: 'commonjs',
       globals: Object.fromEntries(

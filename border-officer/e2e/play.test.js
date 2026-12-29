@@ -7,14 +7,15 @@ const arcade = openArcade();
 
 const screens = [
   { language: 'tr', width: 320, height: 568 },
-  { language: 'en', width: 320, height: 568 },
-  { language: 'tr', width: 360, height: 640 },
+  { language: 'de', width: 320, height: 568 },
+  { language: 'es', width: 360, height: 640 },
   { language: 'en', width: 412, height: 915 },
   // The largest system font that the game follows.
   { language: 'tr', width: 360, height: 640, fontScale: 1.3 },
+  { language: 'de', width: 360, height: 640, fontScale: 1.3 },
   // Two columns. Large screens may turn the game sideways, whatever it asks for.
   { language: 'en', width: 800, height: 1280 },
-  { language: 'tr', width: 1280, height: 800 },
+  { language: 'es', width: 1280, height: 800 },
 ];
 
 /** Any decision that is open today and wrong. */
@@ -23,11 +24,16 @@ const wrong = (person, _index, shift) => availableDecisions(pack, shift.day).fin
 test.concurrent.each(screens)('fifteen days in $language at $width × $height', async (screen) => {
   const game = await arcade.open(screen);
   const reload = async (...ids) => {
-    const saved = await game.save();
+    // Opening the game can set the goal of the week. Everything else stays as it was.
+    const withoutGoal = async () => {
+      const { profile, ...rest } = await game.save();
+      return { ...rest, profile: { ...profile, week: null } };
+    };
+    const saved = await withoutGoal();
     await game.page.goto(arcade.url());
     await game.press('play');
     await game.see(...ids);
-    expect(await game.save()).toEqual(saved);
+    expect(await withoutGoal()).toEqual(saved);
   };
 
   await game.audit('menu');

@@ -1,0 +1,70 @@
+# Proves that the iPhone version compiles and starts. It signs nothing and uploads nothing to Apple.
+name: Border Officer iOS
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'border-officer/package-lock.json'
+      - 'border-officer/app.config.ts'
+      - 'border-officer/languages/**'
+      - 'border-officer/plugins/**'
+      - '.github/workflows/border-officer-ios.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: border-officer-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: border-officer
+
+jobs:
+  simulator:
+    name: build and start in the simulator
+    runs-on: macos-latest
+    timeout-minutes: 75
+    env:
+      CI: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: border-officer/package-lock.json
+      - run: xcodebuild -version
+      - run: npm ci
+      - run: npx expo prebuild --platform ios --no-install
+      - run: pod install
+        working-directory: border-officer/ios
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -workspace ios/BorderOfficer.xcworkspace -scheme BorderOfficer -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > build.log 2>&1 \
+            || { grep -E "error:|fatal|\*\* " build.log | sort -u | head -60; tail -40 build.log; exit 1; }
+          tail -3 build.log
+      - name: Start
+        run: |
+          APP=$(find build/Build/Products -maxdepth 2 -name '*.app' | head -1)
+          ID=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
+          PHONE=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          xcrun simctl boot "$PHONE"
+          xcrun simctl bootstatus "$PHONE" -b
+          xcrun simctl install "$PHONE" "$APP"
+          xcrun simctl launch "$PHONE" "$ID"
+          sleep 30
+          xcrun simctl io "$PHONE" screenshot start.png
+          # A crash at the start would have removed the process by now.
+          xcrun simctl spawn "$PHONE" launchctl list | grep "$ID"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-start
+          path: border-officer/start.png
+          if-no-files-found: ignore

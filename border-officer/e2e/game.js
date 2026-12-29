@@ -2,16 +2,17 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 
-const { pack } = require('@/content');
-const { currentCase } = require('@/engine');
+const { airportOf } = require('@/content/airports');
+const { currentCase, eventOf } = require('@/engine');
 const { createTranslator } = require('@/i18n');
-const { fieldFormat, formatValue } = require('@/i18n/formatValue');
+const { fieldOf, formatValue } = require('@/i18n/formatValue');
 const { SAVE_KEY } = require('@/state/gameStore');
 const { parseSave } = require('@/state/save');
 
 // Installed on demand (see README.md), so it is not a dependency of the game.
 const { chromium } = require('playwright');
 
+const LOCALES = { tr: 'tr-TR', en: 'en-US', de: 'de-DE', es: 'es-ES' };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.ico': 'image/x-icon', '.json': 'application/json', '.wav': 'audio/wav', '.m4a': 'audio/mp4' };
 
 /** Serves the web build the way a single-page app needs it. */
@@ -35,13 +36,14 @@ const growText = (scale) => `
 class Game {
   constructor(page, language) {
     this.page = page;
-    this.translator = createTranslator(language);
+    this.language = language;
     this.problems = new Set();
   }
 
-  static async open(browser, url, { width, height, language, fontScale = 1, save }) {
-    const context = await browser.newContext({ viewport: { width, height }, locale: language === 'tr' ? 'tr-TR' : 'en-US' });
+  static async open(browser, url, { width, height, language, fontScale = 1, scale = 1, save, date }) {
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, locale: LOCALES[language] });
     const page = await context.newPage();
+    if (date) await page.clock.install({ time: new Date(date) });
     // A development build looks for its dev server and reloads the page while there is none.
     await page.routeWebSocket(/.*/, () => {});
     const game = new Game(page, language);
@@ -79,36 +81,38 @@ class Game {
   }
 
   async audit(where) {
+    // Some texts are measured first and then drawn a little smaller.
+    await this.page.evaluate(() => window.eyes.frame().then(window.eyes.frame));
     for (const problem of await this.page.evaluate((name) => window.eyes.audit(name), where)) this.problems.add(problem);
   }
 
   async save() {
     const raw = await this.page.evaluate((key) => localStorage.getItem(key), SAVE_KEY);
-    return raw === null ? null : parseSave(pack, raw);
+    return raw === null ? null : parseSave(raw);
   }
 
   /** What the screen must show for this person, derived from the evidence alone. */
-  expected(person) {
-    const { translator } = this;
+  expected(person, pack) {
+    const translator = createTranslator(this.language, pack.id);
     const { content, date, number, say, t } = translator;
     const fields = {};
     for (const [doc, values] of Object.entries(person.evidence.documents)) {
       for (const [field, value] of Object.entries(values)) {
-        fields[`${doc}-${field}`] = formatValue(translator, fieldFormat(pack, doc, field), field, value);
+        fields[`${doc}-${field}`] = formatValue(translator, fieldOf(pack, doc, field), value);
       }
     }
     return {
       today: t('desk.today', { date: date(person.evidence.world.today) }),
       mood: content(`mood.${person.mood}`),
       fields,
-      items: [...person.evidence.items]
+      items: (eventOf(pack, person)?.hides.bag ? [] : [...person.evidence.items])
         .sort((a, b) => Number(a.hidden) - Number(b.hidden))
         .map(({ itemId, qty, hidden }) => {
           const item = pack.items.find(({ id }) => id === itemId);
           const amount = `${t('desk.item.qty', { n: qty })} · ${t('desk.item.value', { n: number(item.value) })}`;
           return { hidden, details: `${content(`item.${itemId}.name`)}${amount}${content(`tag.${item.tags[0]}`)}` };
         }),
-      answers: Object.fromEntries(Object.entries(person.answers).map(([id, line]) => [id, say(line)])),
+      answers: Object.fromEntries(Object.entries(person.answers).map(([id, line]) => [id, `${id === 'companion' ? person.companion.name : ''}${say(line)}`])),
       tells: Object.fromEntries(Object.entries(person.tells).map(([id, tell]) => [id, content(tell)])),
     };
   }
@@ -116,22 +120,38 @@ class Game {
   /** Inspects the person on the desk and proves that the screen shows all the evidence. */
   async inspect() {
     await this.see('tab-docs');
-    const person = currentCase((await this.save()).shift);
+    const { shift } = await this.save();
+    const person = currentCase(shift);
+    const pack = airportOf(shift.packId);
+    const { content } = createTranslator(this.language, pack.id);
+    const starts = person.event !== null && shift.cases[shift.index - 1]?.event !== person.event;
+    const notices = [...(starts ? [`event.${person.event}.text`] : []), ...(person.order ? [`order.${person.order.id}.note`] : [])];
+    if (shift.retriedCase !== shift.index) {
+      for (const key of notices) {
+        await this.see('notice');
+        await this.audit(key);
+        expect(await this.text('notice-text')).toBe(content(key));
+        await this.press('notice-ok');
+      }
+    }
+    expect(await this.count('notice')).toBe(0);
+    expect(await this.count('companion')).toBe(person.companion ? 1 : 0);
+    expect(await this.count('wish')).toBe(person.order ? 1 : 0);
     const { seen, problems } = await this.page.evaluate(() => window.eyes.inspect());
     for (const problem of problems) this.problems.add(problem);
-    expect(seen).toEqual(this.expected(person));
+    expect(seen).toEqual(this.expected(person, pack));
     return person;
   }
 }
 
 /** A browser and a web server for one test file. */
-function openArcade() {
+function openArcade(build = 'dist-e2e') {
   let browser;
   let site;
   beforeAll(async () => {
     // The presses of the tests come from code, which does not count as touching the page.
     browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
-    site = await serve(path.join(__dirname, '..', 'dist-e2e'));
+    site = await serve(path.join(__dirname, '..', build));
   });
   afterAll(async () => {
     await browser?.close();
@@ -143,11 +163,20 @@ function openArcade() {
 const right = (person) => person.truth.decision;
 
 /** Plays the open day. The hooks can do something special before and after a decision. */
-async function playShift(game, { decide = right, before = async () => {}, after = async () => {} } = {}) {
+async function playShift(game, options) {
   await game.see('start-shift');
   await game.audit('briefing');
   await game.press('start-shift');
-  for (let index = 0; index < pack.economy.casesPerShift; index += 1) {
+  await playCases(game, 'summary-title', options);
+  await game.audit('summary');
+  const { mistakes } = (await game.save()).career.lastSummary;
+  expect(await game.count('mistake')).toBe(mistakes.length);
+}
+
+/** Judges everybody of the running shift until the screen with `end` appears. */
+async function playCases(game, end, { decide = right, before = async () => {}, after = async () => {} } = {}) {
+  const { shift: running } = await game.save();
+  for (let index = running.index; index < running.cases.length; index += 1) {
     const person = await game.inspect();
     const { shift } = await game.save();
     expect(shift.index).toBe(index);
@@ -160,11 +189,8 @@ async function playShift(game, { decide = right, before = async () => {}, after 
     }
     await game.audit('result');
     await game.press('next');
-    if ((await game.see('tab-docs', 'summary-title')) === 'summary-title') break;
+    if ((await game.see('tab-docs', end)) === end) break;
   }
-  await game.audit('summary');
-  const { mistakes } = (await game.save()).career.lastSummary;
-  expect(await game.count('mistake')).toBe(mistakes.length);
 }
 
-module.exports = { openArcade, playShift, right };
+module.exports = { openArcade, playCases, playShift, right };

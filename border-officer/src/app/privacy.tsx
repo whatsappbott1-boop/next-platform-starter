@@ -2,7 +2,8 @@ import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { LEGAL } from '@/config/legal';
-import { privacy } from '@/content/privacy';
+import { REMOVE_ADS_PRODUCT_ID } from '@/config/shop';
+import { partsInUse, policyFor } from '@/content/privacy';
 import { useTranslator } from '@/state/GameProvider';
 import { Card } from '@/ui/Card';
 import { Screen } from '@/ui/Screen';
@@ -14,7 +15,7 @@ import { TopBar } from '@/ui/TopBar';
 export default function PrivacyScreen() {
   const { language } = useTranslator();
   const router = useRouter();
-  const policy = privacy[language];
+  const policy = policyFor(language, partsInUse(LEGAL.contact, REMOVE_ADS_PRODUCT_ID));
   const details = [
     [policy.developer, LEGAL.developer],
     [policy.contact, LEGAL.contact],

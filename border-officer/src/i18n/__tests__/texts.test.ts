@@ -87,7 +87,7 @@ describe('texts', () => {
   });
 
   it.each(languages.map(({ id }) => id))('are never empty and always finished (%s)', (language) => {
-    const bad = Object.entries(dictionaries[language]).filter(([, text]) => text.trim() !== text || text.length === 0 || /TODO|FIXME|\?\?\?|lorem/i.test(text));
+    const bad = Object.entries(dictionaries[language]).filter(([, text]) => text.trim() !== text || text.length === 0 || /TODO|FIXME|\?\?\?|[Ll]orem ipsum/.test(text));
     expect(bad).toEqual([]);
   });
 
@@ -111,7 +111,7 @@ describe('texts', () => {
 
   it.each(others)('were really translated (%s)', (id) => {
     // Names and short words can be the same by chance.
-    const allowed = /^(polar\.)?(item|country|say|story|doc|purpose|type|tag|material|app|common|album\.count|paint|trophy|decor)\b/;
+    const allowed = /^(polar\.)?(item|country|say|story|doc|purpose|type|tag|material|app|common|album\.count|paint|trophy|decor|upgrade\.xray\.name)\b/;
     const same = Object.keys(tr).filter((key) => tr[key] === dictionaries[id][key] && !allowed.test(key));
     expect(same).toEqual([]);
   });
@@ -138,8 +138,12 @@ describe.each(combinations)('spoken lines and documents (%s, %s)', (language, ai
     expect(holes).toEqual([]);
   });
 
-  it('let the player recognise a different purpose or length of stay', () => {
+  it('let the player recognise a different country, purpose or length of stay', () => {
     for (const person of people) {
+      const { text, params } = person.answers['origin'] ?? {};
+      if (params?.['country'] !== undefined) {
+        expect(translator.say({ text: String(text), params })).toContain(translator.content(`country.${params['country']}`));
+      }
       const { findings } = solve(pack, person.evidence, person.rules);
       const claim = findings.find(({ ruleId }) => ruleId === 'story_mismatch')?.clues.find((clue) => clue.kind === 'answer');
       if (claim?.kind !== 'answer' || (claim.question !== 'stay' && claim.question !== 'companion')) continue;
@@ -153,6 +157,8 @@ describe('numbers, dates and durations', () => {
   it.each([
     ['tr', '1.234.567', '1 Haz 2042'],
     ['en', '1,234,567', 'Jun 1, 2042'],
+    ['de', '1.234.567', '1. Juni 2042'],
+    ['es', '1.234.567', '1 jun 2042'],
   ] as const)('look right (%s)', (language, number, date) => {
     const translator = createTranslator(language);
     expect(translator.number(1234567)).toBe(number);

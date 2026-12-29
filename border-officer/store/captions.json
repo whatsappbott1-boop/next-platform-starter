@@ -1,0 +1,54 @@
+{
+  "tr-TR": {
+    "language": "tr",
+    "feature": "Kim yalan söylüyor?",
+    "shots": {
+      "docs": "Kâğıtta ne yazıyor?",
+      "bag": "Bavulda ne var?",
+      "talk": "Emin misiniz?",
+      "result": "Her yolcu çözülebilir",
+      "polar": "İki havalimanı, bir köpek",
+      "daily": "Her gün yeni bir vardiya",
+      "office": "Ofisini istediğin gibi boya"
+    }
+  },
+  "en-US": {
+    "language": "en",
+    "feature": "Who’s lying?",
+    "shots": {
+      "docs": "What do the papers say?",
+      "bag": "What’s in the bag?",
+      "talk": "Are you sure?",
+      "result": "Every case can be solved",
+      "polar": "Two airports, one dog",
+      "daily": "A new shift every day",
+      "office": "Make the office yours"
+    }
+  },
+  "de-DE": {
+    "language": "de",
+    "feature": "Wer lügt hier?",
+    "shots": {
+      "docs": "Was sagen die Papiere?",
+      "bag": "Was steckt im Koffer?",
+      "talk": "Ganz sicher?",
+      "result": "Jeder Fall ist lösbar",
+      "polar": "Zwei Flughäfen, ein Hund",
+      "daily": "Jeden Tag eine neue Schicht",
+      "office": "Dein Büro, deine Farben"
+    }
+  },
+  "es-ES": {
+    "language": "es",
+    "feature": "¿Quién miente?",
+    "shots": {
+      "docs": "¿Qué dicen los papeles?",
+      "bag": "¿Qué hay en la maleta?",
+      "talk": "¿Seguro?",
+      "result": "Todos los casos tienen solución",
+      "polar": "Dos aeropuertos, una perra",
+      "daily": "Un turno nuevo cada día",
+      "office": "Tu oficina, tus colores"
+    }
+  }
+}

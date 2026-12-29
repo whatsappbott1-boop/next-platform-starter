@@ -3,16 +3,18 @@ import { StyleSheet, View } from 'react-native';
 import { useTranslator } from '@/state/GameProvider';
 
 import { IconButton } from './Button';
-import { Text } from './Text';
+import { FitText } from './Text';
 
 export function TopBar({ title, onBack }: { readonly title: string; readonly onBack: () => void }) {
   const { t } = useTranslator();
   return (
     <View style={styles.bar}>
       <IconButton icon="back" label={t('common.back')} onPress={onBack} testID="back" />
-      <Text variant="title" style={styles.title} numberOfLines={1} adjustsFontSizeToFit accessibilityRole="header">
-        {title}
-      </Text>
+      <View style={styles.title}>
+        <FitText variant="title" size={24} keep="line" accessibilityRole="header">
+          {title}
+        </FitText>
+      </View>
     </View>
   );
 }

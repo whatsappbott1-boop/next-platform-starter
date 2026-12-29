@@ -150,6 +150,56 @@ const pieces: Readonly<Record<string, Piece>> = {
       </>
     ),
   },
+  // ── What the special travelers of the second airport leave behind ──
+  lost_captain: {
+    frame: [206, 20, 54, 50],
+    art: (
+      <>
+        <Rect x={211} y={24} width={44} height={42} rx={4} fill="#8B4A2B" />
+        <Circle cx={233} cy={45} r={16} fill={GOLD} />
+        <Circle cx={233} cy={45} r={12.5} fill={WHITE} />
+        <Path d="M233 34l4 11h-8Z" fill="#E8476A" />
+        <Path d="M233 56l4-11h-8Z" fill="#9A93C4" />
+        <Path d="M233 27v3M233 60v3M215 45h3M248 45h3" stroke={GOLD} strokeWidth={2} />
+      </>
+    ),
+  },
+  tuxedo: {
+    frame: [204, 90, 44, 42],
+    art: (
+      <>
+        <Path d="M210 128h32v-5q-16 6-32 0Z" fill="#8E1F4F" />
+        <Path d="M212 122q-1-14 13-15t15 13q-13 8-28 2Z" fill="#8E86C9" />
+        <Path d="M218 114q3-4 8-4" stroke={WHITE} strokeWidth={2.5} fill="none" strokeLinecap="round" />
+        <Path d="M243 98v7M239.5 101.5h7M209 102v5M206.5 104.5h5" stroke="#FFE28A" strokeWidth={2} strokeLinecap="round" />
+      </>
+    ),
+  },
+  professor: {
+    frame: [264, 62, 40, 38],
+    art: (
+      <>
+        <Path d="M272 97v-22q0-10 12-10t12 10v22Z" fill="#C9F0FF" opacity={0.8} />
+        <Path d="M277 90l2-7 6-2 6 4v7l-5 3h-7Z" fill="#5A5488" />
+        <Path d="M281 86h.1M287 89h.1M283 92h.1" stroke="#B9B4D8" strokeWidth={2.5} strokeLinecap="round" />
+        <Rect x={268} y={94} width={32} height={4} rx={2} fill="#8B4A2B" />
+      </>
+    ),
+  },
+  salt_baron: {
+    frame: [276, 18, 46, 54],
+    art: (
+      <>
+        <Path d="M280 24l37-2 3 42-37 2Z" fill="#7FD3F7" />
+        <Circle cx={308} cy={33} r={5} fill="#FFD15C" />
+        <Path d="M282 52q9-5 18 0t19-1l1 13-37 2Z" fill="#FFE1A6" />
+        <Path d="M291 58q-1-10 3-17" stroke="#8B4A2B" strokeWidth={2.5} fill="none" />
+        <Path d="M284 43q8-10 20-3Z" fill="#E8476A" />
+        <Path d="M283 27l35 36M318 26l-34 38" stroke="#E8476A" strokeWidth={3} strokeLinecap="round" />
+        <Circle cx={298} cy={23} r={3} fill={GOLD} />
+      </>
+    ),
+  },
   // ── Trophies: they hang and stand where the shop leaves room ──
   disco_ball: {
     frame: [86, 0, 24, 30],

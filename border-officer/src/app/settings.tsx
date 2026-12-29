@@ -75,7 +75,9 @@ export default function SettingsScreen() {
 
   const buy = async () => {
     setMessage(null);
-    if ((await store.buyRemoveAds()) === 'failed') setMessage(t('settings.noads.failed'));
+    const outcome = await store.buyRemoveAds();
+    if (outcome === 'failed') setMessage(t('settings.noads.failed'));
+    if (outcome === 'pending') setMessage(t('settings.noads.pending'));
   };
   const restore = async () => {
     setMessage(null);
