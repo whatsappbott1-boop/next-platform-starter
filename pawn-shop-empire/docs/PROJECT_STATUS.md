@@ -1,9 +1,10 @@
 # Project status
 
-As of 28 December 2026.
+As of 29 December 2026.
 
 **In one sentence:** all code, all assets, the server and the release material exist and pass every test that is possible without Unity and a phone.
-The next step is the first real build, and it needs your Unity account.
+The next step is the first real build, and it needs your Unity account. Until then there is an installable Android preview, made without Unity:
+[`preview-app/`](DEPLOYMENT.md#preview-without-unity).
 
 ## What you need to provide
 
@@ -32,6 +33,7 @@ Ticked means built and tested as far as [TEST_REPORT.md](TEST_REPORT.md) says.
 - [x] Ads with consent, six purchases, restore: written, compiled, server side tested with imitated stores
 - [x] Automatic tests on GitHub
 - [x] Privacy policy, terms, deletion page, store texts, icon, feature graphic
+- [x] Android preview app without Unity: same rules, pages, models and baked light
 - [ ] First import into Unity and play-mode tests
 - [ ] App on a real Android phone and iPhone
 - [ ] Speed on a cheap phone

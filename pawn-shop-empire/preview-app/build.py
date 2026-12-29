@@ -50,6 +50,9 @@ def main():
     (OUT / "game.css").write_text(preview.BASE + css + CSS)
     shutil.copy(ROOT / "www/index.html", OUT)
     shutil.copytree(ROOT / "www/assets", OUT / "assets")
+    # Texts change more often than models, so they are always taken fresh.
+    for f in (preview.GAME / "Resources/Localization").glob("*.json"):
+        shutil.copy(f, OUT / "assets/text")
     shutil.copytree(pub / "wwwroot/_framework", OUT / "_framework", ignore=shutil.ignore_patterns("*.gz", "*.br", "*.map", "*.pdb"))
     print(sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file()) // 2**20, "MB in", OUT)
 

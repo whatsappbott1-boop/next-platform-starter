@@ -1,6 +1,6 @@
 # Test report
 
-As of 28 December 2026. All results come from runs on the build machine of this project or on GitHub, none are estimates.
+As of 29 December 2026. All results come from runs on the build machine of this project or on GitHub, none are estimates.
 
 ## The most important sentence first
 
@@ -21,6 +21,7 @@ tested without them was tested thoroughly. What could not is listed below under 
 | Interface layout | 111 pages in three languages, both orientations, 11 screen shapes: overflow, cut-off text, touch areas below 38 px | no findings |
 | Unity code | Compiled against the real assemblies of Unity 6000.3.28f1, URP 17.3, IAP 4.15.1, AdMob 11.8 as editor, Android, iOS, and without the ad and store packages | no errors, no warnings |
 | Editor scripts and play-mode tests | Compiled the same way | no errors, no warnings |
+| Preview app in a browser | Played by touches in a phone-sized Chromium, both orientations, three languages: buying, inspecting, haggling, selling, a whole shop day, all pages and views, restart with the save. Also the fully upgraded shop with 24 goods | no errors |
 | Installation on a server | Fresh start, HTTPS with a self-signed certificate, pages, backup, restore, monitoring, in Docker | passed |
 | Database | Migration compared with the models | no difference |
 | Models | 37 goods, 10 customers, shop exported and read back: size, names, materials, movements, second UV layer | passed |
@@ -59,5 +60,6 @@ Expect a few corrections at the first Unity import: import settings, shader vari
     cd core-tests/Tests && dotnet test                                  # add PSE_BACKEND_URL=http://127.0.0.1:8099 for the server tests
     cd ui-tests/Tests && dotnet test && cd ../.. && python3 ui-tests/preview.py
     cd backend && docker compose -f docker-compose.test.yml up -d --wait && python -m pytest
+    cd preview-app && node play.cjs dist/shots portrait tr              # after build.py; device.cjs does the same on a phone or emulator
     compile-check/all.sh                                                # needs Unity's assemblies, see its README
     python3 tools/metas.py --check && python3 store/check.py
