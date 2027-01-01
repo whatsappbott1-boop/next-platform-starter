@@ -53,7 +53,9 @@ async function reminders() {
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pse.settings')).reminders), 'reminders are on after the yes'); await shot('settings')
   await sh('input keyevent 4'); await wait(800)
   // A connected Playwright makes the page believe that it is always in front, so this part runs without one.
-  const planned = async () => new Set((await sh('dumpsys alarm')).match(/remind\.\d/g)).size
+  // Android also lists what was taken back, by its tag alone; only what is still waiting appears as Alarm{...}.
+  const waiting = async () => (await sh('dumpsys alarm')).split('\n').filter(l => /Alarm\{/.test(l) && l.includes(APP))
+  const planned = async () => new Set((await waiting()).map(l => l.match(/Alarm\{(\w+)/)[1])).size
   await wait(8000) // the browser inside the app writes its storage to disk every five seconds
   await sh('am force-stop ' + APP); await sh(`am start -W -n ${APP}/.MainActivity`); await wait(20000)
   await sh('input keyevent 3'); await wait(5000)
@@ -61,7 +63,8 @@ async function reminders() {
   expect(n > 0 && n <= 3, `leaving the game plans ${n} reminders`)
   if (!n) console.log('the app said:', await sh('logcat -d -s PawnShopPreview chromium | tail -12'), '\nalarms:', await sh(`dumpsys alarm | grep -A3 ${APP} | head -40`))
   await sh(`am start -n ${APP}/.MainActivity`); await wait(5000)
-  expect(await planned() === 0, 'opening the game takes the plan back')
+  const left = await waiting()
+  expect(!left.length, 'opening the game takes the plan back'); if (left.length) console.log(left.join('\n'))
   await open(false)
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pse.settings')).reminders), 'the setting survives a restart')
   await sh('input keyevent 3'); await wait(2000)
