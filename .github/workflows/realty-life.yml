@@ -1,0 +1,61 @@
+name: Realty Life
+
+on:
+    push:
+        paths: ['realty-life/**', '.github/workflows/realty-life.yml']
+    pull_request:
+        paths: ['realty-life/**', '.github/workflows/realty-life.yml']
+
+permissions:
+    contents: read
+
+concurrency:
+    group: realty-life-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    backend:
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        defaults:
+            run:
+                working-directory: realty-life/backend
+        services:
+            postgres:
+                image: postgres:17
+                env:
+                    POSTGRES_USER: realty
+                    POSTGRES_PASSWORD: realty
+                ports: ['5432:5432']
+                options: --health-cmd "pg_isready -U realty" --health-interval 2s --health-retries 20
+            redis:
+                image: redis:7
+                ports: ['6379:6379']
+                options: --health-cmd "redis-cli ping" --health-interval 2s --health-retries 20
+        steps:
+            - uses: actions/checkout@v5
+            - uses: actions/setup-node@v5
+              with:
+                  node-version: 22
+                  cache: npm
+                  cache-dependency-path: realty-life/backend/package-lock.json
+            - run: npm ci
+            - run: npm run format:check
+            - run: npm run lint
+            - run: npm run typecheck
+            - run: npm test
+            - run: docker build -t realty-life-api .
+
+    # Covers only the engine-free code. The Unreal targets need an Epic-licensed build image;
+    # see realty-life/docs/BUILD_GUIDE.md.
+    client-native-tests:
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        defaults:
+            run:
+                working-directory: realty-life/client/Tests/Native
+        steps:
+            - uses: actions/checkout@v5
+            - run: cmake -S . -B build
+            - run: cmake --build build
+            - run: ctest --test-dir build --output-on-failure
