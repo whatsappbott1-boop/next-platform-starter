@@ -23,7 +23,7 @@ tested without them was tested thoroughly. What could not is listed below under 
 | Unity code | Compiled against the real assemblies of Unity 6000.3.28f1, URP 17.3, IAP 4.15.1, AdMob 11.8 as editor, Android, iOS, and without the ad and store packages | no errors, no warnings |
 | Editor scripts and play-mode tests | Compiled the same way | no errors, no warnings |
 | Preview app in a browser | Played by touches in a phone-sized Chromium, both orientations, three languages: buying, inspecting, haggling, selling, a whole shop day, all pages and views, restart with the save. Also the fully upgraded shop with 24 goods | no errors |
-| Preview app on Android | Android 15 in GitHub's emulator, touches through Android itself: install, three deals, inspection, back key, turning, leaving and coming back, full restart with the save | passed. Emulator without a graphics card, so this says nothing about speed |
+| Preview app on Android | Android 15 in GitHub's emulator, touches through Android itself: install, three deals, inspection, back key, turning, leaving and coming back, asking for, planning, showing and opening a reminder, full restart with the save | passed. Emulator without a graphics card, so this says nothing about speed |
 | Installation on a server | Fresh start, HTTPS with a self-signed certificate, pages, backup, restore, monitoring, in Docker | passed |
 | Database | Migration compared with the models | no difference |
 | Models | 47 goods, 10 customers, shop exported and read back: size, names, materials, movements, second UV layer | passed |
@@ -34,6 +34,8 @@ tested without them was tested thoroughly. What could not is listed below under 
 
 ## Found and fixed on the way
 
+- The preview app never planned a reminder on a phone: Android's WebView does not tell the page that the game was left. The Android shell now does.
+  Only the preview was affected; the Unity app gets this from Unity itself.
 - The page check sometimes measured before the typeface was loaded and missed German words that were too long for narrow screens. It waits now;
   nine pages were corrected.
 - Two settings had no effect because their names were spelled differently in the file and in the code: better prices for friends, and rarer goods

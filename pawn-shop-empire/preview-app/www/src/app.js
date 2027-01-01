@@ -128,7 +128,11 @@ async function start() {
   host.Resume()
   fit()
   addEventListener('resize', fit)
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { host.Pause(); sound.pause() } else { host.Resume(); sound.unlock() } })
+  // A browser tells the page when it is hidden. The WebView in the app does not do so reliably, so the Android shell calls these itself.
+  let away = false
+  window.pseLeave = () => { if (!away) { away = true; host.Pause(); sound.pause() } }
+  window.pseReturn = () => { if (away) { away = false; host.Resume(); sound.unlock() } }
+  document.addEventListener('visibilitychange', () => document.hidden ? pseLeave() : pseReturn())
   let last = performance.now()
   const loop = now => {
     requestAnimationFrame(loop)
