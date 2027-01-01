@@ -78,7 +78,7 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void plan(String json) throws JSONException {
             Reminders.clear(MainActivity.this);
             JSONArray all = new JSONArray(json);
-            android.util.Log.i("PawnShopPreview", "reminders planned: " + all.length());
+            Log.i(TAG, "reminders planned: " + all.length());
             for (int i = 0; i < all.length(); i++) {
                 JSONObject r = all.getJSONObject(i);
                 Reminders.add(MainActivity.this, r.getInt("id"), r.getLong("at") * 1000, r.getString("title"), r.getString("body"));
