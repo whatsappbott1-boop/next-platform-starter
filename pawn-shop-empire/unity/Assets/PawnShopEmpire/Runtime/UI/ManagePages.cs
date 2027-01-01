@@ -446,7 +446,7 @@ namespace PawnShopEmpire.UI
                 El.Text(L.T("store.packs"), "section"), packs,
                 U.Platform.Demo ? null : El.Text(L.T("store.free"), "section"), U.Platform.Demo ? null : ad,
                 El.Text(L.T("store.exchange"), "section"), exchange,
-                U.Platform.Demo ? null : El.Row("actions",
+                U.Platform.Demo ? null : El.Row("actions stack",
                     U.Button(L.T("store.restore"), "ghost grow", () => U.Platform.Restore(ok => U.Toast(L.T(ok ? "store.restored" : "store.restore_failed"), ok ? "toast-good" : "toast-bad")), "restore").Named("restore"),
                     U.Button(L.T("store.history"), "ghost grow", () => U.Open(new HistoryPage()), "receipt").Named("history")),
                 El.Text(L.T("store.note"), "tiny muted centre"));

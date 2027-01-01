@@ -19,7 +19,7 @@ tested without them was tested thoroughly. What could not is listed below under 
 | Sign-in with Google and Apple | Wrong signature, wrong app, old or foreign answers, guessed codes, two phones, deleted accounts | passed, against **imitated** providers with real signatures |
 | Purchase check | Forged, refunded, foreign, repeated and pending receipts | passed, against **imitated** Google and Apple servers with real signatures |
 | Interface logic | 44 tests drive the real pages: tutorial, deals, loans, bench, tags, store, settings, sign-in, reminders, and a player who taps at random for days | passed |
-| Interface layout | 245 pages in three languages, both orientations, 11 screen shapes: overflow, cut-off text, touch areas below 38 px | no findings |
+| Interface layout | 253 pages in three languages, both orientations, 11 screen shapes: overflow, cut-off text, touch areas below 38 px | no findings |
 | Unity code | Compiled against the real assemblies of Unity 6000.3.28f1, URP 17.3, IAP 4.15.1, AdMob 11.8 as editor, Android, iOS, and without the ad and store packages | no errors, no warnings |
 | Editor scripts and play-mode tests | Compiled the same way | no errors, no warnings |
 | Preview app in a browser | Played by touches in a phone-sized Chromium, both orientations, three languages: buying, inspecting, haggling, selling, a whole shop day, all pages and views, restart with the save. Also the fully upgraded shop with 24 goods | no errors |
@@ -34,6 +34,8 @@ tested without them was tested thoroughly. What could not is listed below under 
 
 ## Found and fixed on the way
 
+- The page check sometimes measured before the typeface was loaded and missed German words that were too long for narrow screens. It waits now;
+  nine pages were corrected.
 - Two settings had no effect because their names were spelled differently in the file and in the code: better prices for friends, and rarer goods
   for a good reputation. A test now fails when the game ignores a setting.
 - When a phone took the graphics memory away from the preview in the background, reflections were gone afterwards and metal looked black. They are now rebuilt.

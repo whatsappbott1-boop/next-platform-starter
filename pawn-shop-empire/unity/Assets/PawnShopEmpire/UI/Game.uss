@@ -350,8 +350,9 @@
 .landscape .small-medal { width: 46px; height: 46px; }
 .landscape .list-medal { width: 48px; height: 48px; }
 .gains { justify-content: center; margin-top: 10px; }
-.unlocks { justify-content: center; margin-top: 8px; }
-.unlock { width: 76px; align-items: center; }
+.unlocks { justify-content: center; margin: 8px -10px 0 -10px; }
+.unlock { width: 84px; align-items: center; flex-shrink: 0; }
+.unlock .tiny { font-size: 10px; }
 .unlock .thumb { margin-right: 0; }
 .toast { align-self: center; background-color: var(--raised); border-radius: 13px; padding: 10px 16px; margin-top: 8px; max-width: 340px; border-left-width: 4px; border-color: var(--brass); }
 .toast-good { border-color: var(--green); }
@@ -371,12 +372,25 @@
 
 /* ---- larger text: fewer units across (narrow) or down (low) */
 .narrow .header-icon { width: 0; margin-right: 0; }
-.narrow .header .h1 { font-size: 17px; }
+.narrow .header .h1 { font-size: 16px; }
+.narrow .btn-ad .btn-icon { display: none; }
+.narrow .btn-ad .btn-label { font-size: 12px; }
 .narrow .header .pill { padding: 0 7px 0 5px; margin-left: 4px; }
 .narrow .header .pill .strong { font-size: 12px; }
 .narrow .header .coin { width: 15px; height: 15px; margin-right: 3px; }
 .narrow .choice { flex-wrap: wrap; }
 .narrow .choice > .grow { flex-basis: auto; }
+.narrow .strong { font-size: 13px; }
+.narrow .small.strong { font-size: 12px; }
+.narrow .tiny.strong { font-size: 11px; }
+.narrow .day-card .tiny { font-size: 10px; }
+.narrow .card { padding-left: 2px; padding-right: 2px; }
+.narrow .card .strong { font-size: 11px; }
+.narrow .pack { padding-left: 6px; padding-right: 6px; }
+.narrow .stack { flex-direction: column; }
+.narrow .stack > .btn { margin-bottom: 7px; }
+.narrow .unlocks { flex-wrap: wrap; }
+.narrow .unlock { width: 48%; margin-bottom: 6px; }
 .narrow .entry > .face { display: none; }
 .narrow .entry > .face-big { display: flex; }
 .narrow .choice > .segment { width: 100%; margin-top: 7px; justify-content: space-around; }

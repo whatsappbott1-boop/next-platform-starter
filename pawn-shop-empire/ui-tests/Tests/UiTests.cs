@@ -594,6 +594,7 @@ namespace PawnShopEmpire.UiTests
                     WaitFor(h, x => x.Kind == EncounterKind.CustomerSells); h.Shot(tag + "deal");
                     h.Tap("inspect"); h.Shot(tag + "inspect"); h.Tap("back");
                     WaitFor(h, x => x.Kind == EncounterKind.CustomerPawns); h.Shot(tag + "loan");
+                    h.Tap("tactic_decline"); Popups.LevelUp(h.Ui, 5); h.Shot(tag + "level");
                 }
         }
     }

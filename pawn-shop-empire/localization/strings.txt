@@ -532,7 +532,7 @@ sign_in.none|Sign-in is not available right now. You can still move your shop wi
 settings.cloud|Cloud save|Cloud-Spielstand|Bulut kaydı
 settings.cloud_ok|Your progress is backed up|Dein Fortschritt ist gesichert|İlerlemen yedeklendi
 settings.cloud_offline|Offline. {0} actions will be sent later|Offline. {0} Aktionen werden später gesendet|Çevrimdışı. {0} işlem sonra gönderilecek
-settings.transfer|Move to another phone|Auf anderes Handy umziehen|Başka telefona taşı
+settings.transfer|Move to another phone|Handy wechseln|Başka telefona taşı
 settings.history|Purchase history|Kaufverlauf|Satın alma geçmişi
 settings.privacy|Privacy and data|Datenschutz und Daten|Gizlilik ve veriler
 settings.skip_tutorial|Skip tutorial|Tutorial überspringen|Eğitimi atla

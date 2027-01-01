@@ -34,7 +34,7 @@ async function main() {
   await must('play'); await settle(300); await must('ok'); await settle(1500); await shot('2_shop')
   let deals = 0, inspected = DAYS, started = Date.now(), photos = new Set(), days = 0
   while (days < (DAYS ? 1 : 2) && Date.now() - started < (DAYS ? 95000 : 60000)) {
-    if (await tap('continue') || await tap('ok') || await tap('display_now')) { await settle(200); continue }
+    if (await tap('continue') || await tap('ok') || await tap('display_now') || await tap('keep')) { await settle(200); continue }
     if (await find('accept')) {
       if (!photos.has('talk')) { photos.add('talk'); await settle(900); await shot('3_talk') }
       if (!inspected && await tap('inspect')) {
