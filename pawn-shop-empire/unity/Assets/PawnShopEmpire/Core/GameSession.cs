@@ -3,7 +3,12 @@ using System.Collections.Generic;
 
 namespace PawnShopEmpire.Core
 {
-    public sealed class DisplaySlot { public string Uid; public int Slot; }
+    /// <summary>Tag is the asking price the player has set, or 0 to let customers make an offer.</summary>
+    public sealed class DisplaySlot { public string Uid; public int Slot; public long Tag; }
+    /// <summary>A customer who will come in today for their pledge.</summary>
+    public sealed class ReturnVisit { public string Uid; public bool WantsTime; }
+    /// <summary>A regular is looking for something and pays extra for it.</summary>
+    public sealed class WantedOrder { public string Customer; public string ProductId; public int DueDay; }
 
     /// <summary>Non-economic client state. Backed up to the server as an opaque blob.</summary>
     public sealed class LocalState
@@ -13,6 +18,9 @@ namespace PawnShopEmpire.Core
         public Dictionary<string, int> Relationships = new Dictionary<string, int>();
         public Dictionary<string, ItemKnowledge> Knowledge = new Dictionary<string, ItemKnowledge>();
         public List<DisplaySlot> Displayed = new List<DisplaySlot>();
+        public List<ReturnVisit> Returns = new List<ReturnVisit>();
+        public List<WantedOrder> Orders = new List<WantedOrder>();
+        public bool LoanExplained;
         public long DayStartCash; public int DayDeals; public long DayProfit; public int DayWalkouts;
         public int FreeInspections;
         public long LastInterstitial; public string InterstitialDate = ""; public int InterstitialsToday;
@@ -28,7 +36,11 @@ namespace PawnShopEmpire.Core
         public List<AnalyticsEvent> Analytics = new List<AnalyticsEvent>();
     }
 
-    public sealed class DaySummary { public int Day; public int Deals; public long Profit; public int Walkouts; public long Rent; public long CashChange; public bool Bailout; }
+    public sealed class DaySummary { public int Day; public int Deals; public long Profit; public int Walkouts; public long Rent; public long CashChange; public bool Bailout;
+        /// <summary>Products whose owners never came back: they belong to the shop now.</summary>
+        public List<string> Kept = new List<string>();
+        public WantedOrder NewOrder;
+    }
 
     /// <summary>
     /// The whole game behind one object. The Unity layer renders it and forwards input; the tests and the balance bot drive it headless.
@@ -66,7 +78,7 @@ namespace PawnShopEmpire.Core
             return save;
         }
 
-        public static int CustomersPerDay(GameConfig cfg, LedgerState s) { return cfg.Day.CustomersBase + s.UpgradeValue(cfg, "signage") * cfg.Day.CustomersPerSignage; }
+        public static int CustomersPerDay(GameConfig cfg, LedgerState s) { return cfg.Day.CustomersBase + s.UpgradeValue(cfg, "signage") * cfg.Day.CustomersPerSignage + s.Branch * cfg.Branch.Customers; }
 
         // ---------------------------------------------------------------- queries
 
@@ -76,7 +88,16 @@ namespace PawnShopEmpire.Core
         public bool DayOver { get { return Current == null && Local.CustomersLeft <= 0; } }
         public string Today { get { return MathUtil.UtcDate(Now); } }
         public long Now { get { return Math.Max(_clock.UnixNow, Ledger.LastTs); } }
-        public int Trend(string category) { return Market.TrendBp(Cfg, Local.MarketSeed, Ledger.Day, category); }
+        public int VaultCapacity { get { return Ledger.UpgradeValue(Cfg, "vault"); } }
+        public int BenchSlots { get { return Cfg.Restore.Slots[Ledger.UpgradeLevel("bench")]; } }
+        public int Trend(string category) { return Market.TrendBp(Cfg, Local.MarketSeed, Ledger.Day, category) + (Event.Category == category ? Event.TrendBp : 0); }
+        /// <summary>This week's special event and how far the player is in it.</summary>
+        public EventConfig Event { get { return Core.Ledger.EventFor(Cfg, Core.Ledger.Week(Now)); } }
+        public long EventProgress { get { return Ledger.Event.Week == Core.Ledger.Week(Now) ? Ledger.Event.Progress : 0; } }
+        public bool EventClaimed(int tier) { return Ledger.Event.Week == Core.Ledger.Week(Now) && Ledger.Event.Claimed.Contains(tier); }
+        public long EventSecondsLeft { get { return (Core.Ledger.Week(Now) + 1) * 7L * 86400 - 3 * 86400 - Now; } }
+        public bool AtBench(string uid) { return Ledger.Items.TryGetValue(uid, out OwnedItem i) && i.ReadyDay > Ledger.Day; }
+        public long Tag(string uid) { DisplaySlot d = Local.Displayed.Find(x => x.Uid == uid); return d == null ? 0 : d.Tag; }
         public int Relationship(string customer) { return Local.Relationships.TryGetValue(customer, out int v) ? v : 0; }
         public bool IsDisplayed(string uid) { return Local.Displayed.Exists(d => d.Uid == uid); }
         public ItemKnowledge Knowledge(string uid)
@@ -85,7 +106,7 @@ namespace PawnShopEmpire.Core
             if (!Local.Knowledge.TryGetValue(uid, out ItemKnowledge k)) Local.Knowledge[uid] = k = new ItemKnowledge();
             return k;
         }
-        public OwnedItem Item(string uid) { return Current != null && Current.Uid == uid ? Current.Item : Ledger.Items.TryGetValue(uid, out OwnedItem i) ? i : null; }
+        public OwnedItem Item(string uid) { return Current != null && Current.Uid == uid ? Current.Item : Ledger.Items.TryGetValue(uid, out OwnedItem i) ? i : Ledger.Loans.TryGetValue(uid, out Loan l) ? l.Item : null; }
         public void Estimate(string uid, out long low, out long high)
         {
             OwnedItem item = Item(uid);
@@ -123,34 +144,113 @@ namespace PawnShopEmpire.Core
             if (Current != null) throw new InvalidOperationException("A customer is already at the counter");
             if (Local.CustomersLeft <= 0) return null;
             Local.CustomersLeft--;
+            Encounter e = Returning() ?? Ordering() ?? WalkIn(Meet());
+            Current = e;
+            Local.RngState = _rng.State;
+            Analytics.Log("customer_interaction", "kind", Kinds[(int)e.Kind], "customer", e.CustomerId, "product", e.Item.ProductId);
+            return e;
+        }
+
+        private static readonly string[] Kinds = { "seller", "buyer", "pawn", "return" };
+
+        private CustomerConfig Meet()
+        {
             CustomerConfig customer = _factory.PickCustomer(Local.RecentCustomers);
             Local.RecentCustomers.Add(customer.Id);
             if (Local.RecentCustomers.Count > 3) Local.RecentCustomers.RemoveAt(0);
+            return customer;
+        }
 
+        /// <summary>Somebody whose loan is due today. They come at any time of the day, but never after closing.</summary>
+        private Encounter Returning()
+        {
+            Local.Returns.RemoveAll(r => !Ledger.Loans.ContainsKey(r.Uid));
+            if (Local.Returns.Count == 0 || (Local.CustomersLeft >= Local.Returns.Count && !_rng.Chance(3500))) return null;
+            ReturnVisit visit = Local.Returns[0];
+            Local.Returns.RemoveAt(0);
+            Loan loan = Ledger.Loans[visit.Uid];
+            CustomerConfig who = Cfg.Customer(loan.Customer) ?? Cfg.Customers[0];
+            long pays = visit.WantsTime ? loan.Fee : loan.Principal + loan.Fee;
+            return new Encounter
+            {
+                Kind = EncounterKind.CustomerReturns, CustomerId = who.Id, Uid = visit.Uid, Item = loan.Item, Knowledge = Knowledge(visit.Uid), RateBp = loan.RateBp, WantsTime = visit.WantsTime,
+                Negotiation = new Negotiation(EncounterKind.CustomerReturns, Cfg.Personality(who.Personality), pays, pays, 3, _rng),
+            };
+        }
+
+        /// <summary>A regular who has heard that the shop has what they were looking for.</summary>
+        private Encounter Ordering()
+        {
+            foreach (WantedOrder order in Local.Orders)
+            {
+                string uid = InStock(order.ProductId);
+                if (uid == null || !_rng.Chance(Cfg.Orders.VisitBp)) continue;
+                Local.Orders.Remove(order);
+                return Sale(Cfg.Customer(order.Customer), uid, true);
+            }
+            return null;
+        }
+
+        /// <summary>The best sellable piece of a product, or null.</summary>
+        public string InStock(string productId)
+        {
+            string best = null;
+            foreach (KeyValuePair<string, OwnedItem> i in Ledger.Items)
+                if (i.Value.ProductId == productId && i.Value.ReadyDay <= Ledger.Day && !Knowledge(i.Key).KnownFake && (best == null || i.Value.Value > Ledger.Items[best].Value)) best = i.Key;
+            return best;
+        }
+
+        private Encounter Sale(CustomerConfig customer, string uid, bool ordered)
+        {
+            OwnedItem item = Ledger.Items[uid];
+            long value = MathUtil.MulBp(item.Value, Trend(Cfg.Product(item.ProductId).Category));
+            Negotiation n = _factory.CreateSale(customer, item, value, ordered ? 0 : Tag(uid), ordered, Ledger, Relationship(customer.Id), out bool atTag);
+            return new Encounter { Kind = EncounterKind.CustomerBuys, CustomerId = customer.Id, FreeInspections = 2, Uid = uid, Item = item, Knowledge = Knowledge(uid), Negotiation = n, Ordered = ordered, AtTag = atTag };
+        }
+
+        private Encounter WalkIn(CustomerConfig customer)
+        {
             int shown = Local.Displayed.Count;
-            bool buys = shown > 0 && (StorageFull || _rng.Chance(Math.Min(6500, 3000 + shown * 500)));
-            var e = new Encounter { Kind = buys ? EncounterKind.CustomerBuys : EncounterKind.CustomerSells, CustomerId = customer.Id, FreeInspections = 2 };
-            if (buys)
+            if (shown > 0 && (StorageFull || _rng.Chance(Math.Min(6500, 3000 + shown * 500))))
             {
-                e.Uid = PickDisplayed(customer);
-                e.Item = Ledger.Items[e.Uid];
-                e.Knowledge = Knowledge(e.Uid);
-                long value = MathUtil.MulBp(e.Item.Value, Trend(Cfg.Product(e.Item.ProductId).Category));
-                e.Negotiation = _factory.CreateNegotiation(e.Kind, customer, value, Ledger, Relationship(customer.Id));
+                string uid = PickDisplayed(customer);
+                // A tag far above the market puts people off before they say a word.
+                if (StorageFull || _rng.Chance(MathUtil.Bp - Math.Max(0, TagRatio(uid) - MathUtil.Bp) * 14 / 10)) return Sale(customer, uid, false);
             }
-            else
+            else if (shown > 0)
             {
-                e.Uid = Guid.NewGuid().ToString("N").Substring(0, 16) + (_seq++ % 10);
-                e.Item = _factory.CreateItem(Ledger, customer);
-                e.Knowledge = new ItemKnowledge { NoiseBp = _rng.Range(-10000, 10000) };
-                // The seller talks as if the item were flawless; hidden defects are the player's to find.
-                long claimed = Core.Ledger.ItemValue(Cfg, Cfg.Product(e.Item.ProductId), e.Item.Condition, e.Item.Rarity, null);
-                e.Negotiation = _factory.CreateNegotiation(e.Kind, customer, claimed, Ledger, Relationship(customer.Id));
+                // A bargain in the window brings people in.
+                DisplaySlot bargain = Local.Displayed.Find(d => d.Tag > 0 && TagRatio(d.Uid) <= 9200);
+                if (bargain != null && _rng.Chance(4500)) return Sale(customer, bargain.Uid, false);
             }
-            Current = e;
-            Local.RngState = _rng.State;
-            Analytics.Log("customer_interaction", "kind", buys ? "buyer" : "seller", "customer", customer.Id, "product", e.Item.ProductId);
+
+            bool pawns = Ledger.Day >= Cfg.Loans.FromDay && Ledger.Loans.Count < VaultCapacity && _rng.Chance(Cfg.Loans.ChanceBp);
+            var e = new Encounter
+            {
+                Kind = pawns ? EncounterKind.CustomerPawns : EncounterKind.CustomerSells, CustomerId = customer.Id, FreeInspections = 2,
+                Uid = Guid.NewGuid().ToString("N").Substring(0, 16) + (_seq++ % 10), Item = _factory.CreateItem(Ledger, customer, Event.Category),
+            };
+            // The very first item must be honest and something the player can examine with bare eyes, or the lesson has nothing to show.
+            if (!Local.TutorialDone && Ledger.Stat("encounters") == 0)
+                for (int i = 0; i < 50 && !(e.Item.Authentic && Array.Exists(Cfg.Product(e.Item.ProductId).Checks, c => Ledger.Tools.Contains(Cfg.Checks[c].Tool))); i++)
+                    e.Item = _factory.CreateItem(Ledger, customer, Event.Category);
+            e.Knowledge = new ItemKnowledge { NoiseBp = _rng.Range(-10000, 10000) };
+            // The customer talks as if the item were flawless; hidden defects are the player's to find.
+            long claimed = Core.Ledger.ItemValue(Cfg, Cfg.Product(e.Item.ProductId), e.Item.Condition, e.Item.Rarity, null);
+            e.Negotiation = _factory.CreateNegotiation(e.Kind, customer, claimed, Ledger, Relationship(customer.Id));
+            if (pawns) { LoanRateConfig rate = DefaultRate; e.RateBp = rate.Bp; e.Negotiation.SetTerms(rate.AmountBp); }
             return e;
+        }
+
+        /// <summary>The rate at which customers ask for exactly what they want: the middle one.</summary>
+        private LoanRateConfig DefaultRate { get { return Cfg.Loans.Rates[Cfg.Loans.Rates.Length / 2]; } }
+
+        /// <summary>Price tag as a share of the market value; the market value itself for goods without a tag.</summary>
+        private long TagRatio(string uid)
+        {
+            long tag = Tag(uid);
+            OwnedItem i = Ledger.Items[uid];
+            return tag == 0 ? MathUtil.Bp : tag * MathUtil.Bp / Math.Max(1, MathUtil.MulBp(i.Value, Trend(Cfg.Product(i.ProductId).Category)));
         }
 
         private string PickDisplayed(CustomerConfig customer)
@@ -201,30 +301,69 @@ namespace PawnShopEmpire.Core
         public Reply Offer(long price)
         {
             Encounter e = Active();
-            if (e.Kind == EncounterKind.CustomerSells)
-            {
-                if (price > Ledger.Cash) throw new InvalidOperationException("insufficient_cash");
-                if (StorageFull) throw new InvalidOperationException("storage_full");
-            }
+            if (e.Kind == EncounterKind.CustomerReturns) throw new InvalidOperationException("not_a_seller");
+            CanPay(e, price);
             return AfterReply(e.Negotiation.Offer(price));
         }
 
         public Reply AcceptPrice()
         {
             Encounter e = Active();
-            if (e.Kind == EncounterKind.CustomerSells)
-            {
-                if (e.Negotiation.CustomerPrice > Ledger.Cash) throw new InvalidOperationException("insufficient_cash");
-                if (StorageFull) throw new InvalidOperationException("storage_full");
-            }
+            CanPay(e, e.Negotiation.CustomerPrice);
             return AfterReply(e.Negotiation.Accept());
+        }
+
+        private void CanPay(Encounter e, long price)
+        {
+            if (!e.PlayerPays) return;
+            if (price > Ledger.Cash) throw new InvalidOperationException("insufficient_cash");
+            if (e.Kind == EncounterKind.CustomerSells && StorageFull) throw new InvalidOperationException("storage_full");
+        }
+
+        /// <summary>Chooses the interest rate of the loan on the table.</summary>
+        public void SetRate(int bp)
+        {
+            Encounter e = Active();
+            LoanRateConfig rate = Array.Find(Cfg.Loans.Rates, r => r.Bp == bp);
+            if (e.Kind != EncounterKind.CustomerPawns || rate == null) throw new InvalidOperationException("bad_rate");
+            if (e.Negotiation.State != NegotiationState.Open) return;
+            e.RateBp = bp;
+            e.Negotiation.SetTerms(rate.AmountBp);
+        }
+
+        /// <summary>Chance that the owner comes back for the pledge. Needs the true value, so it stays inside the simulation.</summary>
+        private long ReturnChance(Loan loan)
+        {
+            CustomerConfig who = Cfg.Customer(loan.Customer);
+            long worth = loan.Item.Authentic ? MathUtil.MulBp(loan.Item.Value, Trend(Cfg.Product(loan.Item.ProductId).Category)) : ScrapValue(loan.Item);
+            return ReturnChance(who, loan.RateBp, loan.Principal, worth, loan.Item.Authentic);
+        }
+
+        private long ScrapValue(OwnedItem i) { return Core.Ledger.ScrapValue(Cfg, i); }
+
+        private long ReturnChance(CustomerConfig who, int rateBp, long principal, long worth, bool authentic)
+        {
+            LoanRateConfig rate = Array.Find(Cfg.Loans.Rates, r => r.Bp == rateBp);
+            long chance = (who == null ? 7000 : Cfg.Personality(who.Personality).ReturnBp) + (rate == null ? 0 : rate.ReturnBp);
+            long ltv = principal * MathUtil.Bp / Math.Max(1, worth);
+            chance -= MathUtil.MulBp(Math.Max(0, ltv - Cfg.Loans.SafeBp), Cfg.Loans.RiskBp);
+            if (!authentic) chance = MathUtil.MulBp(chance, Cfg.Loans.FakeReturnBp);
+            return Math.Max(300, Math.Min(9700, chance));
+        }
+
+        /// <summary>The same chance as the player can judge it: from the estimate, not from the truth.</summary>
+        public long ExpectedReturn(long principal)
+        {
+            Encounter e = Active();
+            Estimate(e.Uid, out long low, out long high);
+            return ReturnChance(Cfg.Customer(e.CustomerId), e.RateBp, principal, (low + high) / 2, !e.Knowledge.KnownFake);
         }
 
         public List<string> ArguableDefects()
         {
             Encounter e = Active();
             var list = new List<string>();
-            if (e.Kind == EncounterKind.CustomerSells && e.Negotiation.State == NegotiationState.Open)
+            if (e.PlayerPays && e.Negotiation.State == NegotiationState.Open)
                 foreach (string d in e.Knowledge.KnownDefects()) if (!e.DefectsArgued.Contains(d)) list.Add(d);
             return list;
         }
@@ -242,13 +381,24 @@ namespace PawnShopEmpire.Core
         public Reply Praise() { Encounter e = Active(); return AfterReply(e.Negotiation.Praise(e.Item.Condition)); }
 
         /// <summary>Politely ends the encounter.</summary>
-        public void Decline() { Finish("declined"); }
+        public void Decline()
+        {
+            Encounter e = Active();
+            if (e.Kind != EncounterKind.CustomerReturns) { Finish("declined"); return; }
+            if (!e.WantsTime) { AcceptPrice(); return; } // a repaid pledge must be handed over
+            string error = Commit(new Op { Type = OpType.LoanForfeited, Ref = e.CustomerId, Uid = e.Uid });
+            if (error != null) { Void(e, error); return; }
+            ChangeRelationship(e.CustomerId, -2 * Cfg.Negotiation.RelationshipStep);
+            Analytics.Log("loan_forfeited", "product", e.Item.ProductId, "refused", true);
+            Finish("declined");
+            e.Result = "kept";
+        }
 
         /// <summary>Accuse the seller of passing a fake. Right: reputation and XP. Wrong: a lasting reputation hit.</summary>
         public bool CallFake()
         {
             Encounter e = Active();
-            if (e.Kind != EncounterKind.CustomerSells) throw new InvalidOperationException("not_a_seller");
+            if (!e.PlayerPays) throw new InvalidOperationException("not_a_seller");
             bool correct = !e.Item.Authentic;
             if (!correct) ChangeRelationship(e.CustomerId, -4 * Cfg.Negotiation.RelationshipStep);
             Finish(correct ? "fake_called" : "false_accusation");
@@ -273,6 +423,30 @@ namespace PawnShopEmpire.Core
         private void Close(Encounter e, long price)
         {
             string error;
+            if (e.Kind == EncounterKind.CustomerReturns)
+            {
+                error = Commit(new Op { Type = e.WantsTime ? OpType.LoanExtended : OpType.LoanRepaid, Ref = e.CustomerId, Uid = e.Uid });
+                if (error != null) { Void(e, error); return; }
+                long fee = e.WantsTime ? price : price - e.Item.Cost;
+                Local.DayProfit += fee;
+                Analytics.Log(e.WantsTime ? "loan_extended" : "loan_repaid", "product", e.Item.ProductId, "interest", fee);
+                if (!e.WantsTime) RemoveLocal(e.Uid);
+                Finish("deal");
+                return;
+            }
+            if (e.Kind == EncounterKind.CustomerPawns)
+            {
+                error = Commit(new Op
+                {
+                    Type = OpType.LoanGiven, Ref = e.CustomerId, Uid = e.Uid, ProductId = e.Item.ProductId, Condition = e.Item.Condition, Rarity = e.Item.Rarity,
+                    Authentic = e.Item.Authentic, Defects = e.Item.Defects, Price = price, Rate = e.RateBp,
+                });
+                if (error != null) { Void(e, error); return; }
+                Local.Knowledge[e.Uid] = e.Knowledge;
+                Analytics.Log("loan_given", "product", e.Item.ProductId, "amount", price, "rate", e.RateBp);
+                Finish("deal");
+                return;
+            }
             if (e.Kind == EncounterKind.CustomerSells)
             {
                 error = Commit(new Op
@@ -349,6 +523,7 @@ namespace PawnShopEmpire.Core
             if (!Ledger.Items.ContainsKey(uid)) return "unknown_item";
             if (IsDisplayed(uid)) return "already_displayed";
             if (Knowledge(uid).KnownFake) return "known_fake";
+            if (AtBench(uid)) return "at_bench";
             for (int slot = 0; slot < DisplayCapacity; slot++)
                 if (!Local.Displayed.Exists(d => d.Slot == slot)) { Local.Displayed.Add(new DisplaySlot { Uid = uid, Slot = slot }); return null; }
             return "display_full";
@@ -358,6 +533,29 @@ namespace PawnShopEmpire.Core
         {
             if (Current != null && !Current.Finished && Current.Uid == uid) return "in_negotiation";
             return Local.Displayed.RemoveAll(d => d.Uid == uid) > 0 ? null : "not_displayed";
+        }
+
+        /// <summary>Sets the asking price of a displayed item; 0 takes the tag off.</summary>
+        public string SetTag(string uid, long price)
+        {
+            DisplaySlot d = Local.Displayed.Find(x => x.Uid == uid);
+            if (d == null) return "not_displayed";
+            if (Current != null && !Current.Finished && Current.Uid == uid) return "in_negotiation";
+            d.Tag = Math.Max(0, price);
+            return null;
+        }
+
+        /// <summary>Cleans an item ("clean") or repairs a known defect. It stays on the workbench until the next shop day.</summary>
+        public string RestoreItem(string uid, string what)
+        {
+            if (Current != null && !Current.Finished && Current.Uid == uid) return "in_negotiation";
+            if (what != "clean" && !Knowledge(uid).KnownDefects().Contains(what)) return "unknown_defect";
+            string error = Commit(new Op { Type = OpType.ItemRestored, Uid = uid, Ref = what });
+            if (error != null) return error;
+            Local.Displayed.RemoveAll(d => d.Uid == uid);
+            Inspector.Repaired(Knowledge(uid), what);
+            Analytics.Log("item_restored", "product", Ledger.Items[uid].ProductId, "what", what);
+            return null;
         }
 
         public string Scrap(string uid)
@@ -383,6 +581,26 @@ namespace PawnShopEmpire.Core
         }
 
         public string ExchangeGems(string pack) { return Commit(new Op { Type = OpType.GemExchange, Ref = pack }); }
+        public string ClaimEvent(int tier)
+        {
+            string error = Commit(new Op { Type = OpType.EventClaimed, Ref = tier.ToString(System.Globalization.CultureInfo.InvariantCulture) });
+            if (error == null) Analytics.Log("event_claimed", "event", Event.Id, "tier", tier);
+            return error;
+        }
+
+        /// <summary>Moves to the next town: a new shop with a lasting bonus. Stock, cash, loans and shop upgrades stay behind.</summary>
+        public string OpenBranch()
+        {
+            if (Current != null) return "customer_waiting";
+            string error = Commit(new Op { Type = OpType.BranchOpened });
+            if (error != null) return error;
+            Local.Displayed.Clear(); Local.Knowledge.Clear(); Local.Returns.Clear(); Local.Orders.Clear();
+            Local.CustomersLeft = CustomersPerDay(Cfg, Ledger);
+            Local.DayStartCash = Ledger.Cash; Local.DayDeals = 0; Local.DayProfit = 0; Local.DayWalkouts = 0;
+            Analytics.Log("branch_opened", "branch", Ledger.Branch);
+            return null;
+        }
+
         public string ClaimMission(string id) { return Commit(new Op { Type = OpType.MissionClaimed, Ref = id }); }
         public string ClaimAchievement(string id) { return Commit(new Op { Type = OpType.AchievementClaimed, Ref = id }); }
         public string ClaimDaily() { return Commit(new Op { Type = OpType.DailyClaimed }); }
@@ -410,10 +628,43 @@ namespace PawnShopEmpire.Core
             result.Bailout = Ledger.Cash > before - result.Rent;
             result.CashChange = Ledger.Cash - Local.DayStartCash;
             Local.DayStartCash = Ledger.Cash; Local.DayDeals = 0; Local.DayProfit = 0; Local.DayWalkouts = 0;
-            Local.CustomersLeft = CustomersPerDay(Cfg, Ledger);
+            SettlePledges(result);
+            PlaceOrder(result);
+            Local.CustomersLeft = CustomersPerDay(Cfg, Ledger) + Local.Returns.Count;
             Analytics.Log("day_ended", "day", result.Day, "cash", Ledger.Cash, "level", Ledger.Level);
             summary = result;
             return null;
+        }
+
+        /// <summary>Pledges nobody came for become stock, and today's visitors are decided.</summary>
+        private void SettlePledges(DaySummary result)
+        {
+            foreach (string uid in new List<string>(Ledger.Loans.Keys))
+            {
+                Loan loan = Ledger.Loans[uid];
+                if (loan.DueDay > Ledger.Day || Local.Returns.Exists(r => r.Uid == uid)) continue;
+                if (loan.DueDay < Ledger.Day)
+                {
+                    if (Commit(new Op { Type = OpType.LoanForfeited, Ref = loan.Customer, Uid = uid }) != null) continue;
+                    result.Kept.Add(loan.Item.ProductId);
+                    Analytics.Log("loan_forfeited", "product", loan.Item.ProductId, "refused", false);
+                }
+                else if (_rng.Chance(ReturnChance(loan)))
+                    Local.Returns.Add(new ReturnVisit { Uid = uid, WantsTime = loan.Extensions < Cfg.Loans.MaxExtensions && _rng.Chance(Cfg.Loans.ExtendBp) });
+            }
+            Local.RngState = _rng.State;
+        }
+
+        private void PlaceOrder(DaySummary result)
+        {
+            Local.Orders.RemoveAll(o => o.DueDay < Ledger.Day);
+            if (Local.Orders.Count >= Cfg.Orders.Max || !_rng.Chance(Cfg.Orders.ChanceBp)) return;
+            CustomerConfig who = Cfg.Customers[_rng.Range(0, Cfg.Customers.Length - 1)];
+            ProductConfig[] wanted = Array.FindAll(Cfg.Products, p => p.MinLevel <= Ledger.Level && Array.IndexOf(who.Likes, p.Category) >= 0 && InStock(p.Id) == null);
+            if (wanted.Length == 0 || Local.Orders.Exists(o => o.Customer == who.Id)) return;
+            result.NewOrder = new WantedOrder { Customer = who.Id, ProductId = wanted[_rng.Range(0, wanted.Length - 1)].Id, DueDay = Ledger.Day + Cfg.Orders.Days };
+            Local.Orders.Add(result.NewOrder);
+            Local.RngState = _rng.State;
         }
 
         /// <summary>
@@ -425,8 +676,9 @@ namespace PawnShopEmpire.Core
             Save.Ledger = server;
             Save.Revision = revision;
             Save.Pending.RemoveAll(o => Core.Ledger.Apply(Cfg, server, o) != null);
-            Local.Displayed.RemoveAll(d => !server.Items.ContainsKey(d.Uid));
-            foreach (string uid in new List<string>(Local.Knowledge.Keys)) if (!server.Items.ContainsKey(uid)) Local.Knowledge.Remove(uid);
+            Local.Displayed.RemoveAll(d => !server.Items.ContainsKey(d.Uid) || AtBench(d.Uid));
+            Local.Returns.RemoveAll(r => !server.Loans.ContainsKey(r.Uid));
+            foreach (string uid in new List<string>(Local.Knowledge.Keys)) if (!server.Items.ContainsKey(uid) && !server.Loans.ContainsKey(uid)) Local.Knowledge.Remove(uid);
         }
     }
 }

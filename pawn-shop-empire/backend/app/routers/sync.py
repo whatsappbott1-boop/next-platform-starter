@@ -31,6 +31,7 @@ class Op(BaseModel):
     inspections: Annotated[int, Field(ge=-100, le=100)] | None = None
     defects_found: Annotated[int, Field(ge=-100, le=100)] | None = None
     nonce: Id | None = None
+    rate: Annotated[int, Field(ge=0, le=100_000)] | None = None
 
 
 class SyncIn(BaseModel):

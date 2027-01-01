@@ -3,7 +3,8 @@ using System.Collections.Generic;
 
 namespace PawnShopEmpire.Core
 {
-    public enum EncounterKind { CustomerSells, CustomerBuys }
+    /// <summary>CustomerPawns: wants a loan against the item. CustomerReturns: comes back for a pledge, to pay or to ask for more time.</summary>
+    public enum EncounterKind { CustomerSells, CustomerBuys, CustomerPawns, CustomerReturns }
     public enum ClueKind { Clean, Genuine, Suspicious, Defect }
 
     public sealed class Clue { public string Check; public ClueKind Kind; public string Defect; }
@@ -31,6 +32,14 @@ namespace PawnShopEmpire.Core
         public Negotiation Negotiation; public int Inspections; public int DefectsFound; public int FreeInspections;
         public List<string> DefectsArgued = new List<string>();
         public bool Finished; public string Result;
+        /// <summary>Interest per term, for a loan.</summary>
+        public int RateBp;
+        /// <summary>The customer can only pay the interest and asks for another term.</summary>
+        public bool WantsTime;
+        /// <summary>The customer ordered this item, or is happy with the price on the tag.</summary>
+        public bool Ordered, AtTag;
+        /// <summary>The player hands over cash: a purchase or a loan.</summary>
+        public bool PlayerPays { get { return Kind == EncounterKind.CustomerSells || Kind == EncounterKind.CustomerPawns; } }
     }
 
     /// <summary>Creates customers and their items from the saved RNG.</summary>
@@ -47,7 +56,8 @@ namespace PawnShopEmpire.Core
             return options[_rng.Range(0, options.Count - 1)];
         }
 
-        public OwnedItem CreateItem(LedgerState s, CustomerConfig customer)
+        /// <param name="favoured">Category of this week's special event, or null.</param>
+        public OwnedItem CreateItem(LedgerState s, CustomerConfig customer, string favoured)
         {
             PersonalityConfig who = _cfg.Personality(customer.Personality);
             int signage = s.UpgradeValue(_cfg, "signage");
@@ -59,6 +69,7 @@ namespace PawnShopEmpire.Core
                 int w = p.Weight * (Array.IndexOf(customer.Likes, p.Category) >= 0 ? 25 : 10);
                 // Better signage and recent unlocks pull the mix towards newer, more valuable stock.
                 w = w * (10 + Math.Min(10, p.MinLevel) + signage * Math.Min(p.MinLevel, 8) / 4) / 10;
+                if (p.Category == favoured) w = (int)MathUtil.MulBp(w, _cfg.Events.CategoryWeightBp);
                 products.Add(p);
                 weights.Add(w);
             }
@@ -95,10 +106,11 @@ namespace PawnShopEmpire.Core
             int patience = _rng.Range(p.Patience[0], p.Patience[1]) + (s.UpgradeValue(_cfg, "lounge") + 1) / 2;
             int relBp = relationship / 10 * _cfg.Negotiation.RelationshipReserveBpPer10;
             long open, reserve;
-            if (kind == EncounterKind.CustomerSells)
+            if (kind != EncounterKind.CustomerBuys)
             {
                 open = MathUtil.MulBp(believedValue, _rng.Range(p.AskBp[0], p.AskBp[1]));
                 reserve = MathUtil.MulBp(MathUtil.MulBp(believedValue, _rng.Range(p.ReserveBp[0], p.ReserveBp[1])), MathUtil.Bp - relBp);
+                if (kind == EncounterKind.CustomerPawns) { open = MathUtil.MulBp(open, _cfg.Loans.AskBp); reserve = MathUtil.MulBp(reserve, _cfg.Loans.ReserveBp); }
             }
             else
             {
@@ -106,6 +118,30 @@ namespace PawnShopEmpire.Core
                 reserve = MathUtil.MulBp(MathUtil.MulBp(believedValue, _rng.Range(p.BuyMaxBp[0], p.BuyMaxBp[1])), MathUtil.Bp + relBp / 2);
             }
             return new Negotiation(kind, p, MathUtil.NicePrice(open), Math.Max(1, reserve), patience, _rng);
+        }
+
+        /// <summary>A buyer for one particular item. A price tag is an anchor and a ceiling: cheap goods go at once, dear ones are haggled over.</summary>
+        public Negotiation CreateSale(CustomerConfig customer, OwnedItem item, long marketValue, long tag, bool ordered, LedgerState s, int relationship, out bool atTag)
+        {
+            PersonalityConfig p = _cfg.Personality(customer.Personality);
+            int patience = _rng.Range(p.Patience[0], p.Patience[1]) + (s.UpgradeValue(_cfg, "lounge") + 1) / 2;
+            int relBp = relationship / 10 * _cfg.Negotiation.RelationshipReserveBpPer10;
+            long open = MathUtil.MulBp(marketValue, _rng.Range(p.OpenBp[0], p.OpenBp[1]));
+            long reserve = MathUtil.MulBp(MathUtil.MulBp(marketValue, _rng.Range(p.BuyMaxBp[0], p.BuyMaxBp[1])), MathUtil.Bp + relBp / 2 + (ordered ? _cfg.Orders.BonusBp : 0));
+            if (ordered) open = MathUtil.MulBp(open, MathUtil.Bp + _cfg.Orders.BonusBp / 2);
+            atTag = false;
+            if (tag > 0)
+            {
+                long above = Math.Min(3000, Math.Max(0, tag * MathUtil.Bp / Math.Max(1, marketValue) - MathUtil.Bp));
+                reserve = MathUtil.MulBp(reserve, MathUtil.Bp + MathUtil.MulBp(above, _cfg.Tags.AnchorBp));
+                atTag = tag <= reserve && _rng.Chance(_cfg.Tags.TakeBp);
+                reserve = Math.Min(reserve, tag);
+                open = atTag ? tag : Math.Min(open, tag);
+            }
+            // The ledger refuses prices beyond this, so nobody may offer one.
+            reserve = Math.Min(reserve, MathUtil.MulBp(item.Value, _cfg.Negotiation.MaxSellBp));
+            open = Math.Min(atTag ? open : MathUtil.NicePrice(open), reserve);
+            return new Negotiation(EncounterKind.CustomerBuys, p, Math.Max(1, open), Math.Max(1, reserve), patience, _rng);
         }
 
         private int Weighted(List<int> weights)
@@ -157,6 +193,12 @@ namespace PawnShopEmpire.Core
             }
             known.Appraised = true;
             known.KnownFake = !item.Authentic;
+        }
+
+        /// <summary>After a repair the old clue no longer holds.</summary>
+        public static void Repaired(ItemKnowledge known, string defect)
+        {
+            foreach (Clue c in known.Clues) if (c.Defect == defect) { c.Defect = null; c.Kind = ClueKind.Clean; }
         }
 
         /// <summary>Estimated resale range from what the player knows. Undiscovered defects make it optimistic, by design.</summary>

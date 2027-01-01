@@ -170,10 +170,10 @@ namespace PawnShopEmpire.Core.Tests
             var factory = new EncounterFactory(cfg, rng);
             for (int i = 0; i < 20000; i++)
             {
-                EncounterKind kind = i % 2 == 0 ? EncounterKind.CustomerSells : EncounterKind.CustomerBuys;
+                EncounterKind kind = (EncounterKind)(i % 3);
                 CustomerConfig who = factory.PickCustomer(new List<string>());
                 Negotiation n = factory.CreateNegotiation(kind, who, rng.Range(20, 50000), s, rng.Range(0, 100));
-                int dir = kind == EncounterKind.CustomerSells ? 1 : -1;
+                int dir = kind == EncounterKind.CustomerBuys ? -1 : 1;
                 int steps = 0;
                 long last = n.CustomerPrice;
                 while (!n.IsOver)
@@ -183,7 +183,7 @@ namespace PawnShopEmpire.Core.Tests
                     if (roll == 0 && n.CanSmallTalk) n.SmallTalk(1);
                     else if (roll == 1 && n.CanBluff) n.Bluff(4500);
                     else if (roll == 2 && n.CanPraise) n.Praise(rng.Range(1, 100));
-                    else n.Offer(Math.Max(1, MathUtil.MulBp(n.CustomerPrice, kind == EncounterKind.CustomerSells ? rng.Range(3000, 10500) : rng.Range(9500, 18000))));
+                    else n.Offer(Math.Max(1, MathUtil.MulBp(n.CustomerPrice, kind != EncounterKind.CustomerBuys ? rng.Range(3000, 10500) : rng.Range(9500, 18000))));
                     Assert.GreaterOrEqual(dir * (n.CustomerPrice - n.Reserve), 0);
                     Assert.GreaterOrEqual(dir * (last - n.CustomerPrice), 0, "customer moved away from the player");
                     last = n.CustomerPrice;
@@ -339,6 +339,310 @@ namespace PawnShopEmpire.Core.Tests
             string optimistic = Json.Write(g.Ledger);
             g.Reconcile(Json.Read<LedgerState>(Json.Write(server)), acked, 1);
             Assert.AreEqual(optimistic, Json.Write(g.Ledger));
+        }
+    }
+
+    public class LoanTests
+    {
+        private GameConfig _cfg; private LedgerState _s;
+        [SetUp] public void SetUp() { _cfg = Repo.Config(); _s = LedgerState.New(_cfg); }
+
+        private string Do(Op op) { op.Ts = 1767225600; return Ledger.Apply(_cfg, _s, op); }
+        private void Night() { for (int i = 0; i < 3; i++) Assert.IsNull(Do(new Op { Type = OpType.Encounter, Result = "declined" })); Assert.IsNull(Do(new Op { Type = OpType.DayEnded })); }
+        private Op Loan(string uid, long amount, int rate = 2000)
+        { return new Op { Type = OpType.LoanGiven, Ref = "c01", Uid = uid, ProductId = "phone_basic", Condition = 80, Rarity = "common", Authentic = true, Defects = new List<string>(), Price = amount, Rate = rate }; }
+
+        [Test]
+        public void ARepaidLoanEarnsItsInterest()
+        {
+            Assert.IsNull(Do(Loan("p", 60)));
+            Assert.AreEqual(940, _s.Cash);
+            Assert.AreEqual(0, _s.Items.Count, "a pledge is not stock");
+            Assert.AreEqual("unknown_item", Do(new Op { Type = OpType.ItemSold, Uid = "p", Price = 100 }));
+            Assert.AreEqual("not_due", Do(new Op { Type = OpType.LoanRepaid, Uid = "p" }));
+            Assert.AreEqual("not_due", Do(new Op { Type = OpType.LoanForfeited, Uid = "p" }));
+            for (int i = 0; i < _cfg.Loans.TermDays; i++) Night();
+            long cash = _s.Cash;
+            Assert.IsNull(Do(new Op { Type = OpType.LoanRepaid, Uid = "p" }));
+            Assert.AreEqual(cash + 72, _s.Cash);
+            Assert.AreEqual(12, _s.Stat("interest"));
+            Assert.AreEqual("unknown_item", Do(new Op { Type = OpType.LoanRepaid, Uid = "p" }), "paid twice");
+        }
+
+        [Test]
+        public void ExtensionsPayInterestAndRunOut()
+        {
+            Assert.IsNull(Do(Loan("p", 60)));
+            for (int round = 0; round <= _cfg.Loans.MaxExtensions; round++)
+            {
+                for (int i = 0; i < _cfg.Loans.TermDays; i++) Night();
+                Assert.AreEqual(round < _cfg.Loans.MaxExtensions ? null : "max_extensions", Do(new Op { Type = OpType.LoanExtended, Uid = "p" }));
+            }
+            Assert.AreEqual(12 * _cfg.Loans.MaxExtensions, _s.Stat("interest"));
+            Assert.IsNull(Do(new Op { Type = OpType.LoanForfeited, Uid = "p" }));
+            Assert.AreEqual(60, _s.Items["p"].Cost);
+            Assert.AreEqual(0, _s.Collection["phone_basic"]);
+        }
+
+        [Test]
+        public void TheVaultAndThePledgeLimitTheLoan()
+        {
+            Assert.AreEqual("bad_rate", Do(Loan("p", 60, 9999)));
+            Assert.AreEqual("price_too_low", Do(Loan("p", 5)));
+            Assert.AreEqual("price_too_high", Do(Loan("p", 300)));
+            Assert.IsNull(Do(Loan("p", 60)));
+            Assert.AreEqual("duplicate_item", Do(Loan("p", 60)));
+            Assert.IsNull(Do(Loan("q", 60)));
+            Assert.AreEqual("vault_full", Do(Loan("r", 60)));
+            Assert.IsNull(Do(new Op { Type = OpType.Upgrade, Ref = "vault" }));
+            Assert.IsNull(Do(Loan("r", 60)));
+        }
+
+        [Test]
+        public void LendingEverythingIsNoWayToTheLifeline()
+        {
+            _s.Cash = 100;
+            Assert.IsNull(Do(Loan("p", 60)));
+            Night();
+            Assert.Less(_s.Cash, _cfg.Day.BailoutThreshold);
+        }
+
+        [Test]
+        public void AHigherRateCostsMoreCashAndALowerOneLess()
+        {
+            var n = new Negotiation(EncounterKind.CustomerPawns, _cfg.Personality("friendly"), 1000, 600, 5, new Rng(1));
+            n.SetTerms(11500);
+            Assert.AreEqual(1150, n.CustomerPrice);
+            n.SetTerms(9000);
+            Assert.AreEqual(900, n.CustomerPrice);
+            n.SetTerms(10000);
+            Assert.AreEqual(1000, n.CustomerPrice, "switching back and forth changes nothing");
+        }
+
+        [Test]
+        public void EveryPledgeComesToAnEnd()
+        {
+            int back = 0, kept = 0, more = 0;
+            for (ulong seed = 1; seed <= 10; seed++)
+            {
+                var clock = new FakeClock();
+                GameSession g = Repo.Session(seed, clock);
+                var bot = new Bot(g, clock);
+                for (int d = 0; d < 40; d++)
+                {
+                    bot.PlayDay();
+                    foreach (Loan l in g.Ledger.Loans.Values) Assert.GreaterOrEqual(l.DueDay, g.Ledger.Day, "an overdue pledge was forgotten");
+                    Assert.LessOrEqual(g.Ledger.Loans.Count, g.VaultCapacity);
+                }
+                Assert.AreEqual(g.Ledger.Stat("loans"), g.Ledger.Stat("loans_repaid") + g.Ledger.Stat("forfeited") + g.Ledger.Loans.Count);
+                back += (int)g.Ledger.Stat("loans_repaid"); kept += (int)g.Ledger.Stat("forfeited"); more += (int)g.Ledger.Stat("loans_extended");
+            }
+            TestContext.Progress.WriteLine($"pledges: {back} repaid, {more} extensions, {kept} kept");
+            Assert.Greater(back, kept);
+            Assert.Greater(kept, 0);
+            Assert.Greater(more, 0);
+        }
+
+        [Test]
+        public void RefusingMoreTimeKeepsThePledge()
+        {
+            for (ulong seed = 1; seed < 60; seed++)
+            {
+                var clock = new FakeClock();
+                GameSession g = Repo.Session(seed, clock);
+                var bot = new Bot(g, clock);
+                for (int d = 0; d < 12; d++)
+                {
+                    if (g.Local.Returns.Exists(r => r.WantsTime))
+                    {
+                        Encounter e;
+                        while ((e = g.NextCustomer()) != null && !e.WantsTime) { g.Decline(); g.ClearEncounter(); }
+                        g.Decline();
+                        Assert.AreEqual("kept", e.Result);
+                        Assert.IsTrue(g.Ledger.Items.ContainsKey(e.Uid));
+                        return;
+                    }
+                    bot.PlayDay();
+                }
+            }
+            Assert.Fail("nobody asked for more time");
+        }
+    }
+
+    public class WorkshopTests
+    {
+        private GameSession _g; private FakeClock _clock;
+        [SetUp]
+        public void SetUp()
+        {
+            _clock = new FakeClock();
+            _g = Repo.Session(3, _clock);
+            _g.Ledger.Cash = 5000;
+            _g.Ledger.Items["i"] = new OwnedItem { ProductId = "tablet_slate", Condition = 50, Rarity = "common", Authentic = true, Cost = 50, Defects = new List<string> { "dead_pixels", "water_damage" } };
+            _g.Ledger.Items["i"].Value = Ledger.ItemValue(_g.Cfg, _g.Cfg.Product("tablet_slate"), 50, "common", _g.Ledger.Items["i"].Defects);
+        }
+
+        private void Night() { while (_g.NextCustomer() != null) { _g.Decline(); _g.ClearEncounter(); } Assert.IsNull(_g.EndDay(out _)); }
+
+        [Test]
+        public void CleaningRaisesTheValueOnceAndTakesANight()
+        {
+            OwnedItem i = _g.Ledger.Items["i"];
+            long value = i.Value, cash = _g.Ledger.Cash;
+            _g.Display("i");
+            Assert.IsNull(Ledger.Restoration(_g.Cfg, _g.Ledger, i, "clean", out long cost, out long better));
+            Assert.IsNull(_g.RestoreItem("i", "clean"));
+            Assert.AreEqual(65, i.Condition);
+            Assert.AreEqual(better, i.Value);
+            Assert.Greater(i.Value - value, cost, "cleaning must pay");
+            Assert.AreEqual(cash - cost, _g.Ledger.Cash);
+            Assert.IsFalse(_g.IsDisplayed("i"));
+            Assert.AreEqual("at_bench", _g.Display("i"));
+            Assert.AreEqual("at_bench", _g.Scrap("i"));
+            Night();
+            Assert.AreEqual("already_cleaned", _g.RestoreItem("i", "clean"));
+            Assert.IsNull(_g.Display("i"));
+        }
+
+        [Test]
+        public void OnlyKnownDefectsCanBeRepairedAndTheBenchMustBeGoodEnough()
+        {
+            Assert.AreEqual("unknown_defect", _g.RestoreItem("i", "dead_pixels"), "nobody has found it yet");
+            _g.Local.FreeInspections = 1;
+            Assert.IsNull(_g.Appraise("i"));
+            Assert.AreEqual("bench_too_low", _g.RestoreItem("i", "dead_pixels"));
+            _g.Ledger.Upgrades["bench"] = 1;
+            Assert.IsNull(_g.RestoreItem("i", "dead_pixels"));
+            CollectionAssert.AreEqual(new[] { "water_damage" }, _g.Knowledge("i").KnownDefects());
+            CollectionAssert.AreEqual(new[] { "water_damage" }, _g.Ledger.Items["i"].Defects);
+        }
+
+        [Test]
+        public void TheBenchHasLimitedRoom()
+        {
+            for (int n = 0; n < 2; n++) _g.Ledger.Items["x" + n] = new OwnedItem { ProductId = "harmonica", Condition = 40, Rarity = "common", Authentic = true, Value = 30, Cost = 10 };
+            Assert.IsNull(_g.RestoreItem("x0", "clean"));
+            Assert.AreEqual("bench_full", _g.RestoreItem("x1", "clean"));
+        }
+
+        [Test]
+        public void APriceTagIsACeilingAndABargainSellsAtOnce()
+        {
+            int Sold(double ratio, out double average)
+            {
+                int atTag = 0, buyers = 0; double sum = 0;
+                for (ulong seed = 1; seed <= 400; seed++)
+                {
+                    GameSession g = Repo.Session(seed);
+                    g.Ledger.Items["t"] = new OwnedItem { ProductId = "watch_field", Condition = 80, Rarity = "common", Authentic = true, Value = 200, Cost = 100 };
+                    g.Display("t");
+                    long tag = (long)(200 * ratio);
+                    Assert.IsNull(g.SetTag("t", tag));
+                    Encounter e = g.NextCustomer();
+                    if (e.Kind != EncounterKind.CustomerBuys) continue;
+                    buyers++; sum += e.Negotiation.CustomerPrice;
+                    Assert.LessOrEqual(e.Negotiation.CustomerPrice, tag);
+                    if (e.AtTag) { atTag++; Assert.AreEqual(tag, e.Negotiation.CustomerPrice); }
+                }
+                average = sum / buyers;
+                TestContext.Progress.WriteLine($"tag {ratio:0.00}: {buyers} buyers of 400, {atTag} take it at once, first offer {average:0}");
+                return buyers;
+            }
+            int cheap = Sold(0.8, out _), fair = Sold(1.0, out _), dear = Sold(1.5, out _);
+            Assert.Greater(cheap, fair);
+            Assert.Greater(fair, dear);
+            Assert.AreEqual("not_displayed", _g.SetTag("i", 10));
+        }
+    }
+
+    public class LongGameTests
+    {
+        [Test]
+        public void TheFirstItemCanAlwaysBeExamined()
+        {
+            for (ulong seed = 0; seed < 3000; seed++)
+            {
+                GameSession g = Repo.Session(seed * 7919 + 13);
+                Encounter e = g.NextCustomer();
+                Assert.IsTrue(e.Item.Authentic);
+                Assert.IsTrue(g.Cfg.Product(e.Item.ProductId).Checks.Any(c => g.CheckBlocked(e.Uid, c) == null), e.Item.ProductId);
+            }
+        }
+
+        [Test]
+        public void OrdersBringTheRightCustomerWhoPaysMore()
+        {
+            double ordered = 0, normal = 0; int n = 0, m = 0;
+            for (ulong seed = 1; seed <= 300; seed++)
+            {
+                GameSession g = Repo.Session(seed);
+                g.Ledger.Items["w"] = new OwnedItem { ProductId = "watch_field", Condition = 80, Rarity = "common", Authentic = true, Value = 200, Cost = 100 };
+                if (seed % 2 == 0) { g.Local.Orders.Add(new WantedOrder { Customer = "c02", ProductId = "watch_field", DueDay = 4 }); } else g.Display("w");
+                Encounter e = g.NextCustomer();
+                if (e.Kind != EncounterKind.CustomerBuys) continue;
+                if (e.Ordered) { Assert.AreEqual("c02", e.CustomerId); Assert.IsEmpty(g.Local.Orders); ordered += e.Negotiation.Reserve; n++; }
+                else { normal += e.Negotiation.Reserve; m++; }
+            }
+            Assert.Greater(ordered / n, normal / m * 1.1);
+        }
+
+        [Test]
+        public void TheWeeklyEventPaysEachStepOnce()
+        {
+            GameConfig cfg = Repo.Config();
+            long monday = 1767571200; // 2026-01-05
+            Assert.AreEqual(Ledger.Week(monday - 1) + 1, Ledger.Week(monday));
+            while (Ledger.EventFor(cfg, Ledger.Week(monday)).Stat != "loans") monday += 7 * 86400;
+            LedgerState s = LedgerState.New(cfg);
+            Ledger.Apply(cfg, s, new Op { Type = "nothing", Ts = monday });
+            EventConfig e = Ledger.EventFor(cfg, s.Event.Week);
+            Assert.AreEqual("not_completed", Ledger.Apply(cfg, s, new Op { Type = OpType.EventClaimed, Ref = "0", Ts = monday }));
+            s.Event.Progress = e.Tiers[0].Target;
+            long gems = s.Gems;
+            Assert.IsNull(Ledger.Apply(cfg, s, new Op { Type = OpType.EventClaimed, Ref = "0", Ts = monday }));
+            Assert.AreEqual(gems + e.Tiers[0].Gems, s.Gems);
+            Assert.AreEqual("already_claimed", Ledger.Apply(cfg, s, new Op { Type = OpType.EventClaimed, Ref = "0", Ts = monday }));
+            foreach (string bad in new[] { null, "", "-1", "9", "x", "99999999999999" }) Assert.AreEqual("unknown_event", Ledger.Apply(cfg, s, new Op { Type = OpType.EventClaimed, Ref = bad, Ts = monday }));
+            Ledger.Apply(cfg, s, new Op { Type = "nothing", Ts = monday + 7 * 86400 });
+            Assert.AreEqual(0, s.Event.Progress);
+        }
+
+        [Test]
+        public void ANewTownKeepsWhatWasPaidForAndAddsABonus()
+        {
+            var clock = new FakeClock();
+            GameSession g = Repo.Session(5, clock);
+            var bot = new Bot(g, clock);
+            for (int d = 0; d < 8; d++) bot.PlayDay();
+            Assert.AreEqual("level_too_low", g.OpenBranch());
+            g.Ledger.Level = 20; g.Ledger.Xp = 40000; g.Ledger.Entitlements.Add("no_ads"); g.Ledger.Purchases.Add("no_ads");
+            long gems = g.Ledger.Gems; int tools = g.Ledger.Tools.Count, collected = g.Ledger.Collection.Count, before = GameSession.CustomersPerDay(g.Cfg, LedgerState.New(g.Cfg));
+            Assert.IsNull(g.OpenBranch());
+            Assert.AreEqual(1, g.Ledger.Level);
+            Assert.AreEqual(2000, g.Ledger.Cash);
+            Assert.AreEqual(gems + 100, g.Ledger.Gems);
+            Assert.AreEqual(tools, g.Ledger.Tools.Count);
+            Assert.AreEqual(collected, g.Ledger.Collection.Count);
+            Assert.IsTrue(g.Ledger.Has("no_ads"));
+            Assert.AreEqual(before + 1, g.Local.CustomersLeft);
+            Assert.IsEmpty(g.Ledger.Items); Assert.IsEmpty(g.Local.Displayed);
+            for (int d = 0; d < 5; d++) bot.PlayDay();
+        }
+
+        [Test]
+        public void SavesFromTheFirstReleaseStillLoad()
+        {
+            var clock = new FakeClock();
+            GameSession g = Repo.Session(4, clock);
+            new Bot(g, clock) { Lends = false, Repairs = false }.PlayDay();
+            var old = Newtonsoft.Json.Linq.JObject.Parse(Json.Write(g.Save));
+            foreach (string key in new[] { "loans", "collection", "event", "branch" }) ((Newtonsoft.Json.Linq.JObject)old["ledger"]).Remove(key);
+            foreach (string key in new[] { "returns", "orders", "loan_explained" }) ((Newtonsoft.Json.Linq.JObject)old["local"]).Remove(key);
+            foreach (Newtonsoft.Json.Linq.JProperty i in old["ledger"]["items"]) { ((Newtonsoft.Json.Linq.JObject)i.Value).Remove("ready_day"); ((Newtonsoft.Json.Linq.JObject)i.Value).Remove("cleaned"); }
+            var again = new GameSession(g.Cfg, Json.Read<SaveData>(old.ToString()), clock);
+            var bot = new Bot(again, clock);
+            for (int d = 0; d < 10; d++) bot.PlayDay();
+            Assert.Greater(again.Ledger.Stat("loans"), 0);
         }
     }
 

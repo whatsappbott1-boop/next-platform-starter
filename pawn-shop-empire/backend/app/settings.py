@@ -28,6 +28,15 @@ class Settings(BaseSettings):
     apple_root_cert_file: str = ""  # Apple Root CA - G3
     apple_allow_sandbox: bool = True  # App Review buys through the sandbox
 
+    # Sign-in with Google and Apple. A provider is offered only when all its values are set.
+    public_url: str = ""
+    google_client_id: str = ""
+    google_client_secret: str = ""
+    apple_service_id: str = ""
+    apple_team_id: str = ""
+    apple_sign_in_key_id: str = ""
+    apple_sign_in_key_file: str = ""
+
     offline_grace_days: int = 30
     config_grace_days: int = 14
     analytics_retention_days: int = 400

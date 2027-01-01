@@ -24,7 +24,7 @@ namespace PawnShopEmpire.Core.Tests
         public readonly GameSession G;
         private readonly FakeClock _clock;
         public int SecondsPerAction = 6;
-        public bool ClaimRewards = true, Inspects = true;
+        public bool ClaimRewards = true, Inspects = true, Lends = true, Repairs = true;
         public long EstimatedSeconds;
 
         public Bot(GameSession g, FakeClock clock) { G = g; _clock = clock; }
@@ -39,7 +39,13 @@ namespace PawnShopEmpire.Core.Tests
                 Encounter e = G.NextCustomer();
                 if (e == null) break;
                 Tick(8);
-                if (e.Kind == EncounterKind.CustomerSells) Buy(e); else SellTo(e);
+                switch (e.Kind)
+                {
+                    case EncounterKind.CustomerReturns: Tick(SecondsPerAction); G.AcceptPrice(); break;
+                    case EncounterKind.CustomerBuys: SellTo(e); break;
+                    case EncounterKind.CustomerPawns when !Lends: G.Decline(); break;
+                    default: Buy(e); break;
+                }
                 Tick(4);
                 G.ClearEncounter();
                 Stock();
@@ -62,9 +68,9 @@ namespace PawnShopEmpire.Core.Tests
             if (suspicious == 1 && genuine == 0) { G.Decline(); return; }
             foreach (string d in G.ArguableDefects()) { Tick(SecondsPerAction); G.ArgueDefect(d); }
             G.Estimate(e.Uid, out long low, out long high);
-            long mid = (low + high) / 2, max = MathUtil.MulBp(mid, 7800), spendable = G.Ledger.Cash;
-            if (G.StorageFull) { G.Decline(); return; }
-            long offer = MathUtil.MulBp(mid, 4800);
+            long mid = (low + high) / 2, max = MathUtil.MulBp(mid, e.Kind == EncounterKind.CustomerPawns ? 6500 : 7800), spendable = G.Ledger.Cash;
+            if (e.Kind == EncounterKind.CustomerSells && G.StorageFull) { G.Decline(); return; }
+            long offer = MathUtil.MulBp(mid, e.Kind == EncounterKind.CustomerPawns ? 4200 : 4800);
             while (!e.Finished)
             {
                 Tick(SecondsPerAction);
@@ -101,9 +107,18 @@ namespace PawnShopEmpire.Core.Tests
             {
                 if (G.IsDisplayed(uid)) continue;
                 if (Inspects) foreach (string c in G.Cfg.Product(G.Ledger.Items[uid].ProductId).Checks) if (G.CheckBlocked(uid, c) == null) G.Inspect(uid, c);
+                if (G.AtBench(uid)) continue;
                 if (G.Knowledge(uid).Clues.FindAll(x => x.Kind == ClueKind.Suspicious).Count >= 2) { G.Scrap(uid); continue; }
+                if (Repairs && Restore(uid)) continue;
                 if (G.Display(uid) == "display_full") break;
             }
+        }
+
+        private bool Restore(string uid)
+        {
+            foreach (string d in G.Knowledge(uid).KnownDefects())
+                if (Ledger.Restoration(G.Cfg, G.Ledger, G.Item(uid), d, out long cost, out _) == null && G.Ledger.Cash > cost * 4 && G.RestoreItem(uid, d) == null) { Tick(SecondsPerAction); return true; }
+            return Ledger.Restoration(G.Cfg, G.Ledger, G.Item(uid), "clean", out long clean, out _) == null && G.Ledger.Cash > clean * 4 && G.RestoreItem(uid, "clean") == null;
         }
 
         private void Invest()
@@ -120,6 +135,7 @@ namespace PawnShopEmpire.Core.Tests
         {
             if (G.DailyAvailable) G.ClaimDaily();
             foreach (MissionConfig m in G.Missions) if (!G.MissionClaimed(m) && G.MissionProgress(m) >= m.Target) G.ClaimMission(m.Id);
+            for (int i = 0; i < G.Event.Tiers.Length; i++) if (!G.EventClaimed(i) && G.EventProgress >= G.Event.Tiers[i].Target) G.ClaimEvent(i);
             foreach (AchievementConfig a in G.Cfg.Achievements) if (!G.Ledger.Achievements.Contains(a.Id) && G.Ledger.Stat(a.Stat) >= a.Target) G.ClaimAchievement(a.Id);
         }
     }

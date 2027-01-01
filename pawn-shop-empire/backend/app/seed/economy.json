@@ -402,19 +402,19 @@
     "finish_uv": {"tool": "uv_lamp", "authenticity": true, "defects": true}
   },
   "defects": {
-    "deep_scratches": {"check": "surface", "penalty_bp": 900},
-    "dead_pixels": {"check": "screen", "penalty_bp": 1800},
-    "rattle": {"check": "sound", "penalty_bp": 1500},
-    "loose_joint": {"check": "joints", "penalty_bp": 1400},
-    "lens_fungus": {"check": "lens", "penalty_bp": 2500},
-    "worn_battery": {"check": "battery", "penalty_bp": 1500},
-    "water_damage": {"check": "board", "penalty_bp": 3000},
-    "replaced_movement": {"check": "movement", "penalty_bp": 2500},
-    "cleaned_edge": {"check": "edge", "penalty_bp": 2200},
-    "fracture_filled": {"check": "gem_uv", "penalty_bp": 3000},
-    "trimmed_card": {"check": "card_uv", "penalty_bp": 3500},
-    "hidden_restoration": {"check": "patina_uv", "penalty_bp": 2500},
-    "refinished": {"check": "finish_uv", "penalty_bp": 2200}
+    "deep_scratches": {"check": "surface", "penalty_bp": 900, "repair_bench": 1, "repair_bp": 4500},
+    "dead_pixels": {"check": "screen", "penalty_bp": 1800, "repair_bench": 1, "repair_bp": 5500},
+    "rattle": {"check": "sound", "penalty_bp": 1500, "repair_bench": 1, "repair_bp": 5000},
+    "loose_joint": {"check": "joints", "penalty_bp": 1400, "repair_bench": 1, "repair_bp": 4500},
+    "lens_fungus": {"check": "lens", "penalty_bp": 2500, "repair_bench": 2, "repair_bp": 5500},
+    "worn_battery": {"check": "battery", "penalty_bp": 1500, "repair_bench": 1, "repair_bp": 5000},
+    "water_damage": {"check": "board", "penalty_bp": 3000, "repair_bench": 3, "repair_bp": 6000},
+    "replaced_movement": {"check": "movement", "penalty_bp": 2500, "repair_bench": 0, "repair_bp": 0},
+    "cleaned_edge": {"check": "edge", "penalty_bp": 2200, "repair_bench": 0, "repair_bp": 0},
+    "fracture_filled": {"check": "gem_uv", "penalty_bp": 3000, "repair_bench": 0, "repair_bp": 0},
+    "trimmed_card": {"check": "card_uv", "penalty_bp": 3500, "repair_bench": 0, "repair_bp": 0},
+    "hidden_restoration": {"check": "patina_uv", "penalty_bp": 2500, "repair_bench": 0, "repair_bp": 0},
+    "refinished": {"check": "finish_uv", "penalty_bp": 2200, "repair_bench": 0, "repair_bp": 0}
   },
   "defect_chance_bp": 3200,
   "tools": [
@@ -431,7 +431,8 @@
     {"id": "bench", "min_levels": [2, 4, 7, 10, 14], "costs": [700, 2200, 6500, 17000, 45000], "values": [0, 1, 2, 3, 4, 5]},
     {"id": "signage", "min_levels": [2, 5, 8, 12, 16], "costs": [800, 2600, 8000, 21000, 55000], "values": [0, 1, 2, 3, 4, 5]},
     {"id": "lounge", "min_levels": [3, 6, 10, 15], "costs": [1000, 3800, 14000, 40000], "values": [0, 1, 2, 3, 4]},
-    {"id": "market_guide", "min_levels": [2, 4, 7, 11, 16], "costs": [500, 1800, 6000, 18000, 50000], "values": [0, 1, 2, 3, 4, 5]}
+    {"id": "market_guide", "min_levels": [2, 4, 7, 11, 16], "costs": [500, 1800, 6000, 18000, 50000], "values": [0, 1, 2, 3, 4, 5]},
+    {"id": "vault", "min_levels": [1, 3, 6, 9, 13], "costs": [350, 1100, 3400, 9000, 26000], "values": [2, 3, 5, 7, 10, 14]}
   ],
   "day": {"customers_base": 7, "customers_per_signage": 1, "rent_base": 25, "rent_per_level": 18, "bailout_threshold": 120, "bailout_cash": 400},
   "personalities": [
@@ -444,7 +445,8 @@
       "patience": [4, 6],
       "concession_bp": 4500,
       "insult_bp": 5500,
-      "fake_mult_bp": 7000
+      "fake_mult_bp": 7000,
+      "return_bp": 8600
     },
     {
       "id": "desperate",
@@ -455,7 +457,8 @@
       "patience": [4, 6],
       "concession_bp": 5500,
       "insult_bp": 4000,
-      "fake_mult_bp": 9000
+      "fake_mult_bp": 9000,
+      "return_bp": 6400
     },
     {
       "id": "stubborn",
@@ -466,7 +469,8 @@
       "patience": [4, 5],
       "concession_bp": 2200,
       "insult_bp": 7000,
-      "fake_mult_bp": 8000
+      "fake_mult_bp": 8000,
+      "return_bp": 8200
     },
     {
       "id": "savvy",
@@ -477,7 +481,8 @@
       "patience": [4, 6],
       "concession_bp": 3000,
       "insult_bp": 6500,
-      "fake_mult_bp": 6000
+      "fake_mult_bp": 6000,
+      "return_bp": 8400
     },
     {
       "id": "impatient",
@@ -488,7 +493,8 @@
       "patience": [2, 3],
       "concession_bp": 6000,
       "insult_bp": 6000,
-      "fake_mult_bp": 9000
+      "fake_mult_bp": 9000,
+      "return_bp": 7200
     },
     {
       "id": "collector",
@@ -499,7 +505,8 @@
       "patience": [5, 7],
       "concession_bp": 3500,
       "insult_bp": 6000,
-      "fake_mult_bp": 4000
+      "fake_mult_bp": 4000,
+      "return_bp": 9200
     },
     {
       "id": "shady",
@@ -510,7 +517,8 @@
       "patience": [3, 4],
       "concession_bp": 5000,
       "insult_bp": 4500,
-      "fake_mult_bp": 36000
+      "fake_mult_bp": 36000,
+      "return_bp": 4200
     }
   ],
   "customers": [
@@ -527,7 +535,7 @@
   ],
   "negotiation": {
     "min_buy_bp": 3300,
-    "max_sell_bp": 17500,
+    "max_sell_bp": 21000,
     "tactic_defect_bp": 6000,
     "smalltalk_patience": 1,
     "walkaway_success_bp": 4500,
@@ -552,6 +560,8 @@
     "thresholds": [0, 120, 310, 600, 1020, 1580, 2310, 3220, 4340, 5700, 7310, 9200, 11380, 13880, 16730, 19940, 23540, 27540, 31970, 36860],
     "buy": 8,
     "sell": 12,
+    "loan": 9,
+    "restore": 6,
     "fake_called": 20,
     "upgrade": 25,
     "boost_bp": 15000,
@@ -570,7 +580,10 @@
       {"id": "buy_jewelry", "stat": "bought_jewelry", "target": 2, "cash": 200, "gems": 1},
       {"id": "buy_electronics", "stat": "bought_electronics", "target": 2, "cash": 150, "gems": 1},
       {"id": "sell_antiques", "stat": "sold_antiques", "target": 1, "cash": 200, "gems": 1},
-      {"id": "find_defects", "stat": "defects_found", "target": 3, "cash": 200, "gems": 1}
+      {"id": "find_defects", "stat": "defects_found", "target": 3, "cash": 200, "gems": 1},
+      {"id": "give_loans", "stat": "loans", "target": 2, "cash": 200, "gems": 1},
+      {"id": "loans_back", "stat": "loans_repaid", "target": 1, "cash": 200, "gems": 1},
+      {"id": "restore_items", "stat": "restored", "target": 2, "cash": 150, "gems": 1}
     ],
     "level_cash_bp": 2500
   },
@@ -590,7 +603,15 @@
     {"id": "rare_find", "stat": "bought_rare", "target": 1, "gems": 4},
     {"id": "legendary_find", "stat": "bought_legendary", "target": 1, "gems": 25},
     {"id": "days_30", "stat": "days", "target": 30, "gems": 10},
-    {"id": "renovator", "stat": "upgrades", "target": 10, "gems": 10}
+    {"id": "renovator", "stat": "upgrades", "target": 10, "gems": 10},
+    {"id": "first_loan", "stat": "loans", "target": 1, "gems": 2},
+    {"id": "lender_50", "stat": "loans", "target": 50, "gems": 10},
+    {"id": "interest_5k", "stat": "interest", "target": 5000, "gems": 15},
+    {"id": "restorer_25", "stat": "restored", "target": 25, "gems": 8},
+    {"id": "collection_12", "stat": "collected", "target": 12, "gems": 5},
+    {"id": "collection_24", "stat": "collected", "target": 24, "gems": 12},
+    {"id": "collection_all", "stat": "collected", "target": 37, "gems": 40},
+    {"id": "new_town", "stat": "branches", "target": 1, "gems": 50}
   ],
   "daily_rewards": [
     {"cash": 150, "gems": 1},
@@ -621,5 +642,39 @@
     {"id": "no_ads", "kind": "non_consumable", "usd": 4.99, "cash": 0, "gems": 0, "once": true, "entitlement": "no_ads"},
     {"id": "welcome_bundle", "kind": "consumable", "usd": 2.99, "cash": 6000, "gems": 220, "once": true, "entitlement": null}
   ],
+  "loans": {
+    "from_day": 2,
+    "chance_bp": 3000,
+    "term_days": 3,
+    "max_extensions": 2,
+    "extend_bp": 2200,
+    "max_bp": 10000,
+    "ask_bp": 8200,
+    "reserve_bp": 8800,
+    "safe_bp": 5500,
+    "risk_bp": 14000,
+    "fake_return_bp": 1500,
+    "rates": [
+      {"bp": 1000, "amount_bp": 9000, "return_bp": 600},
+      {"bp": 2000, "amount_bp": 10000, "return_bp": 0},
+      {"bp": 3000, "amount_bp": 11500, "return_bp": -1500}
+    ]
+  },
+  "restore": {"clean_points": 15, "clean_cap": 85, "clean_bp": 4000, "slots": [1, 2, 2, 3, 3, 4]},
+  "events": {
+    "category_weight_bp": 20000,
+    "pool": [
+      {"id": "jewelry_week", "category": "jewelry", "stat": "sold_jewelry", "trend_bp": 1200, "tiers": [{"target": 3, "cash": 200, "gems": 2}, {"target": 8, "cash": 400, "gems": 4}, {"target": 16, "cash": 800, "gems": 8}]},
+      {"id": "loan_week", "stat": "loans", "trend_bp": 0, "tiers": [{"target": 3, "cash": 200, "gems": 2}, {"target": 7, "cash": 400, "gems": 4}, {"target": 14, "cash": 800, "gems": 8}]},
+      {"id": "electronics_week", "category": "electronics", "stat": "sold_electronics", "trend_bp": 1200, "tiers": [{"target": 3, "cash": 200, "gems": 2}, {"target": 8, "cash": 400, "gems": 4}, {"target": 16, "cash": 800, "gems": 8}]},
+      {"id": "antiques_week", "category": "antiques", "stat": "sold_antiques", "trend_bp": 1200, "tiers": [{"target": 3, "cash": 200, "gems": 2}, {"target": 8, "cash": 400, "gems": 4}, {"target": 16, "cash": 800, "gems": 8}]},
+      {"id": "repair_week", "stat": "restored", "trend_bp": 0, "tiers": [{"target": 3, "cash": 200, "gems": 2}, {"target": 7, "cash": 400, "gems": 4}, {"target": 14, "cash": 800, "gems": 8}]},
+      {"id": "music_week", "category": "music", "stat": "sold_music", "trend_bp": 1200, "tiers": [{"target": 2, "cash": 200, "gems": 2}, {"target": 6, "cash": 400, "gems": 4}, {"target": 12, "cash": 800, "gems": 8}]},
+      {"id": "collectors_week", "category": "collectibles", "stat": "sold_collectibles", "trend_bp": 1200, "tiers": [{"target": 3, "cash": 200, "gems": 2}, {"target": 8, "cash": 400, "gems": 4}, {"target": 16, "cash": 800, "gems": 8}]}
+    ]
+  },
+  "branch": {"min_level": 20, "max": 5, "gems": 100, "xp_bp": 1000, "customers": 1, "cash_bp": 10000},
+  "orders": {"max": 2, "chance_bp": 4000, "days": 4, "bonus_bp": 2500, "visit_bp": 4500},
+  "tags": {"min_bp": 5000, "max_bp": 16000, "take_bp": 6000, "anchor_bp": 2500},
   "limits": {"min_seconds_per_deal": 6, "deal_burst": 40, "max_ops_per_sync": 500}
 }

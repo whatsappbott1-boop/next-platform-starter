@@ -227,3 +227,28 @@ async def test_legal_pages_need_the_operator_and_then_speak_three_languages(clie
         assert (await client.get("/app-ads.txt")).text == "google.com, pub-123, DIRECT, f08c47fec0942fa0\n"
     finally:
         legal.page.cache_clear()
+
+
+async def test_loans_and_repairs_survive_the_database(client, make_player, cfg):
+    p = await make_player()
+    pledge = {"product_id": "phone_basic", "condition": 50, "rarity": "common", "authentic": True, "defects": ["dead_pixels"], "price": 40}
+    r = await p.sync(p.op("loan_given", uid="p", ref="c03", rate=2000, **pledge), p.met(), p.buy("a", condition=50, price=70), p.met(), p.op("item_restored", uid="a", ref="clean"), p.met("declined"), p.op("day_ended"))
+    assert [x["status"] for x in r["results"]] == ["applied"] * 7, r["results"]
+    state = (await client.get("/v1/save", headers=p.headers)).json()["state"]
+    assert state == r["state"]
+    assert state["loans"]["p"] == {"item": {**{k: pledge[k] for k in ("product_id", "condition", "rarity", "authentic", "defects")}, "value": state["loans"]["p"]["item"]["value"], "cost": 40, "ready_day": 0, "cleaned": False},
+                                   "principal": 40, "rate_bp": 2000, "due_day": 1 + cfg["loans"]["term_days"], "extensions": 0, "customer": "c03"}
+    assert (state["items"]["a"]["condition"], state["items"]["a"]["cleaned"], state["items"]["a"]["ready_day"]) == (65, True, 2)
+    for _ in range(3):
+        r = await p.sync(p.met("declined"), p.met("declined"), p.met("declined"), p.op("day_ended"))
+    cash = r["state"]["cash"]
+    r = await p.sync(p.op("loan_repaid", uid="p", ref="c03"), p.met(), p.op("loan_repaid", uid="p", ref="c03"))
+    assert [x["status"] for x in r["results"]] == ["applied", "applied", "rejected"]
+    assert r["state"]["cash"] == cash + 48 and r["state"]["loans"] == {}
+
+
+async def test_lending_needs_a_customer_too(client, make_player):
+    p = await make_player()
+    loan = lambda uid: p.op("loan_given", uid=uid, ref="c01", rate=2000, product_id="phone_basic", condition=80, rarity="common", authentic=True, defects=[], price=60)  # noqa: E731
+    r = await p.sync(loan("a"), loan("b"))
+    assert [x.get("error") for x in r["results"]] == [None, "deal_without_customer"]

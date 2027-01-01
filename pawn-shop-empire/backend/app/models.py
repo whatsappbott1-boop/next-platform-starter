@@ -34,6 +34,17 @@ class UserDevice(Base):
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
+class UserIdentity(Base):
+    """A Google or Apple account that leads to this save. Only a hash of the provider's id is kept, no name or email."""
+
+    __tablename__ = "user_identities"
+    provider: Mapped[str] = mapped_column(String(16), primary_key=True)
+    subject_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[uuid.UUID] = _user_fk(index=True)
+    refresh_token: Mapped[str] = mapped_column(Text, server_default="", comment="Apple only, to withdraw access when the account is deleted")
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
 class RefreshToken(Base):
     __tablename__ = "refresh_tokens"
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
@@ -70,7 +81,7 @@ class PlayerProgress(Base):
     xp: Mapped[int]
     reputation: Mapped[int] = mapped_column(Integer)
     day: Mapped[int] = mapped_column(Integer)
-    # Remaining reducer fields: upgrades, tools, stats, today, achievements, daily, entitlements, purchases, clocks.
+    # Remaining reducer fields: upgrades, tools, stats, today, event, loans, collection, branch, achievements, daily, entitlements, purchases, clocks.
     details: Mapped[dict[str, Any]]
 
 
@@ -85,6 +96,8 @@ class PlayerInventory(Base):
     defects: Mapped[list[Any]]
     value: Mapped[int]
     cost: Mapped[int]
+    ready_day: Mapped[int] = mapped_column(Integer, server_default="0")
+    cleaned: Mapped[bool] = mapped_column(Boolean, server_default="false")
     position: Mapped[int] = mapped_column(Integer)
 
 

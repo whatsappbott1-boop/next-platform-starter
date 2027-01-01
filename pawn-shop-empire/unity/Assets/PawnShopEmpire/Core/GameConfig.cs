@@ -36,7 +36,8 @@ namespace PawnShopEmpire.Core
     }
 
     public sealed class CheckConfig { public string Tool; public bool Authenticity; public bool Defects; }
-    public sealed class DefectConfig { public string Check; public int PenaltyBp; }
+    /// <summary>RepairBench is the bench level a repair needs; 0 means it cannot be repaired. RepairBp is the cost as a share of the value won back.</summary>
+    public sealed class DefectConfig { public string Check; public int PenaltyBp; public int RepairBench; public int RepairBp; }
     public sealed class ToolConfig { public string Id; public long Cost; public int MinLevel; public int AccuracyBp; }
     public sealed class InspectionConfig { public int BenchAccuracyBonusBp; public int MaxAccuracyBp; public int FalseAlarmBp; public long ExpertGemCost; }
     public sealed class UpgradeConfig { public string Id; public int[] MinLevels; public long[] Costs; public int[] Values; }
@@ -51,6 +52,8 @@ namespace PawnShopEmpire.Core
     {
         public string Id; public int[] AskBp; public int[] ReserveBp; public int[] BuyMaxBp; public int[] OpenBp;
         public int[] Patience; public int ConcessionBp; public int InsultBp; public int FakeMultBp;
+        /// <summary>How likely this kind of person is to come back for a pledge.</summary>
+        public int ReturnBp;
     }
 
     public sealed class CustomerConfig { public string Id; public string Name; public string Gender; public string Personality; public string[] Likes; }
@@ -67,7 +70,7 @@ namespace PawnShopEmpire.Core
         public int Max; public int RarityBonusBpPer100; public int FakeFineBp;
     }
 
-    public sealed class XpConfig { public long[] Thresholds; public long Buy; public long Sell; public long FakeCalled; public long Upgrade; public int BoostBp; public int BoostMinutes; }
+    public sealed class XpConfig { public long[] Thresholds; public long Buy; public long Sell; public long Loan; public long Restore; public long FakeCalled; public long Upgrade; public int BoostBp; public int BoostMinutes; }
     public sealed class RewardConfig { public long Cash; public long Gems; }
     public sealed class LevelRewardConfig { public long Gems; public Dictionary<string, RewardConfig> Milestones; }
     public sealed class MissionConfig { public string Id; public string Stat; public long Target; public long Cash; public long Gems; }
@@ -78,6 +81,24 @@ namespace PawnShopEmpire.Core
     public sealed class InterstitialConfig { public bool Enabled; public int MinIntervalSeconds; public int DailyCap; public int MinShopDay; public int MinLevel; }
     public sealed class AdsConfig { public Dictionary<string, RewardedAdConfig> Rewarded; public InterstitialConfig Interstitial; public string[] RequireSsv; }
     public sealed class IapConfig { public string Id; public string Kind; public double Usd; public long Cash; public long Gems; public bool Once; public string Entitlement; }
+    public sealed class LoanRateConfig { public int Bp; public int AmountBp; public int ReturnBp; }
+
+    /// <summary>Pawn loans: cash against a pledge, paid back with interest, or the pledge stays in the shop.</summary>
+    public sealed class LoansConfig
+    {
+        public int FromDay; public int ChanceBp; public int TermDays; public int MaxExtensions; public int ExtendBp; public int MaxBp;
+        /// <summary>Customers ask for less than a sale would bring, and overlending makes them less likely to return.</summary>
+        public int AskBp; public int ReserveBp; public int SafeBp; public int RiskBp; public int FakeReturnBp;
+        public LoanRateConfig[] Rates;
+    }
+
+    public sealed class RestoreConfig { public int CleanPoints; public int CleanCap; public int CleanBp; public int[] Slots; }
+    public sealed class EventTierConfig { public long Target; public long Cash; public long Gems; }
+    public sealed class EventConfig { public string Id; public string Category; public string Stat; public int TrendBp; public EventTierConfig[] Tiers; }
+    public sealed class EventsConfig { public int CategoryWeightBp; public EventConfig[] Pool; }
+    public sealed class BranchConfig { public int MinLevel; public int Max; public long Gems; public int XpBp; public int Customers; public int CashBp; }
+    public sealed class OrdersConfig { public int Max; public int ChanceBp; public int Days; public int BonusBp; public int VisitBp; }
+    public sealed class TagsConfig { public int MinBp; public int MaxBp; public int TakeBp; public int AnchorBp; }
     public sealed class LimitsConfig { public int MinSecondsPerDeal; public int DealBurst; public int MaxOpsPerSync; }
 
     /// <summary>Every balancing number in the game. The bundled copy ships in Resources; the backend can replace it at runtime.</summary>
@@ -94,6 +115,7 @@ namespace PawnShopEmpire.Core
         public ReputationConfig Reputation; public XpConfig Xp; public LevelRewardConfig LevelRewards; public MissionsConfig Missions;
         public AchievementConfig[] Achievements; public RewardConfig[] DailyRewards; public GemExchangeConfig[] GemExchange;
         public AdsConfig Ads; public IapConfig[] Iap; public LimitsConfig Limits;
+        public LoansConfig Loans; public RestoreConfig Restore; public EventsConfig Events; public BranchConfig Branch; public OrdersConfig Orders; public TagsConfig Tags;
 
         [JsonIgnore] public int MaxLevel { get { return Xp.Thresholds.Length; } }
 
@@ -119,6 +141,11 @@ namespace PawnShopEmpire.Core
         {
             if (SchemaVersion != SupportedSchema) return "unsupported schema_version " + SchemaVersion;
             if (Start == null || Valuation == null || Xp == null || Negotiation == null || Day == null || Limits == null || Ads == null) return "missing section";
+            if (Loans?.Rates == null || Loans.Rates.Length == 0 || Loans.TermDays < 1) return "bad loans";
+            if (Restore?.Slots == null || Events?.Pool == null || Events.Pool.Length == 0 || Branch == null || Orders == null || Tags == null) return "missing section";
+            if (Upgrade("vault") == null || Upgrade("bench") == null || Restore.Slots.Length != Upgrade("bench").Values.Length) return "bad restore slots";
+            foreach (EventConfig e in Events.Pool)
+                if (e.Tiers == null || e.Tiers.Length == 0 || (e.Category != null && Array.IndexOf(Categories, e.Category) < 0)) return e.Id + ": bad event";
             if (Products == null || Products.Length == 0) return "no products";
             if (Xp.Thresholds == null || Xp.Thresholds.Length < 2 || Xp.Thresholds[0] != 0) return "bad xp thresholds";
             for (int i = 1; i < Xp.Thresholds.Length; i++) if (Xp.Thresholds[i] <= Xp.Thresholds[i - 1]) return "xp thresholds must increase";

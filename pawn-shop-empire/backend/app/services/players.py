@@ -15,6 +15,9 @@ from ..settings import Settings
 COLUMNS = {"cash", "gems", "level", "xp", "reputation", "day", "items"}
 MAX_CLOCK_SKEW = 300
 SSV_WAIT_SECONDS = 24 * 3600
+# Each of these needs a customer at the counter.
+DEALS = {"item_bought", "item_sold", "loan_given", "loan_repaid", "loan_extended"}
+DEAL_STATS = ("bought", "sold", "loans", "loans_repaid", "loans_extended")
 
 
 async def active_config(s: AsyncSession) -> GameConfiguration:
@@ -54,8 +57,8 @@ async def load(s: AsyncSession, user_id: uuid.UUID) -> dict:
     items = await s.scalars(select(PlayerInventory).where(PlayerInventory.user_id == user_id).order_by(PlayerInventory.position))
     state = json.loads(json.dumps(pro.details))
     state.update(cash=cur.cash, gems=cur.gems, level=pro.level, xp=pro.xp, reputation=pro.reputation, day=pro.day)
-    state["items"] = {i.uid: {"product_id": i.product_id, "condition": i.condition, "rarity": i.rarity, "authentic": i.authentic, "defects": list(i.defects), "value": i.value, "cost": i.cost} for i in items}
-    return state
+    state["items"] = {i.uid: {"product_id": i.product_id, "condition": i.condition, "rarity": i.rarity, "authentic": i.authentic, "defects": list(i.defects), "value": i.value, "cost": i.cost, "ready_day": i.ready_day, "cleaned": i.cleaned} for i in items}
+    return economy.upgrade_state(state)
 
 
 async def store(s: AsyncSession, user_id: uuid.UUID, state: dict) -> None:
@@ -63,13 +66,18 @@ async def store(s: AsyncSession, user_id: uuid.UUID, state: dict) -> None:
     cur.cash, cur.gems = state["cash"], state["gems"]
     pro = (await s.scalars(select(PlayerProgress).where(PlayerProgress.user_id == user_id))).one()
     pro.level, pro.xp, pro.reputation, pro.day, pro.details = state["level"], state["xp"], state["reputation"], state["day"], _details(state)
-    existing = set(await s.scalars(select(PlayerInventory.uid).where(PlayerInventory.user_id == user_id)))
-    gone = existing - state["items"].keys()
+    existing = {i.uid: i for i in await s.scalars(select(PlayerInventory).where(PlayerInventory.user_id == user_id))}
+    gone = existing.keys() - state["items"].keys()
     if gone:
         await s.execute(delete(PlayerInventory).where(PlayerInventory.user_id == user_id, PlayerInventory.uid.in_(gone)))
+    owned = state["stats"].get("bought", 0) + state["stats"].get("forfeited", 0)
     for position, (uid, item) in enumerate(state["items"].items()):
-        if uid not in existing:
-            s.add(PlayerInventory(user_id=user_id, uid=uid, position=state["stats"].get("bought", 0) * 100 + position, **item))
+        if row := existing.get(uid):
+            for k, v in item.items():
+                if getattr(row, k) != v:  # cleaned or repaired
+                    setattr(row, k, v)
+        else:
+            s.add(PlayerInventory(user_id=user_id, uid=uid, position=owned * 100 + position, **item))
     await s.flush()
 
 
@@ -83,7 +91,7 @@ def _guard(cfg: dict, state: dict, op: dict, anchor: int, now: int) -> str | Non
         allowed = (max(op["ts"], state["last_ts"]) - anchor) // cfg["limits"]["min_seconds_per_deal"] + cfg["limits"]["deal_burst"]
         if encounters >= allowed:
             return "too_fast"
-    if op["type"] in ("item_bought", "item_sold") and stats.get("bought", 0) + stats.get("sold", 0) > encounters:
+    if op["type"] in DEALS and sum(stats.get(k, 0) for k in DEAL_STATS) > encounters:
         return "deal_without_customer"
     return None
 
