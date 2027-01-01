@@ -131,6 +131,28 @@ function speak(pack: ContentPack, draft: Draft, deck: LineDeck): Record<string, 
   return lines;
 }
 
+const MONTH = (day: number) => new Date(day * 86_400_000).getUTCMonth();
+
+/** Lets some people give their answer in a roundabout way. Never touches what they claim. */
+function rephrase(pack: ContentPack, draft: Draft, day: number, lines: Record<string, Line>, deck: LineDeck, rng: Rng): Record<string, Line> {
+  return Object.fromEntries(
+    Object.entries(lines).map(([id, line]) => {
+      const way = pack.questions.find((question) => question.id === id)?.roundabout;
+      const answer = draft.answers[id];
+      if (!way || !answer || answer.line || day < way.fromDay || !rng.fork(id).chance(way.chance)) return [id, line];
+      const value = compute(way.value, { ...draft, vars: { ...draft.vars, claim: answer.claim } }, pack, rng);
+      if (typeof value !== 'number' && typeof value !== 'string') return [id, line];
+      if (way.sameMonth && MONTH(Number(value)) !== MONTH(Number(draft.world['today']))) return [id, line];
+      return [id, { text: deck.draw(`${id}.roundabout`, way.lines), params: { ...line.params, [way.param]: value } }];
+    }),
+  );
+}
+
+/** Whether an answer has to be worked out first. */
+export function isRoundabout(pack: ContentPack, question: string, line: Line): boolean {
+  return pack.questions.find(({ id }) => id === question)?.roundabout?.lines.includes(line.text) ?? false;
+}
+
 /** What the person does while answering. Decided after the evidence, which it can never change. */
 function showTells(pack: ContentPack, draft: Draft, day: number, activeRules: readonly string[], rng: Rng): Record<string, string> {
   if (day < pack.tells.firstDay) return {};
@@ -301,7 +323,7 @@ export function buildCase(pack: ContentPack, request: CaseRequest): GameCase {
       look: archetype.look,
       lookSeed: person.int(0, 0x7fffffff),
       greeting: { text: deck.draw(`hello.${archetype.id}`, archetype.greetings), params: {} },
-      answers: speak(pack, draft, deck),
+      answers: rephrase(pack, draft, day, speak(pack, draft, deck), deck, root.fork('phrasing')),
       tells: showTells(pack, draft, day, activeRules, script.fork('tells')),
     },
     event,

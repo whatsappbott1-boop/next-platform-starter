@@ -87,7 +87,7 @@ export const polarDe: Record<keyof typeof polarTr, string> = {
   'rule.pieces.hint': 'Zähle alles im Koffer einzeln und sieh dann aufs Ticket.',
   'polar.rule.name_mismatch.text': 'Der Name im Pass und der auf dem Ticket müssen genau gleich sein.',
   'polar.rule.name_mismatch.why': 'Im Pass und auf dem Ticket standen zwei verschiedene Personen.',
-  'polar.rule.story_mismatch.text': 'Das genannte Land muss zum Ticket passen, Grund und Dauer zum Formular. Der Pass darf aus einem anderen Land sein.',
+  'polar.rule.story_mismatch.text': 'Das genannte Land muss zum Ticket passen, Grund und Dauer zum Formular. Der Pass darf aus einem anderen Land sein. Bei einem Datum zählst du ab heute.',
   'polar.rule.story_mismatch.hint': 'Frag nach Abflugland, Grund und Dauer. Dann sieh auf Ticket und Formular.',
   'polar.rule.living_things.text': 'Jedes Tier im Koffer muss im Gesundheits\u00ADzeugnis stehen.',
 

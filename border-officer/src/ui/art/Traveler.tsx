@@ -1,6 +1,7 @@
-import { memo, type ReactNode } from 'react';
+import { memo, useEffect, useState, type ReactNode } from 'react';
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 
+import { useReducedMotion } from '../useReducedMotion';
 import { box, circle } from './shapes';
 
 /**
@@ -19,6 +20,14 @@ interface TravelerProps {
   /** 0 calm … 3 drenched. */
   readonly mood: number;
   readonly size: number;
+  /** Takes the place of the mood. */
+  readonly expression?: Expression | null;
+  /** Blinks and moves the lips. Portraits in lists stay still. */
+  readonly alive?: boolean;
+  /** What is being said. A change moves the lips for as long as it takes. */
+  readonly words?: string;
+  /** Looks away while talking. */
+  readonly shifty?: boolean;
 }
 
 const at = <T,>(list: readonly T[], seed: number, shift: number): T => list[(seed >>> shift) % list.length] as T;
@@ -319,23 +328,127 @@ function Prop({ id, main, second, hair }: { readonly id: string; readonly main: 
 /** Props that replace or cover the hair. */
 const HATS = new Set(['sunhat', 'toque', 'beret', 'tophat', 'fedora', 'moustache', 'beanie', 'furhood', 'beak']);
 
-function Face({ mood }: { readonly mood: number }) {
-  const gaze = mood === 1 ? 4 : 0;
-  const wide = mood === 3 ? 2 : 0;
-  const mouths: readonly ReactNode[] = [
-    <Path key="0" d="M84 108q16 14 32 0" stroke={INK} strokeWidth={5} fill="none" strokeLinecap="round" />,
-    <Path key="1" d="M88 112q12-4 24 2" stroke={INK} strokeWidth={5} fill="none" strokeLinecap="round" />,
-    <Path key="2" d="M82 114q6-8 12 0t12 0 12 0" stroke={INK} strokeWidth={5} fill="none" strokeLinecap="round" />,
-    <Path key="3" d="M84 108h32v10H84ZM95 108v10M105 108v10" stroke={INK} strokeWidth={4} fill={WHITE} strokeLinejoin="round" />,
-  ];
+/** How people look once they know what happens to them. */
+export type Expression = 'happy' | 'smug' | 'sulky' | 'shocked' | 'angry';
+
+const EYES = [80, 120] as const;
+const line = (d: string, width = 5) => <Path d={d} stroke={INK} strokeWidth={width} fill="none" strokeLinecap="round" />;
+
+const MOUTHS: readonly ReactNode[] = [
+  line('M84 108q16 14 32 0'),
+  line('M88 112q12-4 24 2'),
+  line('M82 114q6-8 12 0t12 0 12 0'),
+  <Path key="teeth" d="M84 108h32v10H84ZM95 108v10M105 108v10" stroke={INK} strokeWidth={4} fill={WHITE} strokeLinejoin="round" />,
+];
+
+const EXPRESSIONS: Readonly<Record<Expression, { readonly brows: string; readonly mouth: ReactNode }>> = {
+  happy: { brows: 'M70 64q10-7 20 0M110 64q10-7 20 0', mouth: <Path d="M80 104h40q-2 20-20 20t-20-20Z" fill={INK} /> },
+  smug: { brows: 'M70 68h19M111 62q10-8 20-2', mouth: line('M86 112q18 8 30-8') },
+  sulky: { brows: 'M69 69l18-7M131 69l-18-7', mouth: line('M85 117q15-12 30 0') },
+  shocked: { brows: 'M70 60q10-8 20-2M130 60q-10-8-20-2', mouth: <Ellipse cx={100} cy={113} rx={8} ry={10} fill={INK} /> },
+  angry: { brows: 'M68 61l20 9M132 61l-20 9', mouth: <Path d="M82 119q18-18 36 0Z" fill={INK} /> },
+};
+
+/** What a mouth does while it talks: three shapes in a row that never looks like a machine. */
+const TALKING = [6, 2.5, 8, 4, 1.5, 7, 3] as const;
+/** Milliseconds between two shapes of the mouth, and how long a letter keeps it busy. */
+const SYLLABLE = 105;
+const LETTER = 26;
+
+interface Life {
+  readonly blink: boolean;
+  /** Half the height of the open mouth. 0: the face as it is. */
+  readonly open: number;
+  readonly glance: number;
+}
+
+/** Blinking now and then, and moving lips while `words` are being said. */
+function useLife(alive: boolean, words: string, shifty: boolean): Life {
+  const reducedMotion = useReducedMotion();
+  const moving = alive && !reducedMotion;
+  const [blink, setBlink] = useState(false);
+  const [beat, setBeat] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!moving) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const wait = () => {
+      timer = setTimeout(() => {
+        setBlink(true);
+        timer = setTimeout(() => {
+          setBlink(false);
+          wait();
+        }, 130);
+      }, 1800 + Math.random() * 3200);
+    };
+    wait();
+    return () => {
+      clearTimeout(timer);
+      setBlink(false);
+    };
+  }, [moving]);
+
+  useEffect(() => {
+    if (!moving || words === '') return;
+    const beats = Math.round(Math.min(2600, 250 + words.length * LETTER) / SYLLABLE);
+    let count = 0;
+    const timer = setInterval(() => {
+      count += 1;
+      setBeat(count < beats ? count : null);
+      if (count >= beats) clearInterval(timer);
+    }, SYLLABLE);
+    return () => {
+      clearInterval(timer);
+      setBeat(null);
+    };
+  }, [moving, words]);
+
+  return {
+    blink,
+    open: beat === null ? 0 : (TALKING[beat % TALKING.length] ?? 0),
+    // Left, right, left: anywhere but at the officer.
+    glance: beat !== null && shifty ? (beat % 10 < 5 ? -4.5 : 4.5) : 0,
+  };
+}
+
+interface FaceProps {
+  readonly mood: number;
+  readonly expression: Expression | null;
+  readonly alive: boolean;
+  readonly words: string;
+  readonly shifty: boolean;
+}
+
+/** The only part that moves, so the only part that is drawn again. */
+function Face({ mood, expression, alive, words, shifty }: FaceProps) {
+  const { blink, open, glance } = useLife(alive, words, shifty);
+  const wide = expression === 'shocked' ? 3 : mood === 3 && !expression ? 2 : 0;
+  const gaze = glance !== 0 ? glance : mood === 1 && !expression ? 4 : 0;
+  const shown = expression ? EXPRESSIONS[expression] : null;
+  const closed = blink || expression === 'happy';
   return (
     <>
-      <Ellipse cx={80} cy={82} rx={9 + wide} ry={11 + wide} fill={WHITE} />
-      <Ellipse cx={120} cy={82} rx={9 + wide} ry={11 + wide} fill={WHITE} />
-      <Circle cx={80 + gaze} cy={83} r={5.5 - wide / 2} fill={INK} />
-      <Circle cx={120 + gaze} cy={83} r={5.5 - wide / 2} fill={INK} />
-      {mood >= 2 && <Path d="M68 62l18 6M132 62l-18 6" stroke={INK} strokeWidth={4} strokeLinecap="round" />}
-      {mouths[mood] ?? mouths[0]}
+      {EYES.map((x) =>
+        closed ? (
+          <Path
+            key={x}
+            d={expression === 'happy' ? `M${x - 9} 86q9-13 18 0` : `M${x - 9} 83q9 5 18 0`}
+            stroke={INK}
+            strokeWidth={5}
+            fill="none"
+            strokeLinecap="round"
+          />
+        ) : (
+          <G key={x}>
+            <Ellipse cx={x} cy={82} rx={9 + wide} ry={11 + wide} fill={WHITE} />
+            <Circle cx={x + gaze} cy={83} r={5.5 - wide / 2} fill={INK} />
+            {/* Heavy lids, in the color of the shadow below a hat. */}
+            {expression === 'smug' && <Path d={`M${x - 11} 80q0-11 11-11t11 11Z`} fill={INK} fillOpacity={0.55} />}
+          </G>
+        ),
+      )}
+      {shown ? line(shown.brows, 4.5) : mood >= 2 && line('M68 62l18 6M132 62l-18 6', 4)}
+      {open > 0 ? <Ellipse cx={100} cy={112} rx={11 - open * 0.4} ry={open} fill={INK} /> : (shown?.mouth ?? MOUTHS[mood] ?? MOUTHS[0])}
     </>
   );
 }
@@ -346,7 +459,7 @@ function Sweat({ mood }: { readonly mood: number }) {
   return drops.map((d) => <Path key={d} d={d} fill="#49B6FF" stroke={WHITE} strokeWidth={2} />);
 }
 
-export const Traveler = memo(function Traveler({ seed, look, mood, size }: TravelerProps) {
+export const Traveler = memo(function Traveler({ seed, look, mood, size, expression = null, alive = false, words = '', shifty = false }: TravelerProps) {
   const skin = at(SKINS, seed, 0);
   const hair = at(HAIRS, seed, 4);
   const main = at(CLOTHES, seed, 8);
@@ -365,7 +478,7 @@ export const Traveler = memo(function Traveler({ seed, look, mood, size }: Trave
       <Path d={head} fill={skin} />
       {!hatted && <Hair style={(seed >>> 20) % 6} color={hair} />}
       <Path d="M97 88q-6 12 6 11" stroke={INK} strokeOpacity={0.45} strokeWidth={4} fill="none" strokeLinecap="round" />
-      <Face mood={mood} />
+      <Face mood={mood} expression={expression} alive={alive} words={words} shifty={shifty} />
       <Prop id={prop} main={main} second={second} hair={hair} />
       <Sweat mood={mood} />
     </Svg>

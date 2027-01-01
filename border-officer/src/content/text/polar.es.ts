@@ -87,7 +87,7 @@ export const polarEs: Record<keyof typeof polarTr, string> = {
   'rule.pieces.hint': 'Cuenta una por una las cosas de la maleta y luego mira el billete.',
   'polar.rule.name_mismatch.text': 'El nombre del pasaporte y el del billete deben ser idénticos.',
   'polar.rule.name_mismatch.why': 'El pasaporte y el billete nombraban a dos personas distintas.',
-  'polar.rule.story_mismatch.text': 'El país que diga debe coincidir con el billete; el motivo y la estancia, con el formulario. El pasaporte puede ser de otro país.',
+  'polar.rule.story_mismatch.text': 'El país que diga debe coincidir con el billete; el motivo y la estancia, con el formulario. El pasaporte puede ser de otro país. Si da una fecha, cuenta desde hoy.',
   'polar.rule.story_mismatch.hint': 'Pregunta de dónde viene, por qué y por cuánto tiempo. Luego mira el billete y el formulario.',
   'polar.rule.living_things.text': 'Cada animal de la maleta debe figurar en el certificado sanitario.',
 

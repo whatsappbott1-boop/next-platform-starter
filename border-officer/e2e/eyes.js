@@ -58,7 +58,7 @@
   /** Opens every panel, taps every item, asks every question and writes down what is shown. */
   const inspect = async () => {
     const problems = [];
-    const seen = { fields: {}, items: [], answers: {}, tells: {} };
+    const seen = { fields: {}, items: [], remarks: [], answers: {}, tells: {}, said: {} };
     await press('tab-docs');
     problems.push(...audit('docs'));
     seen.today = text('today');
@@ -72,6 +72,7 @@
       if (id === 'item-details') continue;
       await press(id);
       seen.items.push({ hidden: hidden?.contains(byId(id)) ?? false, details: text('item-details') });
+      seen.remarks.push(text('speech'));
     }
     problems.push(...audit('bag'));
     await press('tab-talk');
@@ -82,10 +83,27 @@
       if (tell !== null) seen.tells[id.slice(4)] = tell;
     }
     problems.push(...audit('talk'));
+    // On a phone the answers can be read next to the documents.
+    await press('tab-docs');
+    problems.push(...audit('docs with answers'));
+    for (const node of all('[data-testid^="said-"]')) seen.said[node.dataset.testid.slice(5)] = node.textContent;
     await press('tab-rules');
     problems.push(...audit('rules'));
     return { seen, problems };
   };
 
-  window.eyes = { audit, byId, frame, inspect, press, text };
+  /** Waits for the stamp and the words on the result screen to come to rest. */
+  const settle = async () => {
+    const still = () => ['stamp', 'reaction'].map((id) => JSON.stringify(byId(id)?.getBoundingClientRect())).join();
+    const started = performance.now();
+    for (let last = ''; performance.now() - started < 3_000; ) {
+      const now = still();
+      const visible = !byId('reaction') || getComputedStyle(byId('reaction').parentElement).opacity === '1';
+      if (visible && now === last) return;
+      last = now;
+      await frame();
+    }
+  };
+
+  window.eyes = { audit, byId, frame, inspect, press, settle, text };
 })();

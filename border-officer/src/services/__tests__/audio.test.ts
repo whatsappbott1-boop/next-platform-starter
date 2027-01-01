@@ -8,6 +8,7 @@ function fakeSdk(change: Partial<AudioSdk> = {}) {
     play: () => void log.push(`play ${name}`),
     pause: () => void log.push(`pause ${name}`),
     seekTo: async () => void log.push(`rewind ${name}`),
+    remove: () => void log.push(`remove ${name}`),
   });
   const sdk: AudioSdk = {
     setUp: async () => void log.push('set up'),
@@ -29,6 +30,32 @@ describe('sound', () => {
     audio.play('stamp');
     await settle();
     expect(log).toEqual(['set up', 'play stamp', 'rewind stamp', 'play stamp']);
+  });
+
+  it('lets one person speak at a time, and remembers only a few voices', async () => {
+    const { sdk, log } = fakeSdk();
+    const audio = createAudio(sdk);
+    for (const sound of ['voice1short', 'tap', 'voice1long', 'voice2short', 'voice1short', 'voice3short', 'voice4short'] as const) {
+      audio.play(sound);
+      await settle();
+    }
+    expect(log).toEqual([
+      'set up',
+      'play voice1short',
+      'play tap',
+      'pause voice1short',
+      'play voice1long',
+      'pause voice1long',
+      'play voice2short',
+      'pause voice2short',
+      'rewind voice1short',
+      'play voice1short',
+      'pause voice1short',
+      'play voice3short',
+      'pause voice3short',
+      'remove voice1long',
+      'play voice4short',
+    ]);
   });
 
   it('starts and pauses the same music, and only when something changes', async () => {

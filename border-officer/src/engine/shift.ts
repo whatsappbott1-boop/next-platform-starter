@@ -45,6 +45,7 @@ export function newCareer(pack: ContentPack, seed: number): Career {
     stories: {},
     guideDone: false,
     totals: { correct: 0, judged: 0, shifts: 0 },
+    streak: 0,
     lastSummary: null,
   };
 }
@@ -136,12 +137,12 @@ export function difficultyOf(pack: ContentPack, id: string): DifficultyDef {
 export function startShift(pack: ContentPack, career: Career, difficulty = 'normal'): ShiftState {
   const reputation = Math.max(career.reputation, pack.economy.minShiftReputation);
   const recipe = { mode: 'career', day: career.day, seed: shiftSeed(career), context: shiftContext(career) } as const;
-  return openShift(pack, recipe, null, career.attempt, reputation, difficulty);
+  return openShift(pack, recipe, null, career.attempt, reputation, career.streak, difficulty);
 }
 
 /** The same eight people for everybody who plays on this date. Nothing is at stake but the result. */
 export function startDaily(pack: ContentPack, date: string): ShiftState {
-  return openShift(pack, dailyRecipe(pack, date), date, 0, pack.economy.maxReputation, 'normal');
+  return openShift(pack, dailyRecipe(pack, date), date, 0, pack.economy.maxReputation, 0, 'normal');
 }
 
 export function dailyRecipe(pack: ContentPack, date: string): ShiftRecipe {
@@ -155,6 +156,7 @@ function openShift(
   date: string | null,
   attempt: number,
   reputation: number,
+  streak: number,
   difficulty: string,
 ): ShiftState {
   return {
@@ -167,6 +169,7 @@ function openShift(
     index: 0,
     phase: 'inspecting',
     startReputation: reputation,
+    startStreak: streak,
     reputation,
     verdicts: [],
     presses: [],
@@ -201,6 +204,17 @@ export function speedTerms(pack: ContentPack, state: ShiftState): { bonus: numbe
 export function speedBonus(pack: ContentPack, state: ShiftState, elapsedMs: number): number {
   const { bonus, fullUntilMs, zeroAtMs } = speedTerms(pack, state);
   return Math.round(bonus * clamp((zeroAtMs - elapsedMs) / (zeroAtMs - fullUntilMs), 0, 1));
+}
+
+/** Right decisions in a row, up to the last verdict. */
+export function streakOf(state: Pick<ShiftState, 'verdicts' | 'startStreak'>): number {
+  return state.verdicts.at(-1)?.streak ?? state.startStreak;
+}
+
+/** What the last of so many right decisions in a row is worth on top. */
+export function streakBonus(pack: ContentPack, streak: number): number {
+  const { from, step, max } = pack.economy.streak;
+  return clamp((streak - from + 1) * step, 0, max);
 }
 
 function mistakeIn(pack: ContentPack, decision: string, correctDecision: string): MistakeKind | null {
@@ -239,6 +253,7 @@ function judge(pack: ContentPack, state: ShiftState, decision: string, elapsedMs
     money += pack.orders.refused.money;
     reputation += pack.orders.refused.reputation;
   }
+  const streak = correct ? streakOf(state) + 1 : 0;
   return {
     caseId: person.id,
     storyId: person.storyId,
@@ -250,6 +265,8 @@ function judge(pack: ContentPack, state: ShiftState, decision: string, elapsedMs
     speedBonus: correct && mayEarnBonus && state.mode === 'career' ? speedBonus(pack, state, elapsedMs) : 0,
     reputation: Math.round(reputation),
     elapsedMs,
+    streak,
+    streakBonus: state.mode === 'career' ? streakBonus(pack, streak) : 0,
     order: test,
   };
 }
@@ -456,6 +473,7 @@ export function summarize(pack: ContentPack, state: ShiftState): ShiftSummary {
   const sum = (read: (verdict: Verdict) => number) => state.verdicts.reduce((total, entry) => total + read(entry), 0);
   const bonus = sum((verdict) => verdict.speedBonus);
   const pay = sum((verdict) => verdict.money);
+  const streaks = sum((verdict) => verdict.streakBonus);
   const pressing = state.presses.reduce((total, press) => total + press.money, 0);
   const { from, rate } = pack.economy.trust;
   const trustBonus = state.mode === 'career' && state.reputation >= from ? Math.max(0, Math.round(pay * rate)) : 0;
@@ -464,9 +482,11 @@ export function summarize(pack: ContentPack, state: ShiftState): ShiftSummary {
     failed: state.failed,
     correct: state.verdicts.filter((verdict) => verdict.correct).length,
     total: state.cases.length,
-    earnings: state.failed ? 0 : Math.max(0, pay + bonus + trustBonus + pressing),
+    earnings: state.failed ? 0 : Math.max(0, pay + bonus + trustBonus + streaks + pressing),
     speedBonus: state.failed ? 0 : bonus,
     trustBonus: state.failed ? 0 : trustBonus,
+    streakBonus: state.failed ? 0 : streaks,
+    streak: streakOf(state),
     reputationBefore: state.startReputation,
     reputationAfter: state.reputation,
     elapsedMs: sum((verdict) => verdict.elapsedMs),
@@ -507,6 +527,7 @@ export function settleShift(pack: ContentPack, career: Career, state: ShiftState
       judged: career.totals.judged + state.verdicts.length,
       shifts: career.totals.shifts + 1,
     },
+    streak: summary.streak,
     lastSummary: summary,
   };
 }

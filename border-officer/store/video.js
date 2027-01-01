@@ -42,7 +42,7 @@ const stage = `<!DOCTYPE html><style>${FONT}
 test.concurrent.each(locales)('%s', async (locale, { language, feature, shots }) => {
   const { t } = createTranslator(language);
   // Opens a page only for its browser; the film is made in a second one, around the game.
-  const helper = await arcade.open({ width: 360, height: 640, language });
+  const helper = await arcade.open({ calm: false, width: 360, height: 640, language });
   const context = await helper.page.context().browser().newContext({ viewport: { width: 1920, height: 1080 } });
   const page = await context.newPage();
   await page.clock.install({ time: new Date(HOUR) });

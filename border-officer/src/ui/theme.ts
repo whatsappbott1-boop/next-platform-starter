@@ -31,6 +31,14 @@ export const decisionColors: Readonly<Record<string, string>> = {
   detain: colors.pink,
 };
 
+/** The same decisions as ink on white paper, dark enough to be read. */
+export const decisionInks: Readonly<Record<string, string>> = {
+  pass: colors.good,
+  fine: '#8A5A00',
+  seize: '#A8480B',
+  detain: colors.bad,
+};
+
 export const materialColors: Readonly<Record<string, string>> = {
   organic: '#FFB057',
   plastic: '#5FE3A1',

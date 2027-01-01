@@ -6,7 +6,8 @@ const { openArcade, playShift, right } = require('./game');
 const arcade = openArcade();
 
 const screens = [
-  { language: 'tr', width: 320, height: 568 },
+  // With every animation. The others play the same game with less motion, which is quicker.
+  { language: 'tr', width: 320, height: 568, calm: false },
   { language: 'de', width: 320, height: 568 },
   { language: 'es', width: 360, height: 640 },
   { language: 'en', width: 412, height: 915 },

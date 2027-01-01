@@ -163,7 +163,7 @@ export const baseDe: Record<keyof typeof baseTr, string> = {
   'rule.undeclared_value.why': 'Im Koffer lag etwas Wertvolles, das nicht im Formular stand.',
   'rule.undeclared_value.hint': 'Etwas im Koffer ist teuer. Steht es im Formular?',
   'rule.story_mismatch.name': 'Widerspruch',
-  'rule.story_mismatch.text': 'Das genannte Land muss zum Pass passen, Grund und Dauer zum Formular. Eine Woche sind 7 Tage.',
+  'rule.story_mismatch.text': 'Das genannte Land muss zum Pass passen, Grund und Dauer zum Formular. Eine Woche sind 7 Tage. Bei einem Datum zählst du ab heute.',
   'rule.story_mismatch.why': 'Eine Antwort passte nicht zu den Papieren.',
   'rule.story_mismatch.hint': 'Frag nach Land, Grund und Dauer. Dann vergleiche mit den Papieren.',
   'rule.fresh_food.name': 'Frische Lebensmittel',

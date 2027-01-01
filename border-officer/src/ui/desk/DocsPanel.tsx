@@ -28,9 +28,11 @@ interface DocsPanelProps {
   readonly scanner?: UpgradeEffect;
   /** Evidence to point at when an old case is opened again. */
   readonly proof?: readonly Clue[];
+  /** What was said so far, to be compared with the documents. */
+  readonly answers?: readonly { readonly id: string; readonly text: string }[];
 }
 
-export function DocsPanel({ person, scanner = {}, proof = [] }: DocsPanelProps) {
+export function DocsPanel({ person, scanner = {}, proof = [], answers = [] }: DocsPanelProps) {
   const pack = usePack();
   const translator = useTranslator();
   const { t, content, date } = translator;
@@ -131,6 +133,21 @@ export function DocsPanel({ person, scanner = {}, proof = [] }: DocsPanelProps) 
             );
           })}
       </View>
+      {answers.length > 0 && (
+        <View style={styles.said} testID="said">
+          <Text variant="label" color={colors.inkSoft}>
+            {t('desk.said')}
+          </Text>
+          {answers.map(({ id, text }) => (
+            <View key={id} style={styles.quote}>
+              <Glyph shape={iconShapes.talk} size={14} color={colors.violet} contrast="#FFFFFF" />
+              <Text variant="small" style={styles.words} testID={`said-${id}`}>
+                {text}
+              </Text>
+            </View>
+          ))}
+        </View>
+      )}
     </View>
   );
 }
@@ -154,5 +171,7 @@ const styles = StyleSheet.create({
   value: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   shrink: { flexShrink: 1 },
   seal: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: TOUCH, borderRadius: 10 },
+  said: { borderRadius: 14, borderWidth: 2, borderColor: colors.line, paddingHorizontal: 10, paddingVertical: 8, gap: 5 },
+  quote: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   official: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.goodTint, borderRadius: 10, padding: 6 },
 });

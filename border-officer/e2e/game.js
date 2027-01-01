@@ -3,11 +3,12 @@ const http = require('node:http');
 const path = require('node:path');
 
 const { airportOf } = require('@/content/airports');
-const { currentCase, eventOf } = require('@/engine');
+const { currentCase, eventOf, reactionTo, remarkOn } = require('@/engine');
 const { createTranslator } = require('@/i18n');
 const { fieldOf, formatValue } = require('@/i18n/formatValue');
 const { SAVE_KEY } = require('@/state/gameStore');
 const { parseSave } = require('@/state/save');
+const { WIDE } = require('@/ui/useWide');
 
 // Installed on demand (see README.md), so it is not a dependency of the game.
 const { chromium } = require('playwright');
@@ -34,19 +35,26 @@ const growText = (scale) => `
   };`;
 
 class Game {
-  constructor(page, language) {
+  constructor(page, language, width) {
     this.page = page;
+    this.width = width;
     this.language = language;
     this.problems = new Set();
   }
 
-  static async open(browser, url, { width, height, language, fontScale = 1, scale = 1, save, date }) {
-    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, locale: LOCALES[language] });
+  /** `calm` asks for less motion, as a phone can. That is quicker, and the game is the same. */
+  static async open(browser, url, { width, height, language, fontScale = 1, scale = 1, calm = true, save, date }) {
+    const context = await browser.newContext({
+      viewport: { width, height },
+      deviceScaleFactor: scale,
+      locale: LOCALES[language],
+      reducedMotion: calm ? 'reduce' : 'no-preference',
+    });
     const page = await context.newPage();
     if (date) await page.clock.install({ time: new Date(date) });
     // A development build looks for its dev server and reloads the page while there is none.
     await page.routeWebSocket(/.*/, () => {});
-    const game = new Game(page, language);
+    const game = new Game(page, language, width);
     page.on('pageerror', (error) => game.problems.add(`page error: ${error.message}`));
     page.on('console', (message) => {
       if (message.type() === 'error') game.problems.add(`console: ${message.text().slice(0, 200)}`);
@@ -81,8 +89,8 @@ class Game {
   }
 
   async audit(where) {
-    // Some texts are measured first and then drawn a little smaller.
-    await this.page.evaluate(() => window.eyes.frame().then(window.eyes.frame));
+    // Some texts are measured first and then drawn a little smaller, and a stamp comes down from above.
+    await this.page.evaluate(() => window.eyes.frame().then(window.eyes.settle));
     for (const problem of await this.page.evaluate((name) => window.eyes.audit(name), where)) this.problems.add(problem);
   }
 
@@ -92,7 +100,7 @@ class Game {
   }
 
   /** What the screen must show for this person, derived from the evidence alone. */
-  expected(person, pack) {
+  expected(person, pack, turn) {
     const translator = createTranslator(this.language, pack.id);
     const { content, date, number, say, t } = translator;
     const fields = {};
@@ -101,18 +109,33 @@ class Game {
         fields[`${doc}-${field}`] = formatValue(translator, fieldOf(pack, doc, field), value);
       }
     }
+    const items = (eventOf(pack, person)?.hides.bag ? [] : [...person.evidence.items]).sort((a, b) => Number(a.hidden) - Number(b.hidden));
+    // Whoever has nothing to say about a thing goes on with what they said before.
+    let words = person.greeting;
+    const spoken = (id, line) => `${id === 'companion' ? person.companion.name : ''}${say(line)}`;
+    const answers = Object.entries(person.answers);
     return {
       today: t('desk.today', { date: date(person.evidence.world.today) }),
       mood: content(`mood.${person.mood}`),
       fields,
-      items: (eventOf(pack, person)?.hides.bag ? [] : [...person.evidence.items])
-        .sort((a, b) => Number(a.hidden) - Number(b.hidden))
-        .map(({ itemId, qty, hidden }) => {
-          const item = pack.items.find(({ id }) => id === itemId);
-          const amount = `${t('desk.item.qty', { n: qty })} · ${t('desk.item.value', { n: number(item.value) })}`;
-          return { hidden, details: `${content(`item.${itemId}.name`)}${amount}${content(`tag.${item.tags[0]}`)}` };
-        }),
-      answers: Object.fromEntries(Object.entries(person.answers).map(([id, line]) => [id, `${id === 'companion' ? person.companion.name : ''}${say(line)}`])),
+      items: items.map(({ itemId, qty, hidden }) => {
+        const item = pack.items.find(({ id }) => id === itemId);
+        const amount = `${t('desk.item.qty', { n: qty })} · ${t('desk.item.value', { n: number(item.value) })}`;
+        return { hidden, details: `${content(`item.${itemId}.name`)}${amount}${content(`tag.${item.tags[0]}`)}` };
+      }),
+      remarks: items.map(({ itemId }) => {
+        words = remarkOn(pack, person, itemId, turn) ?? words;
+        return say(words);
+      }),
+      answers: Object.fromEntries(answers.map(([id, line]) => [id, spoken(id, line)])),
+      said:
+        this.width >= WIDE
+          ? {}
+          : Object.fromEntries(
+              answers
+                .filter(([id]) => id !== pack.mood.question)
+                .map(([id, line]) => [id, id === 'companion' ? `${person.companion.name}: ${say(line)}` : say(line)]),
+            ),
       tells: Object.fromEntries(Object.entries(person.tells).map(([id, tell]) => [id, content(tell)])),
     };
   }
@@ -139,8 +162,18 @@ class Game {
     expect(await this.count('wish')).toBe(person.order ? 1 : 0);
     const { seen, problems } = await this.page.evaluate(() => window.eyes.inspect());
     for (const problem of problems) this.problems.add(problem);
-    expect(seen).toEqual(this.expected(person, pack));
+    expect(seen).toEqual(this.expected(person, pack, shift.context.turn));
     return person;
+  }
+
+  /** The traveler has the last word, and it fits what the player did. */
+  async hearReaction() {
+    await this.page.evaluate(() => window.eyes.settle());
+    const { shift } = await this.save();
+    const pack = airportOf(shift.packId);
+    const { content, say } = createTranslator(this.language, pack.id);
+    expect(await this.text('stamp')).toBe(content(`decision.${shift.verdicts.at(-1).decision}`));
+    expect(await this.text('reaction')).toBe(say(reactionTo(pack, shift).line));
   }
 }
 
@@ -184,9 +217,12 @@ async function playCases(game, end, { decide = right, before = async () => {}, a
     await game.press(`decide-${decide(person, index, shift)}`);
     await after(index, person);
     if ((await game.see('next', 'accept')) === 'accept') {
+      // The answer is still a secret.
+      expect(await game.count('reaction')).toBe(0);
       await game.press('accept');
       await game.see('next');
     }
+    await game.hearReaction();
     await game.audit('result');
     await game.press('next');
     if ((await game.see('tab-docs', end)) === end) break;

@@ -1,5 +1,5 @@
 import { pack } from '@/content';
-import { currentCase, newCareer, newProfile, startShift } from '@/engine';
+import { currentCase, newCareer, newProfile, reduceShift, startShift } from '@/engine';
 import type { AdsService, RewardOutcome } from '@/services/ads/types';
 import type { AgeGroup } from '@/services/age';
 import type { AudioService } from '@/services/audio/types';
@@ -173,6 +173,28 @@ describe('save files', () => {
       profile: newProfile(),
     });
     expect(save?.settings).toEqual({ ...DEFAULT_SETTINGS, language: 'en', haptics: false });
+  });
+
+  it('from before streaks and voices go on without them, and a running shift starts to count', () => {
+    let shift = startShift(pack, career);
+    for (let count = 0; count < 3; count += 1) {
+      shift = reduceShift(pack, shift, { type: 'decide', decision: currentCase(shift).truth.decision, elapsedMs: 30_000 });
+      shift = reduceShift(pack, shift, { type: 'next' });
+    }
+    const old = JSON.parse(serializeSave({ ...fresh, shift, settings: { ...DEFAULT_SETTINGS, sound: false } }));
+    delete old.career.streak;
+    delete old.shift.startStreak;
+    delete old.settings.voices;
+    for (const verdict of old.shift.verdicts) {
+      delete verdict.streak;
+      delete verdict.streakBonus;
+    }
+    const save = parseSave(JSON.stringify(old));
+    expect(save?.career.streak).toBe(0);
+    expect(save?.shift?.startStreak).toBe(0);
+    expect(save?.shift?.verdicts.map(({ streak, streakBonus }) => [streak, streakBonus])).toEqual([[1, 0], [2, 0], [3, 0]]);
+    // Who wanted silence gets silence.
+    expect(save?.settings).toMatchObject({ sound: false, voices: false });
   });
 
   it('drop a running shift when the content has changed', () => {

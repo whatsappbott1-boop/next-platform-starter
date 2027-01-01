@@ -88,7 +88,7 @@ export const polarTr = {
   'rule.pieces.hint': 'Bavuldaki eşyaları tek tek say, sonra bilete bak.',
   'polar.rule.name_mismatch.text': 'Pasaporttaki ad ile biletteki ad birebir aynı olmalı.',
   'polar.rule.name_mismatch.why': 'Pasaport ve bilette iki farklı kişi yazıyordu.',
-  'polar.rule.story_mismatch.text': 'Söylediği ülke biletteki kalkış ülkesiyle, amaç ve süre formla aynı olmalı. Pasaport başka ülkeden olabilir.',
+  'polar.rule.story_mismatch.text': 'Söylediği ülke biletteki kalkış ülkesiyle, amaç ve süre formla aynı olmalı. Pasaport başka ülkeden olabilir. Dönüş tarihi söylerse bugünden say.',
   'polar.rule.story_mismatch.hint': 'Nereden geldiğini, amacını ve kaç gün kalacağını sor. Sonra bilete ve forma bak.',
   'polar.rule.living_things.text': 'Bavuldaki her hayvan, sağlık belgesinde yazmalı.',
 

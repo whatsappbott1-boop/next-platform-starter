@@ -36,7 +36,12 @@ Görevde açık bırakılan noktalarda ne seçtim ve neden. Değiştirmek isters
 - **"Emin misiniz?" bilgi değil, ödül verir.** Yalan, ilk cevap belgeyle çelişince zaten bellidir. Üstüne gitmek yalancıyı bocalatır, 10 kredi ve 1 itibar kazandırır; dürüst yolcu alınır, 3 itibar gider. Yolcu başına bir kez. Çözülebilirlik buna bağlı değil.
 - **Amir bazen haklıdır.** Dokuz isteğinden ikisi kurallarla aynı yönde; yoksa "amir ne derse tersi" bir ipucu olurdu. Yanlış isteğe uymak 40 kredi kazandırır, 10 itibar götürür; reddetmek 15 krediye mal olur. Doğru karar yine tektir.
 - **Olayın sakladığı şey kimseye karşı kullanılmaz.** Elektrik kesilince bavul görünmez, ama bavula bakan kurallar da o yolcular için askıya alınır. Keçi formu yerse formla ilgili kurallar da düşer.
-- **Haftalık hedef kaçırılırsa bir şey olmaz.** Geri sayım yok, seri yok. Ödülü yalnızca görünüştür.
+- **Son söz yolcunun.** Karardan sonra damga iner ve yolcu tepki verir. İkinci şans teklif edilirken tepki yoktur; yüzü cevabı ele verirdi. "Sıradaki yolcu" düğmesi hep hemen basılabilir.
+- **Doğru kararların serisi prim kazandırır, bozulunca yalnızca sıfırlanır.** Üçüncü doğruda 2 kredi, yedinciden sonra 10. Vardiyadan vardiyaya sürer. Takvime bağlı değildir: bir gün oynamayan hiçbir şey kaybetmez. Geri alınan hata seriyi bozmaz. Günün vardiyasında yoktur; orada herkes aynı parayı kazanır.
+- **Dolaylı cevap yalnızca söyleyiştir.** "27 Haziran'da dönüyorum" diyen yolcunun iddiası yine 13 gündür. Kim suçlu, ne kanıt, hepsi aynı kalır; test bunu denetler. Tarih hep aynı ay içindedir, takvim bilmek gerekmez. Mühürle verilen ülke, mühür kontrolünden sonraki gün başlar.
+- **Bavuldaki eşyaya söylenen laf ipucu değildir.** Yasak eşyanın da sıradan eşyanın da sahibi konuşur, suçlu da masum da. Sözün içinde izin, beyan ya da belge geçmez.
+- **Telefonda söylenenler belgelerin altında da durur.** Oyun hafıza testi değil, tutarlılık testi. Gerginlik cevabı orada yoktur, çünkü belgeyle karşılaştırılamaz.
+- **Haftalık hedef kaçırılırsa bir şey olmaz.** Geri sayım yok, takvim serisi yok. Ödülü yalnızca görünüştür.
 - **İkinci havalimanı ayrı bir kariyer.** 15. günden sonra açılır, parası ve geliştirmeleri kendine ait. Böylece ekonomi baştan dengeli kalır; aynı motor, aynı testler.
 - **"İlerlemeyi sıfırla"** kariyerleri siler; albüm, başarımlar ve ödüller kalır.
 - **Süsler hiçbir şeyi değiştirmez.** Geliştirmeler bitince para için bir hedef olsunlar diye varlar. Hatıralar satın alınmaz, doğru kararla kazanılır.
@@ -60,6 +65,9 @@ Görevde açık bırakılan noktalarda ne seçtim ve neden. Değiştirmek isters
 - **Kayıtta yolcular yok, tohum var.** Yolcular tohumdan yeniden kuruluyor. İçerik değişirse `pack.version` artırılmalı; yarım kalan vardiya o zaman baştan başlar, ilerleme kalır.
 - **Okunamayan kayıt silinmez**, ayrı bir anahtara taşınır.
 - **Sesler ve müzik koddan üretilir.** Örnek kayıt yok, telif sorusu yok (`scripts/generate-audio.mjs`). Başka uygulamanın müziğini kesmez, sessiz moda uyar, arka planda susar. Mikrofon izni derlemeden çıkarıldı. Bilinen kısıt: `expo-audio` her oynatıcı için bir medya oturumu açıyor; oyun açıkken kulaklığın durdur düğmesi oyunun müziğini durdurur.
+- **Yolcuların sesi uydurma bir dil.** Dört kişilik, koddan üretilmiş mırıltı. Gerçek seslendirme dört dilde kayıt ve boyut demekti. Ayarlarda ayrı kapatılır, çünkü en çabuk yoran ses budur. Sesi önceden kapatmış oyuncuda kapalı başlar.
+- **Ses çalarlar konumlarını bildirmez.** expo-audio her ses için saniyede iki kez durum gönderir, ses sussa bile. Oyun bunu kullanmıyor, o yüzden aralık bir saat. Bellekte aynı anda en çok dört mırıltı durur.
+- **Yüzün yalnızca hareket eden kısmı yeniden çizilir.** Göz kırpma ve ağız `Face` içinde kalır. Telefonda "hareketi azalt" açıksa hiç oynamaz.
 - **Yazı tipi sistemden.** Boyut ve telif sorusu açmasın diye. Yalnızca mağaza görsellerini çeken betik Roboto'yu (OFL lisanslı) kullanır; uygulamaya girmez.
 - **Uzun sözcük bölünmez, küçülür.** Almanca karar düğmeleri ve başlıklar sığmazsa yazı biraz küçülür; metin içindeki uzun adlar tireyle kırılır. Tarayıcı testi bölünen her sözcüğü bildirir.
 - **Röntgende renk tek işaret değil.** Organik düz, plastik noktalı, metal çizgili.

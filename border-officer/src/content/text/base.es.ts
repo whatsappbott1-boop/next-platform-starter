@@ -163,7 +163,7 @@ export const baseEs: Record<keyof typeof baseTr, string> = {
   'rule.undeclared_value.why': 'En la maleta había algo de valor que no figuraba en el formulario.',
   'rule.undeclared_value.hint': 'Algo de la maleta es caro. ¿Está en el formulario?',
   'rule.story_mismatch.name': 'Versión que no cuadra',
-  'rule.story_mismatch.text': 'El país que diga debe coincidir con el pasaporte; el motivo y la estancia, con el formulario. Una semana son 7 días.',
+  'rule.story_mismatch.text': 'El país que diga debe coincidir con el pasaporte; el motivo y la estancia, con el formulario. Una semana son 7 días. Si da una fecha, cuenta desde hoy.',
   'rule.story_mismatch.why': 'Lo que dijo no coincidía con sus papeles.',
   'rule.story_mismatch.hint': 'Pregunta de dónde viene, por qué y por cuánto tiempo. Luego mira los papeles.',
   'rule.fresh_food.name': 'Comida fresca',

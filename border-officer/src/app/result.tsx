@@ -2,12 +2,11 @@ import { Redirect, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { canTakeSecondChance, currentCase } from '@/engine';
+import { canTakeSecondChance, currentCase, reactionTo } from '@/engine';
 import { AtShift, useFeedback, useGame, usePack, useStore, useTranslator } from '@/state/GameProvider';
 import { Backdrop } from '@/ui/art/Backdrop';
 import { Glyph } from '@/ui/art/Glyph';
 import { iconShapes } from '@/ui/art/iconShapes';
-import { Traveler } from '@/ui/art/Traveler';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Explanation } from '@/ui/Explanation';
@@ -17,6 +16,7 @@ import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
 import { colors } from '@/ui/theme';
 import { useBack } from '@/ui/useBack';
+import { VerdictScene } from '@/ui/VerdictScene';
 
 const signed = (value: number) => (value > 0 ? `+${value}` : value < 0 ? `−${-value}` : '0');
 
@@ -31,7 +31,7 @@ export default function ResultScreen() {
 function Result() {
   const store = useStore();
   const pack = usePack();
-  const { t } = useTranslator();
+  const { t, say } = useTranslator();
   const router = useRouter();
   const feedback = useFeedback();
   const shift = useGame((state) => state.shift);
@@ -58,6 +58,8 @@ function Result() {
   // The explanation would give the answer away, so the offer comes first.
   const offering = !accepted && canTakeSecondChance(pack, shift);
   const daily = shift.mode === 'daily';
+  const reaction = offering ? null : reactionTo(pack, shift);
+  const streakBefore = shift.verdicts.at(-2)?.streak ?? shift.startStreak;
   const last = (!daily && shift.reputation <= 0) || shift.index + 1 >= shift.cases.length;
 
   return (
@@ -71,18 +73,21 @@ function Result() {
         )
       }
     >
-      <View style={styles.hero}>
-        <Traveler seed={person.lookSeed} look={person.look} mood={person.mood} size={96} />
-        <View style={styles.verdict}>
-          <View style={[styles.stamp, { backgroundColor: correct ? colors.goodTint : colors.badTint }]}>
-            <Glyph shape={iconShapes[correct ? 'check' : 'cross']} size={26} color={correct ? colors.good : colors.bad} contrast="#FFFFFF" />
-            <Text variant="title" color={correct ? colors.good : colors.bad} accessibilityRole="header" testID="verdict" style={styles.shrink}>
-              {t(correct ? 'result.correct' : 'result.wrong')}
+      <View style={[styles.verdict, { backgroundColor: correct ? colors.goodTint : colors.badTint }]}>
+        <Glyph shape={iconShapes[correct ? 'check' : 'cross']} size={26} color={correct ? colors.good : colors.bad} contrast="#FFFFFF" />
+        <Text variant="title" color={correct ? colors.good : colors.bad} accessibilityRole="header" testID="verdict" style={styles.grow}>
+          {t(correct ? 'result.correct' : 'result.wrong')}
+        </Text>
+        {verdict.streak >= pack.economy.streak.from && (
+          <View style={styles.streak}>
+            <Glyph shape={iconShapes.star} size={15} color={colors.ink} contrast={colors.sun} />
+            <Text variant="label" testID="streak">
+              {t('result.streak.count', { n: verdict.streak })}
             </Text>
           </View>
-          <Text variant="strong">{person.name}</Text>
-        </View>
+        )}
       </View>
+      <VerdictScene person={person} decision={verdict.decision} reaction={reaction && { kind: reaction.kind, words: say(reaction.line) }} />
 
       {offering ? (
         <RewardOffer title={t('offer.second.title')} text={t('offer.second.text')} onWatch={store.watchForSecondChance} testID="watch-second" />
@@ -90,6 +95,11 @@ function Result() {
         <>
           <Card>
             {verdict.mistake && <Text variant="strong">{t(`result.mistake.${verdict.mistake}`)}</Text>}
+            {!verdict.correct && streakBefore >= pack.economy.streak.from && (
+              <Text variant="small" color={colors.inkSoft} testID="streak-lost">
+                {t('result.streak.lost', { n: streakBefore })}
+              </Text>
+            )}
             <View style={styles.row}>
               <Text variant="small" color={colors.inkSoft} style={styles.grow}>
                 {t('result.chosen')}
@@ -105,7 +115,7 @@ function Result() {
               </View>
             )}
             <View style={styles.row}>
-              <View style={styles.gain} accessible accessibilityLabel={t('status.money', { n: signed(verdict.money + verdict.speedBonus) })}>
+              <View style={styles.gain} accessible accessibilityLabel={t('status.money', { n: signed(verdict.money + verdict.speedBonus + verdict.streakBonus) })}>
                 <Glyph shape={iconShapes.coin} size={18} color="#E0A21B" contrast="#FFE9AE" />
                 <Text variant="strong" color={verdict.money < 0 ? colors.bad : colors.good}>
                   {signed(verdict.money)}
@@ -113,6 +123,11 @@ function Result() {
                 {verdict.speedBonus > 0 && (
                   <Text variant="small" color={colors.good}>
                     {`${signed(verdict.speedBonus)} ${t('result.speed')}`}
+                  </Text>
+                )}
+                {verdict.streakBonus > 0 && (
+                  <Text variant="small" color={colors.good} testID="streak-bonus">
+                    {`${signed(verdict.streakBonus)} ${t('result.streak')}`}
                   </Text>
                 )}
               </View>
@@ -134,11 +149,9 @@ function Result() {
 }
 
 const styles = StyleSheet.create({
-  hero: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  verdict: { flex: 1, gap: 6 },
-  stamp: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8 },
-  shrink: { flexShrink: 1 },
+  verdict: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8 },
+  streak: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.sun, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
   row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12 },
   grow: { flex: 1 },
-  gain: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  gain: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 8, rowGap: 2, flexShrink: 1 },
 });

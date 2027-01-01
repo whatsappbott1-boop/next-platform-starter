@@ -90,6 +90,54 @@ const effects = {
   chime: [1.9, (b) => [79, 76, 72].forEach((note, i) => add(b, RATE, i * 0.34, 1.2, 0.36, bell(midi(note))))],
   finish: [1.5, (b) => [72, 76, 79, 84].forEach((note, i) => add(b, RATE, i * 0.11, i === 3 ? 1.1 : 0.6, 0.34, marimba(midi(note))))],
 };
+// ── Voices: mumbling with real vowels and no words ──────────────────────────
+// The first two resonances of the mouth make the vowel. Everything else is melody.
+const VOWELS = { a: [760, 1250], e: [480, 1850], i: [320, 2250], o: [470, 900], u: [350, 760] };
+function syllable(f, vowel, next, bend) {
+  let phase = 0;
+  let last = 0;
+  return (t) => {
+    const along = Math.min(1, t / 0.13);
+    // The pitch slides a little and trembles: a machine would hold it.
+    phase += TAU * f * (1 + bend * along + 0.012 * Math.sin(TAU * 6 * t)) * (t - last);
+    last = t;
+    let sum = 0;
+    for (let k = 1; k * f < 3200; k += 1) {
+      const resonance = [0, 1].reduce((total, i) => {
+        const center = VOWELS[vowel][i] + (VOWELS[next][i] - VOWELS[vowel][i]) * along * 0.6;
+        return total + (i === 0 ? 1 : 0.45) * Math.exp(-(((k * f - center) / (110 + center * 0.12)) ** 2));
+      }, 0.05 / k);
+      sum += resonance * Math.sin(k * phase);
+    }
+    // Soft lips at the start, a breath at the end.
+    return sum * Math.min(1, t / 0.022) * Math.exp(-t * 5);
+  };
+}
+// Semitones above the voice, vowel and length of every syllable. Questions of taste, like all speech.
+const PHRASES = {
+  short: [[2, 'a', 0.13], [4, 'o', 0.1], [0, 'e', 0.17]],
+  long: [[0, 'o', 0.1], [3, 'a', 0.13], [1, 'i', 0.09], [5, 'e', 0.14], [2, 'u', 0.1], [3, 'a', 0.1], [-2, 'o', 0.2]],
+};
+const SPEAKERS = [[46, 0], [52, 1], [58, 2], [63, 3]];
+SPEAKERS.forEach(([note, turn], index) => {
+  for (const [length, phrase] of Object.entries(PHRASES)) {
+    // Everybody starts at another syllable, so that four people do not say the same thing.
+    const own = phrase.map((_, i) => phrase[(i + turn) % phrase.length]);
+    const seconds = own.reduce((sum, [, , time]) => sum + time, 0) + 0.08;
+    effects[`voice${index + 1}${length}`] = [seconds, (b) => {
+      let at = 0;
+      own.forEach(([step, vowel, time], i) => {
+        const next = own[(i + 1) % own.length][1];
+        add(b, RATE, at, time + 0.05, 0.3, syllable(midi(note + step), vowel, next, i === own.length - 1 ? -0.08 : 0.03));
+        at += time;
+      });
+      // All of them equally loud, and quieter than the stamp.
+      const loudest = b.reduce((max, value) => Math.max(max, Math.abs(value)), 0);
+      b.forEach((value, i) => { b[i] = (value / loudest) * 0.3; });
+    }];
+  }
+});
+
 for (const [name, [seconds, draw]] of Object.entries(effects)) {
   const buffer = new Float64Array(Math.round(seconds * RATE));
   draw(buffer);

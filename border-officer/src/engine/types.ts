@@ -136,6 +136,8 @@ export interface ItemDef {
   readonly tags: readonly string[];
   readonly material: string;
   readonly value: number;
+  /** What the owner may say when somebody looks at it. Small talk: it never says whether it is allowed. */
+  readonly remarks: readonly string[];
 }
 
 export interface QuestionDef {
@@ -147,6 +149,24 @@ export interface QuestionDef {
   readonly lines: Readonly<Record<string, readonly string[]>>;
   /** Name under which a reply receives the claimed value. Defaults to `claim`. */
   readonly param?: string;
+  /** The same claim, put so that the listener has to work it out. */
+  readonly roundabout?: RoundaboutDef;
+}
+
+/**
+ * Says the day of the flight home instead of a number of days, or describes a country instead of
+ * naming it. Only the words change: the claim stays, so the case stays as solvable as it was.
+ */
+export interface RoundaboutDef {
+  readonly fromDay: number;
+  readonly chance: number;
+  /** Name under which a line receives `value`. It gets the plain claim as well. */
+  readonly param: string;
+  /** What is said instead of the claim. The claim is the variable `claim`. */
+  readonly value: ValueExpr;
+  /** `value` is a date and has to be in the same month as today, so that nobody needs a calendar. */
+  readonly sameMonth?: boolean;
+  readonly lines: readonly string[];
 }
 
 export interface DecisionDef {
@@ -385,6 +405,8 @@ export interface EconomyDef {
     readonly wrongSanction: { readonly money: number; readonly reputation: number };
   };
   readonly speed: { readonly bonus: number; readonly fullUntilMs: number; readonly zeroAtMs: number };
+  /** Right decisions in a row pay more and more, across shifts, up to a limit. */
+  readonly streak: { readonly from: number; readonly step: number; readonly max: number };
   readonly offers: {
     readonly firstDay: number;
     readonly secondChancesPerShift: number;
@@ -400,6 +422,27 @@ export interface MoodDef {
   readonly calmLines: readonly string[];
   /** One shared pool: a reason never gives guilt away. */
   readonly nervousLines: readonly string[];
+}
+
+/** What people say once they know what happens to them. Lines about feelings, never about the evidence. */
+export interface ReactionsDef {
+  /** The right decision, by decision. */
+  readonly right: Readonly<Record<string, readonly string[]>>;
+  /** Innocent and punished. */
+  readonly wronged: readonly string[];
+  /** Guilty and let through. */
+  readonly slipped: readonly string[];
+  /** Guilty, but got away with less than they should have. */
+  readonly lenient: readonly string[];
+  /** Guilty, but of something smaller. */
+  readonly harsh: readonly string[];
+}
+
+/** Small talk about the bag that has nothing to do with a single thing in it. */
+export interface RemarksDef {
+  /** So many of the same that the owner has to say something. */
+  readonly many: { readonly from: number; readonly lines: readonly string[] };
+  readonly hidden: readonly string[];
 }
 
 export interface GuideStep {
@@ -438,6 +481,8 @@ export interface ContentPack {
   readonly guide: readonly GuideStep[];
   readonly company: CompanyDef | null;
   readonly pressing: PressingDef;
+  readonly reactions: ReactionsDef;
+  readonly remarks: RemarksDef;
   readonly events: { readonly chance: number; readonly list: readonly EventDef[] };
   readonly orders: {
     readonly list: readonly OrderDef[];
@@ -521,6 +566,9 @@ export interface Verdict {
   readonly speedBonus: number;
   readonly reputation: number;
   readonly elapsedMs: number;
+  /** Right decisions in a row, this one included. */
+  readonly streak: number;
+  readonly streakBonus: number;
   /** What the player made of an order that was against the rules. */
   readonly order: 'obeyed' | 'refused' | null;
 }
@@ -566,6 +614,8 @@ export interface ShiftState extends ShiftRecipe {
   readonly index: number;
   readonly phase: ShiftPhase;
   readonly startReputation: number;
+  /** Right decisions in a row before this shift. */
+  readonly startStreak: number;
   readonly reputation: number;
   readonly verdicts: readonly Verdict[];
   readonly presses: readonly Press[];
@@ -615,6 +665,9 @@ export interface ShiftSummary {
   readonly earnings: number;
   readonly speedBonus: number;
   readonly trustBonus: number;
+  readonly streakBonus: number;
+  /** Right decisions in a row at the end, counting the shifts before. */
+  readonly streak: number;
   readonly reputationBefore: number;
   readonly reputationAfter: number;
   readonly elapsedMs: number;
@@ -646,6 +699,8 @@ export interface Career {
   readonly stories: Readonly<Record<string, boolean>>;
   readonly guideDone: boolean;
   readonly totals: { readonly correct: number; readonly judged: number; readonly shifts: number };
+  /** Right decisions in a row, up to now. */
+  readonly streak: number;
   readonly lastSummary: ShiftSummary | null;
 }
 

@@ -2,11 +2,13 @@ import type { ItemDef } from '@/engine';
 
 export type Material = 'organic' | 'plastic' | 'metal';
 
-const item = (id: string, tag: string, material: Material, value: number): ItemDef => ({
+/** Texts: `item.<id>.name|inline`, and `item.<id>.say.1|2` for what the owner may say about it. */
+export const item = (id: string, tag: string, material: Material, value: number): ItemDef => ({
   id,
   tags: [tag],
   material,
   value,
+  remarks: [1, 2].map((number) => `item.${id}.say.${number}`),
 });
 
 /** 40 items and one that is missing. Every item has exactly one tag, so no item can break two rules by accident. */

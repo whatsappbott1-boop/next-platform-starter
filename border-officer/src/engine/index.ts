@@ -7,6 +7,7 @@ export * from './caseBuilder';
 export * from './planner';
 export * from './pressing';
 export * from './shift';
+export * from './smallTalk';
 export * from './profile';
 export * from './guide';
 export * from './validate';

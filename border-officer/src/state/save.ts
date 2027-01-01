@@ -27,6 +27,7 @@ export interface Settings {
   readonly haptics: boolean;
   readonly timer: boolean;
   readonly sound: boolean;
+  readonly voices: boolean;
   readonly music: boolean;
   /** Counts from the next shift on. */
   readonly difficulty: string;
@@ -70,6 +71,7 @@ export const DEFAULT_SETTINGS: Settings = {
   haptics: true,
   timer: true,
   sound: true,
+  voices: true,
   music: true,
   difficulty: 'normal',
 };
@@ -120,6 +122,8 @@ function readSummary(value: unknown, current: boolean): ShiftSummary | null {
   return {
     ...(value as unknown as ShiftSummary),
     trustBonus: number('trustBonus'),
+    streakBonus: number('streakBonus'),
+    streak: number('streak'),
     pressing: number('pressing'),
     mistakes: notes.filter(isMistake),
     marks: Array.isArray(marks) && marks.every(isBoolean) ? marks : [],
@@ -168,11 +172,12 @@ function readCareer(pack: ContentPack, value: unknown, current: boolean): Career
       isRecord(totals) && isCount(totals['correct']) && isCount(totals['judged']) && isCount(totals['shifts'])
         ? { correct: totals['correct'], judged: totals['judged'], shifts: totals['shifts'] }
         : fresh.totals,
+    streak: isCount(value['streak']) ? value['streak'] : 0,
     lastSummary: readSummary(value['lastSummary'], current),
   };
 }
 
-function readVerdicts(pack: ContentPack, value: unknown): Verdict[] | null {
+function readVerdicts(pack: ContentPack, value: unknown, startStreak: number): Verdict[] | null {
   if (!Array.isArray(value)) return null;
   const decisions = pack.decisions.map((entry) => entry.id);
   const valid = value.every(
@@ -182,7 +187,13 @@ function readVerdicts(pack: ContentPack, value: unknown): Verdict[] | null {
       typeof entry['correct'] === 'boolean' &&
       ['money', 'speedBonus', 'reputation', 'elapsedMs'].every((key) => Number.isFinite(entry[key])),
   );
-  return valid ? (value as Verdict[]) : null;
+  if (!valid) return null;
+  // Shifts from before streaks were counted: they count from here on, without back pay.
+  let streak = startStreak;
+  return (value as Verdict[]).map((entry) => {
+    streak = entry.correct ? streak + 1 : 0;
+    return { ...entry, streak, streakBonus: isCount(entry.streakBonus) ? entry.streakBonus : 0 };
+  });
 }
 
 function isPress(value: unknown): value is Press {
@@ -202,7 +213,8 @@ function readShift(value: unknown, versions: unknown, careerAt: (airport: string
   // A shift that was started with older content could contain different people. Start the day again.
   if (pack.id !== value['packId'] || !isRecord(versions) || versions[pack.id] !== pack.version) return null;
   const { mode, day, attempt, date, difficulty, index, phase, startReputation, reputation, secondChancesUsed, retriedCase } = value;
-  const verdicts = readVerdicts(pack, value['verdicts']);
+  const startStreak = isCount(value['startStreak']) ? value['startStreak'] : 0;
+  const verdicts = readVerdicts(pack, value['verdicts'], startStreak);
   if (!isCount(attempt) || !isCount(index) || !verdicts) return null;
   if (phase !== 'inspecting' && phase !== 'verdict') return null;
   if (!isCount(startReputation) || !isCount(reputation) || !isCount(secondChancesUsed)) return null;
@@ -228,6 +240,7 @@ function readShift(value: unknown, versions: unknown, careerAt: (airport: string
     index,
     phase,
     startReputation,
+    startStreak,
     reputation,
     verdicts,
     presses: Array.isArray(presses) ? presses.filter(isPress) : [],
@@ -307,6 +320,8 @@ export function parseSave(raw: string): SaveData | null {
       haptics: flag('haptics'),
       timer: flag('timer'),
       sound: flag('sound'),
+      // Who asked for silence before travelers had voices still means it.
+      voices: typeof settings['voices'] === 'boolean' ? settings['voices'] : flag('sound'),
       music: flag('music'),
       difficulty: airportOf(HOME).difficulties.find(({ id }) => id === difficulty)?.id ?? DEFAULT_SETTINGS.difficulty,
     },

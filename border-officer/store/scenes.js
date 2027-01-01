@@ -39,7 +39,7 @@ function meet(pack, fits, [from, to], extra = {}) {
       let shift = startShift(pack, career);
       while (shift.phase !== 'finished') {
         const person = currentCase(shift);
-        if (!person.order && !person.event && fits(person)) return { career, shift };
+        if (!person.order && !person.event && fits(person, shift)) return { career, shift };
         shift = reduceShift(pack, shift, { type: 'decide', decision: person.truth.decision, elapsedMs: 20_000 });
         shift = reduceShift(pack, shift, { type: 'next' });
       }
@@ -65,7 +65,8 @@ const lieOf = (person) => solve(home, person.evidence, person.rules).findings.fl
 const upgraded = { upgrades: { xray: 2, scanner: 1, dog: 1 } };
 const forged = meet(home, (person) => broke('forged_seal')(person) && !person.companion, [11, 13]);
 const smuggler = meet(home, (person) => broke('prohibited')(person) && person.evidence.items.length >= 5, [5, 9], upgraded);
-const caught = meet(home, liar, [9, 13]);
+// Right several times in a row, and behind bars in the end.
+const caught = meet(home, (person, shift) => liar(person) && person.truth.decision === 'detain' && shift.index >= 3, [9, 13]);
 const penguin = meet(polar, ({ storyId }) => storyId === 'tuxedo', [1, 15]);
 
 const scenes = {

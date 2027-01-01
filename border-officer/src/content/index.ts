@@ -3,7 +3,7 @@ import type { ContentPack } from '@/engine';
 import { archetypes } from './archetypes';
 import { afterLastDay, circulars, days, events, finale, news, orders, visits } from './days';
 import { decorations, paints } from './decorations';
-import { mood, questions } from './dialogue';
+import { mood, questions, reactions, remarks } from './dialogue';
 import { daily, difficulties, economy, upgrades } from './economy';
 import { guide } from './guide';
 import { items } from './items';
@@ -36,6 +36,8 @@ export const pack: ContentPack = {
   guide,
   company,
   pressing,
+  reactions,
+  remarks,
   events,
   orders,
   difficulties,

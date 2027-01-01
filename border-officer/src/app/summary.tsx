@@ -59,6 +59,9 @@ export default function SummaryScreen() {
     ...(summary.trustBonus > 0
       ? [['shield', t('summary.trust'), number(summary.trustBonus), 'summary-trust'] as const]
       : []),
+    ...(summary.streakBonus > 0
+      ? [['star', t('result.streak'), number(summary.streakBonus), 'summary-streak'] as const]
+      : []),
     ...(summary.pressing !== 0 ? [['talk', t('summary.pressing'), number(summary.pressing), 'summary-pressing'] as const] : []),
     ['shield', t('summary.reputation'), `${summary.reputationBefore} → ${summary.reputationAfter}`, 'summary-reputation'],
     ['clock', t('summary.time'), duration(summary.elapsedMs), 'summary-time'],

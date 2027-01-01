@@ -1,11 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useSyncExternalStore, type ReactNode } from 'react';
 
 import { airportOf } from '@/content/airports';
 import type { ContentPack } from '@/engine';
 import { createTranslator, deviceLanguage, type Translator } from '@/i18n';
 import { createAds } from '@/services/ads/createAds';
-import { createDeviceAudio, type SoundId } from '@/services/audio';
+import { createDeviceAudio, VOICES, type SoundId } from '@/services/audio';
 import { todayOn } from '@/services/calendar';
 import { buzz, type Buzz } from '@/services/haptics';
 import { createPurchases } from '@/services/purchases';
@@ -87,5 +87,18 @@ export function useFeedback(): (event: SoundId) => void {
       if (sound) audio.play(event);
     },
     [audio, haptics, sound],
+  );
+}
+
+/** Lets somebody say something in the language of this world, which has sounds but no words. */
+export function useVoice(): (seed: number, words: string) => void {
+  const { audio } = useStore();
+  const voices = useGame((state) => state.settings.voices);
+  return useCallback(
+    (seed, words) => {
+      const [short, long] = VOICES[(seed >>> 7) % VOICES.length] ?? VOICES[0];
+      if (voices) audio.play(words.length > 34 ? long : short);
+    },
+    [audio, voices],
   );
 }

@@ -1,6 +1,6 @@
 import type { ContentPack, DocumentDef, ItemDef } from '@/engine';
 
-import { items as knownItems, type Material } from '../items';
+import { item, items as knownItems } from '../items';
 import { pools as homePools } from '../world';
 
 const DAY_MS = 86_400_000;
@@ -74,8 +74,6 @@ export const baseline: ContentPack['baseline'] = {
   afterPacking: { ticket: { pieces: { pieces: true } } },
   safeTag: 'everyday',
 };
-
-const item = (id: string, tag: string, material: Material, value: number): ItemDef => ({ id, tags: [tag], material, value });
 
 /** Useful at the pole as well. */
 const brought = [

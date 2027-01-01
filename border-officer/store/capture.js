@@ -56,7 +56,7 @@ for (const [locale, { language, shots }] of locales) {
     test.concurrent.each(list.map(([name, headline], index) => [name, index + 1, headline]))(`${locale} ${kind} %s`, async (name, index, headline) => {
       const [save, go] = scenes[name];
       const [width, height, scale] = screen;
-      const game = await arcade.open({ width, height, scale, language, date: HOUR, save: save(language) });
+      const game = await arcade.open({ calm: false, width, height, scale, language, date: HOUR, save: save(language) });
       await withAndroidFont(game.page);
       await go(game);
       await game.page.clock.runFor(1_500);
@@ -78,7 +78,7 @@ for (const [locale, { language, shots }] of locales) {
 if (want('feature')) {
   test.concurrent.each(locales)('%s feature graphic', async (locale, { language, feature }) => {
     const { t } = createTranslator(language);
-    const game = await arcade.open({ width: 390, height: 672, language });
+    const game = await arcade.open({ calm: false, width: 390, height: 672, language });
     await photograph(
       game.page,
       `<!DOCTYPE html><style>${FONT}

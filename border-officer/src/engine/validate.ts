@@ -79,7 +79,7 @@ export function validateContent(pack: ContentPack): string[] {
       checkOperand(condition.compare[2], where);
     }
   };
-  const varNames = new Set(['item', ...[...pack.baseline.vars, ...(pack.company?.vars ?? [])].map(([name]) => name)]);
+  const varNames = new Set(['item', 'claim', ...[...pack.baseline.vars, ...(pack.company?.vars ?? [])].map(([name]) => name)]);
   const checkExpr = (expr: ValueExpr, where: string): void => {
     if ('var' in expr) expect(varNames.has(expr.var), `${where}: unknown variable "${expr.var}"`);
     else if ('world' in expr) expect(expr.world in pack.world, `${where}: unknown world value "${expr.world}"`);
@@ -119,6 +119,17 @@ export function validateContent(pack: ContentPack): string[] {
       }
     }
   }
+  for (const { id, roundabout } of pack.questions) {
+    if (!roundabout) continue;
+    checkExpr(roundabout.value, `Roundabout answer to "${id}"`);
+    expect(roundabout.lines.length > 0, `Roundabout answer to "${id}": nothing to say`);
+  }
+  for (const { id, severity } of pack.decisions) {
+    expect((pack.reactions.right[id]?.length ?? 0) > 0, `Reactions: nobody has anything to say about "${id}"`);
+    expect(severity === 0 || pack.reactions.wronged.length > 0, `Reactions: innocent people take "${id}" in silence`);
+  }
+  for (const kind of ['slipped', 'lenient', 'harsh'] as const) expect(pack.reactions[kind].length > 0, `Reactions: no lines for "${kind}"`);
+  for (const { id, remarks } of pack.items) expect(remarks.length > 0, `Item "${id}": its owner has nothing to say about it`);
   const inCompany = new Set(Object.keys(pack.company?.answers ?? {}));
   for (const question of pack.questions) {
     if (question.id === pack.mood.question || inCompany.has(question.id)) continue;

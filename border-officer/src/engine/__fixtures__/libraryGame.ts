@@ -14,9 +14,9 @@ export const libraryGame: ContentPack = {
   ],
   documents: [{ id: 'card', fields: [{ id: 'reader', format: 'text' }, { id: 'due', format: 'date' }] }],
   items: [
-    { id: 'novel', tags: ['clean'], material: 'paper', value: 1 },
-    { id: 'atlas', tags: ['clean'], material: 'paper', value: 1 },
-    { id: 'soggy_novel', tags: ['damaged'], material: 'paper', value: 0 },
+    { id: 'novel', tags: ['clean'], material: 'paper', value: 1, remarks: ['I read it in the bath.'] },
+    { id: 'atlas', tags: ['clean'], material: 'paper', value: 1, remarks: ['I read it in the bath.'] },
+    { id: 'soggy_novel', tags: ['damaged'], material: 'paper', value: 0, remarks: ['I read it in the bath.'] },
   ],
   questions: [
     { id: 'condition', lines: { fine: ['Spotless!'], damaged: ['The dog was thirsty.'] } },
@@ -85,6 +85,7 @@ export const libraryGame: ContentPack = {
       wrongSanction: { money: 0, reputation: -1 },
     },
     speed: { bonus: 0, fullUntilMs: 0, zeroAtMs: 1 },
+    streak: { from: 99, step: 0, max: 0 },
     offers: { firstDay: 99, secondChancesPerShift: 0, hintsPerCase: 0 },
   },
   difficulties: [{ id: 'normal', penalty: 1, pay: 1, time: 1, hintsPerShift: 0 }],
@@ -97,6 +98,14 @@ export const libraryGame: ContentPack = {
     slips: { condition: ['Fine, it was the dog.'] },
     honest: ['Of course I am sure.'],
   },
+  reactions: {
+    right: { thank: ['You are welcome.'], charge: ['Fair enough.'], ban: ['I shall buy my own books.'] },
+    wronged: ['I never fold a page!'],
+    slipped: ['Ha.'],
+    lenient: ['That is all?'],
+    harsh: ['For one drop?'],
+  },
+  remarks: { many: { from: 3, lines: ['It was a long weekend.'] }, hidden: ['How did that get there?'] },
   events: { chance: 0, list: [] },
   orders: { list: [], obeyed: { money: 0, reputation: 0 }, refused: { money: 0, reputation: 0 } },
   paints: [

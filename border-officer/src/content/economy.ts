@@ -15,6 +15,8 @@ export const economy: EconomyDef = {
     wrongSanction: { money: -10, reputation: -13 },
   },
   speed: { bonus: 15, fullUntilMs: 20_000, zeroAtMs: 40_000 },
+  // 2 credits for the third in a row, 10 from the seventh on.
+  streak: { from: 3, step: 2, max: 10 },
   offers: { firstDay: 3, secondChancesPerShift: 1, hintsPerCase: 1 },
 };
 

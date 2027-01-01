@@ -64,8 +64,10 @@ export const finale: ContentPack['finale'] = { day: 30, guilty: [1, 1] };
 /** What the morning brings: a new tool on the desk, or the road to the finale. Texts: `news.<id>.title|text`. */
 export const news: ContentPack['news'] = [
   { day: 5, id: 'pressing' },
+  { day: 6, id: 'flight_home' },
   { day: 8, id: 'daily' },
   { day: 10, id: 'company' },
+  { day: 12, id: 'seal_riddle' },
   { day: 26, id: 'theft' },
   { day: 27, id: 'list' },
   { day: 28, id: 'trail' },

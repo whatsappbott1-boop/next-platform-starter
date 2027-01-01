@@ -112,7 +112,7 @@ export default function MenuScreen() {
             <View style={styles.queue}>
               {queue.map((person) => (
                 <View key={person.seed} style={styles.person}>
-                  <Traveler {...person} size={112} />
+                  <Traveler {...person} size={112} alive />
                 </View>
               ))}
             </View>

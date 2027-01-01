@@ -49,3 +49,10 @@ bir şey içe aktarmasını engeller.
 - [x] 3. İkinci havalimanı: Ayazburnu, 15 gün, kendi kuralları, eşyaları ve yolcuları
 - [x] 4. Almanca ve İspanyolca
 - [x] 5. Gerçek satın alma kodu (kapalı), hata e-postası (kapalı), iOS yapılandırması, mağaza sayfası
+
+## Dördüncü tur: oyun eğlenceli mi?
+
+- [x] 1. Ölçüm: yolcu başına dokunuş sayısı, hangi sekmenin ne kadar işe yaradığı, tekrarlar
+- [x] 2. Karar anı: damga, yolcunun tepkisi, doğru kararların serisi
+- [x] 3. Yaşayan yolcular: göz kırpma, konuşma, mırıltı, bavuldaki eşyaya laf
+- [x] 4. Dolaylı cevaplar; telefonda söylenenler belgelerin yanında

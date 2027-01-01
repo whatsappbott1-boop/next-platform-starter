@@ -159,7 +159,7 @@ export const baseTr = {
   'rule.undeclared_value.why': 'Bavuldaki değerli eşya formda yazmıyordu.',
   'rule.undeclared_value.hint': 'Bavulda pahalı bir şey var. Formda yazıyor mu?',
   'rule.story_mismatch.name': 'Çelişkili cevap',
-  'rule.story_mismatch.text': 'Söylediği ülke pasaportla, amaç ve süre formla aynı olmalı. Bir hafta 7 gün sayılır.',
+  'rule.story_mismatch.text': 'Söylediği ülke pasaportla, amaç ve süre formla aynı olmalı. Bir hafta 7 gün. Dönüş tarihi söylerse bugünden say.',
   'rule.story_mismatch.why': 'Söyledikleri belgeleriyle çelişiyordu.',
   'rule.story_mismatch.hint': 'Nereden geldiğini, amacını ve kaç gün kalacağını sor, sonra belgelere bak.',
   'rule.fresh_food.name': 'Taze gıda',

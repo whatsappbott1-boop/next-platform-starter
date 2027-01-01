@@ -18,8 +18,11 @@ import {
   runChecks,
   settleShift,
   speedBonus,
+  startDaily,
   startShift,
   storySolved,
+  streakBonus,
+  streakOf,
   summarize,
   upgradeEffect,
   type Career,
@@ -47,7 +50,8 @@ describe('a shift', () => {
     expect(summarize(pack, done)).toMatchObject({ correct: 8, total: 8, failed: false });
     const career = settleShift(pack, careerOn(1), done);
     expect(career.day).toBe(2);
-    expect(career.money).toBe(8 * (economy.correct.money + speedBonus(pack, shift, 30_000)));
+    const streaks = [0, 0, 2, 4, 6, 8, 10, 10].reduce((sum, bonus) => sum + bonus);
+    expect(career.money).toBe(8 * (economy.correct.money + speedBonus(pack, shift, 30_000)) + streaks);
     expect(career.reputation).toBe(economy.startReputation + 8 * economy.correct.reputation);
   });
 
@@ -175,6 +179,40 @@ describe('optional offers', () => {
   });
 });
 
+describe('right decisions in a row', () => {
+  const streaks = (shift: ShiftState) => shift.verdicts.map(({ streak }) => streak);
+
+  it('pay more and more, up to a limit, and start again after a mistake', () => {
+    const shift = playAll(startShift(pack, careerOn(6)), (state) => (state.index === 4 ? wrong(state) : right(state)));
+    expect(streaks(shift)).toEqual([1, 2, 3, 4, 0, 1, 2, 3]);
+    expect(shift.verdicts.map(({ streakBonus }) => streakBonus)).toEqual([0, 0, 2, 4, 0, 0, 0, 2]);
+    expect(summarize(pack, shift)).toMatchObject({ streakBonus: 8, streak: 3 });
+    const { from, step, max } = economy.streak;
+    for (let count = 0; count < 60; count += 1) expect(streakBonus(pack, count)).toBe(Math.min(max, Math.max(0, (count - from + 1) * step)));
+  });
+
+  it('go on in the next shift', () => {
+    const career = settleShift(pack, careerOn(1), playAll(startShift(pack, careerOn(1)), right));
+    expect(career.streak).toBe(8);
+    const shift = startShift(pack, career);
+    expect(streakOf(shift)).toBe(8);
+    expect(decide(shift, right(shift)).verdicts[0]).toMatchObject({ streak: 9, streakBonus: economy.streak.max });
+    expect(decide(shift, wrong(shift)).verdicts[0]).toMatchObject({ streak: 0, streakBonus: 0 });
+  });
+
+  it('survive a mistake that was taken back', () => {
+    const shift = startShift(pack, careerOn(6, { streak: 5 }));
+    const retried = reduceShift(pack, decide(shift, wrong(shift)), { type: 'secondChance' });
+    expect(streakOf(retried)).toBe(5);
+    expect(decide(retried, right(retried)).verdicts[0]?.streak).toBe(6);
+  });
+
+  it('are worth nothing in the daily shift, which pays the same to everybody', () => {
+    const daily = playAll(startDaily(pack, '2026-03-04'), right);
+    expect(daily.verdicts.every(({ streakBonus }) => streakBonus === 0)).toBe(true);
+  });
+});
+
 describe('reputation as currency', () => {
   it('adds a share of the pay for a trusted officer, and nothing below', () => {
     const { from, rate } = economy.trust;
@@ -182,7 +220,7 @@ describe('reputation as currency', () => {
     const summary = summarize(pack, trusted);
     const pay = trusted.verdicts.reduce((sum, verdict) => sum + verdict.money, 0);
     expect(summary.trustBonus).toBe(Math.round(pay * rate));
-    expect(summary.earnings).toBe(pay + summary.speedBonus + summary.trustBonus);
+    expect(summary.earnings).toBe(pay + summary.speedBonus + summary.trustBonus + summary.streakBonus);
     const known = playAll(startShift(pack, careerOn(10, { reputation: from - 1 - 8 * economy.veteran.reputation })), right);
     expect(known.reputation).toBeLessThan(from);
     expect(summarize(pack, known).trustBonus).toBe(0);

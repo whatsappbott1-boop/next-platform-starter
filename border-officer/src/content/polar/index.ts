@@ -1,7 +1,7 @@
 import type { ContentPack, UpgradeDef } from '@/engine';
 
 import { decorations, paints } from '../decorations';
-import { mood, questions } from '../dialogue';
+import { mood, questions as homeQuestions, reactions, remarks } from '../dialogue';
 import { daily, difficulties, economy, upgrades as homeUpgrades } from '../economy';
 import { decisions } from '../rules';
 import { seals } from '../world';
@@ -12,6 +12,12 @@ import { baseline, documents, items, pools, world } from './world';
 
 const checks = ['short_validity', 'name_mismatch', 'forged_seal'];
 const detects = ['hot', 'living', 'sample'];
+
+/** Nobody comes in pairs here, and the country is asked for the ticket, which has no seal. */
+const questions = homeQuestions.flatMap(({ roundabout, ...question }) => {
+  if (question.id === 'companion') return [];
+  return [roundabout && question.id === 'stay' ? { ...question, roundabout: { ...roundabout, fromDay: 4 } } : question];
+});
 
 /** The same three tools, bought again. They look for other things here. */
 const upgrades: readonly UpgradeDef[] = homeUpgrades.map(({ id, levels }) => ({
@@ -36,7 +42,7 @@ export const polar: ContentPack = {
   decisions,
   documents,
   items,
-  questions: questions.filter(({ id }) => id !== 'companion'),
+  questions,
   rules,
   archetypes,
   scenarios,
@@ -54,6 +60,8 @@ export const polar: ContentPack = {
   guide: [],
   company: null,
   pressing,
+  reactions,
+  remarks,
   events,
   orders: { list: [], obeyed: { money: 0, reputation: 0 }, refused: { money: 0, reputation: 0 } },
   difficulties,

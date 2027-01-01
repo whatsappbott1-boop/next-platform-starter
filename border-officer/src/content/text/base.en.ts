@@ -163,7 +163,7 @@ export const baseEn: Record<keyof typeof baseTr, string> = {
   'rule.undeclared_value.why': 'The bag held a valuable that wasn’t on the form.',
   'rule.undeclared_value.hint': 'Something in the bag is expensive. Is it on the form?',
   'rule.story_mismatch.name': 'Conflicting story',
-  'rule.story_mismatch.text': 'The country they name must match the passport. Their reason and length of stay must match the form. One week is 7 days.',
+  'rule.story_mismatch.text': 'The country they name must match the passport. Their reason and length of stay must match the form. One week is 7 days. If they give a date, count from today.',
   'rule.story_mismatch.why': 'What they said didn’t match their papers.',
   'rule.story_mismatch.hint': 'Ask where they come from, why, and for how long. Then check the papers.',
   'rule.fresh_food.name': 'Fresh food',

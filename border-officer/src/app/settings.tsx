@@ -141,6 +141,7 @@ export default function SettingsScreen() {
               })}
             </View>
             <Toggle label={t('settings.sound')} value={settings.sound} onChange={(sound) => store.changeSettings({ sound })} testID="toggle-sound" />
+            <Toggle label={t('settings.voices')} value={settings.voices} onChange={(voices) => store.changeSettings({ voices })} testID="toggle-voices" />
             <Toggle label={t('settings.music')} value={settings.music} onChange={(music) => store.changeSettings({ music })} testID="toggle-music" />
             <Toggle label={t('settings.haptics')} value={settings.haptics} onChange={(haptics) => store.changeSettings({ haptics })} testID="toggle-haptics" />
             <Toggle

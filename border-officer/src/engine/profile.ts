@@ -115,6 +115,8 @@ export function recordShift(
   const added = countShift(pack, shift);
   const counters = { ...start.counters };
   for (const [name, amount] of Object.entries(added)) counters[name] = (counters[name] ?? 0) + amount;
+  // A record, not a sum.
+  if (shift.mode === 'career') counters['streak'] = Math.max(counters['streak'] ?? 0, ...shift.verdicts.map(({ streak }) => streak));
 
   let profile: Profile = {
     ...start,

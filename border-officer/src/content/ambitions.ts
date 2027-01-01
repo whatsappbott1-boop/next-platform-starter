@@ -18,6 +18,8 @@ export const ambitions: Ambitions = {
     achievement('first_shift', 'shifts', 1),
     achievement('first_perfect', 'perfect', 1),
     achievement('ten_perfect', 'perfect', 10),
+    achievement('on_a_roll', 'streak', 12),
+    achievement('unstoppable', 'streak', 40),
     achievement('hundred', 'correct', 100),
     achievement('five_hundred', 'correct', 500),
     achievement('are_you_sure', 'lies', 10),

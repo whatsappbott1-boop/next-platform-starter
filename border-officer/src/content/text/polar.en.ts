@@ -87,7 +87,7 @@ export const polarEn: Record<keyof typeof polarTr, string> = {
   'rule.pieces.hint': 'Count what’s in the bag, one by one, then look at the ticket.',
   'polar.rule.name_mismatch.text': 'The name in the passport and the name on the ticket must match exactly.',
   'polar.rule.name_mismatch.why': 'The passport and the ticket named two different people.',
-  'polar.rule.story_mismatch.text': 'The country they name must match the ticket. Purpose and length of stay must match the form. The passport may be from somewhere else.',
+  'polar.rule.story_mismatch.text': 'The country they name must match the ticket. Purpose and length of stay must match the form. The passport may be from somewhere else. If they give a date, count from today.',
   'polar.rule.story_mismatch.hint': 'Ask where they flew in from, why, and for how long. Then check the ticket and the form.',
   'polar.rule.living_things.text': 'Every animal in the bag must be named on the health certificate.',
 

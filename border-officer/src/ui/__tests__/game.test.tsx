@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
-import { BackHandler } from 'react-native';
+import { BackHandler, Dimensions } from 'react-native';
 
 import { pack } from '@/content';
 import { currentCase, newCareer, reduceShift, startShift } from '@/engine';
@@ -99,13 +99,50 @@ describe('a later day', () => {
     expect(await screen.findByText('Second chance')).toBeTruthy();
     expect(screen.queryByText('Right decision')).toBeNull();
     expect(screen.queryByTestId('why')).toBeNull();
+    // Their face would tell it too.
+    expect(screen.queryByTestId('reaction')).toBeNull();
     // No ad module in this environment: the game says so and goes on.
     await tap('watch-second');
     expect(await screen.findByText(createTranslator('en').t('offer.unavailable'))).toBeTruthy();
     await tap('accept');
     expect(await screen.findByText('Right decision')).toBeTruthy();
+    expect(screen.getByTestId('reaction')).toBeTruthy();
     await tap('next');
     expect((await screen.findByTestId('progress')).props.accessibilityLabel).toBe('Traveler 2 of 8');
+  });
+
+  it('gives the traveler the last word, and counts right decisions in a row', async () => {
+    const proud = { ...career, streak: 4 };
+    await store({ career: proud, shift: startShift(pack, proud) });
+    await open();
+    await tap('play');
+    expect(await screen.findByTestId('desk-streak')).toHaveTextContent('4');
+    await tap(`decide-${person.truth.decision}`);
+    expect(await screen.findByTestId('reaction')).toHaveTextContent(/\w/);
+    expect(screen.getByTestId('stamp')).toHaveTextContent(createTranslator('en').content(`decision.${person.truth.decision}`));
+    expect(screen.getByTestId('streak')).toHaveTextContent('5 right in a row');
+    expect(screen.getByTestId('streak-bonus')).toHaveTextContent('+6 Streak bonus');
+  });
+
+  it('keeps the answers next to the documents on a phone, and lets things in the bag have a story', async () => {
+    const phone = { width: 390, height: 844, scale: 1, fontScale: 1 };
+    const size = jest.spyOn(Dimensions, 'get').mockReturnValue(phone);
+    await store({ career, shift });
+    await open();
+    await tap('play');
+    expect(screen.queryByTestId('said')).toBeNull();
+    await tap('tab-talk');
+    for (const id of ['origin', 'nerves']) await tap(`ask-${id}`);
+    const answer = person.answers['origin'];
+    const words = createTranslator('en').say(answer ?? person.greeting);
+    await tap('tab-docs');
+    expect(screen.getByTestId('said-origin')).toHaveTextContent(words);
+    // Being nervous cannot be compared with a document.
+    expect(screen.queryByTestId('said-nerves')).toBeNull();
+    await tap('tab-bag');
+    for (const { itemId } of person.evidence.items) await tap(`item-${itemId}`);
+    expect(screen.getByTestId('speech')).not.toHaveTextContent(createTranslator('en').say(person.answers['nerves'] ?? person.greeting));
+    size.mockRestore();
   });
 
   it('switches the language at once and remembers it', async () => {

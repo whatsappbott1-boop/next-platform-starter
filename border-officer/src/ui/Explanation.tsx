@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { eventOf, solve, type Clue, type GameCase } from '@/engine';
+import { eventOf, isRoundabout, solve, type Clue, type GameCase } from '@/engine';
 import { fieldOf, formatValue } from '@/i18n/formatValue';
 import { usePack, useTranslator } from '@/state/GameProvider';
 
@@ -27,7 +27,11 @@ export function Explanation({ person }: { readonly person: GameCase }) {
         ];
       case 'answer': {
         const line = person.answers[clue.question];
-        return line ? [[t(clue.question === 'companion' ? 'clue.said.companion' : 'clue.said'), say(line)]] : [];
+        if (!line) return [];
+        const said = [t(clue.question === 'companion' ? 'clue.said.companion' : 'clue.said'), say(line)] as const;
+        if (!isRoundabout(pack, clue.question, line)) return [said];
+        const { country, claim } = line.params;
+        return [said, [t('clue.means'), country === undefined ? t('desk.days', { n: Number(claim) }) : content(`country.${String(country)}`)]];
       }
       case 'world':
         return [[content(`world.${clue.key}`), date(Number(clue.value))]];
@@ -53,9 +57,14 @@ export function Explanation({ person }: { readonly person: GameCase }) {
   if (person.mood === 3) decoys.add('nervous_wreck');
   if (!lied && Object.keys(person.tells).length > 0) decoys.add('honest_tell');
   if (person.order) decoys.add(person.order.right ? 'order_right' : 'order_wrong');
-  const notes = [...decoys].map((id) => `note.${id}`);
+  const notes = [...decoys].map((id) => content(`note.${id}`));
+  // An honest riddle is worth a line too: that is how the next one gets solved.
+  const explained = new Set(findings.flatMap(({ clues }) => clues.flatMap((clue) => (clue.kind === 'answer' ? [clue.question] : []))));
+  for (const [question, line] of Object.entries(person.answers)) {
+    if (isRoundabout(pack, question, line) && !explained.has(question)) notes.push(say({ text: `note.roundabout.${question}`, params: line.params }));
+  }
   // What could not be seen did not count.
-  if ((eventOf(pack, person)?.suspends.length ?? 0) > 0) notes.push(`event.${String(person.event)}.short`);
+  if ((eventOf(pack, person)?.suspends.length ?? 0) > 0) notes.push(content(`event.${String(person.event)}.short`));
 
   return (
     <Card style={styles.card}>
@@ -107,9 +116,9 @@ export function Explanation({ person }: { readonly person: GameCase }) {
       {notes.length > 0 && (
         <View style={styles.finding}>
           <Text variant="strong">{t('result.noticed')}</Text>
-          {notes.map((id) => (
-            <Text key={id} variant="small" color={colors.inkSoft}>
-              {content(id)}
+          {notes.map((note) => (
+            <Text key={note} variant="small" color={colors.inkSoft}>
+              {note}
             </Text>
           ))}
         </View>

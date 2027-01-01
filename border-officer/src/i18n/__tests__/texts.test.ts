@@ -18,6 +18,12 @@ function keysFromData(pack: ContentPack): string[] {
   const guests = stories.filter(({ id }) => !isLesson(id));
   const spoken = [
     ...questions.flatMap(({ lines }) => Object.values(lines).flat()),
+    ...questions.flatMap(({ id, roundabout }) => (roundabout ? [...roundabout.lines, `note.roundabout.${id}`] : [])),
+    ...items.flatMap(({ remarks }) => remarks),
+    ...pack.remarks.many.lines,
+    ...pack.remarks.hidden,
+    ...Object.values(pack.reactions.right).flat(),
+    ...(['wronged', 'slipped', 'lenient', 'harsh'] as const).flatMap((kind) => pack.reactions[kind]),
     ...pack.mood.calmLines,
     ...pack.mood.nervousLines,
     ...archetypes.flatMap(({ greetings }) => greetings),
@@ -140,15 +146,20 @@ describe.each(combinations)('spoken lines and documents (%s, %s)', (language, ai
 
   it('let the player recognise a different country, purpose or length of stay', () => {
     for (const person of people) {
-      const { text, params } = person.answers['origin'] ?? {};
-      if (params?.['country'] !== undefined) {
-        expect(translator.say({ text: String(text), params })).toContain(translator.content(`country.${params['country']}`));
+      const origin = person.answers['origin'];
+      const { country, seal } = origin?.params ?? {};
+      if (origin && country !== undefined) {
+        // By its name, or by the seal that the passport check shows.
+        expect(translator.say(origin)).toContain(translator.content(seal === undefined ? `country.${country}` : `seal.${seal}`));
+        if (seal !== undefined) expect(seal).toBe(pack.tables['seals']?.[country]);
       }
       const { findings } = solve(pack, person.evidence, person.rules);
       const claim = findings.find(({ ruleId }) => ruleId === 'story_mismatch')?.clues.find((clue) => clue.kind === 'answer');
       if (claim?.kind !== 'answer' || (claim.question !== 'stay' && claim.question !== 'companion')) continue;
       const line = person.answers[claim.question];
-      expect(line && translator.say(line)).toContain(String(claim.value));
+      const until = line?.params['until'];
+      const number = until === undefined ? claim.value : new Date(Number(until) * 86_400_000).getUTCDate();
+      expect(line && translator.say(line)).toContain(String(number));
     }
   });
 });
