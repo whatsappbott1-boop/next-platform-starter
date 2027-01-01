@@ -61,13 +61,13 @@ namespace PawnShopEmpire.Core
     public sealed class NegotiationConfig
     {
         public int MinBuyBp; public int MaxSellBp; public int TacticDefectBp; public int SmalltalkPatience; public int WalkawaySuccessBp;
-        public int RelationshipStep; public int RelationshipMax; public int RelationshipReserveBpPer10; public int BuyerShareBp; public int FakeDetectBp;
+        public int RelationshipStep; public int RelationshipMax; [JsonProperty("relationship_reserve_bp_per_10")] public int RelationshipReserveBpPer10; public int BuyerShareBp; public int FakeDetectBp;
     }
 
     public sealed class ReputationConfig
     {
         public int Deal; public int GoodDeal; public int Walkout; public int FakeCalled; public int FalseAccusation; public int FakeExposed;
-        public int Max; public int RarityBonusBpPer100; public int FakeFineBp;
+        public int Max; [JsonProperty("rarity_bonus_bp_per_100")] public int RarityBonusBpPer100; public int FakeFineBp;
     }
 
     public sealed class XpConfig { public long[] Thresholds; public long Buy; public long Sell; public long Loan; public long Restore; public long FakeCalled; public long Upgrade; public int BoostBp; public int BoostMinutes; }

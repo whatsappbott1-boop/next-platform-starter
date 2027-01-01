@@ -6,7 +6,7 @@ namespace PawnShopEmpire.World
     /// <summary>Measurements written by the asset pipeline (shop_layout.json, products.json, characters.json). Metres and degrees, Unity axes.</summary>
     public sealed class ShopLayout
     {
-        public List<CameraShot> Cameras; public List<DisplaySpot> Slots; public List<StorageSpot> Storage; public List<LightSpec> Lights; public List<NamedPoint> Points;
+        public List<CameraShot> Cameras; public List<DisplaySpot> Slots; public List<DisplaySpot> Bench; public List<string> Walls; public List<StorageSpot> Storage; public List<LightSpec> Lights; public List<NamedPoint> Points;
         public Dictionary<string, StandSpec> Stands;
         public Vector3 Point(string id) { return Points.Find(p => p.Id == id).Position.V(); }
     }

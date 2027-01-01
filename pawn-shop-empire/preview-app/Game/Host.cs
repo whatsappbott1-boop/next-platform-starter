@@ -29,6 +29,7 @@ namespace PawnShopEmpire.Preview
         [JSImport("quality", "world")] internal static partial void Quality(string level, bool fast);
         [JSImport("hotspot", "world")] [return: JSMarshalAs<JSType.Array<JSType.Number>>] internal static partial double[] Hotspot(string check);
         [JSImport("pick", "world")] internal static partial string Pick(double x, double y);
+        [JSImport("hasView", "world")] internal static partial bool HasView(string id);
     }
 
     /// <summary>
@@ -171,6 +172,10 @@ namespace PawnShopEmpire.Preview
         public void Save() { _saveSoon = true; }
         public void OpenUrl(string url) { Ui.Error("generic"); }
         public string Version { get { return "1.0.0 preview"; } }
+        public bool UpdateNeeded { get { return false; } }
+        public bool HasStorePage { get { return false; } }
+        public void OpenStorePage(bool review) { }
+        public void AskForReview() { }
         public bool Demo { get { return true; } }
         public bool CanRemind { get { return Js.CanRemind(); } }
 

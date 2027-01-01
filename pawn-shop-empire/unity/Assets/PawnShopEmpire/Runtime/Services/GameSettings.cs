@@ -11,6 +11,8 @@ namespace PawnShopEmpire.Services
         public string ApiUrl = "";
         public string PrivacyUrl = "";
         public string TermsUrl = "";
+        [Tooltip("The number in the App Store address. Apple gives it out when the app is created in App Store Connect.")]
+        public string AppleAppId = "";
 
         [Serializable] public sealed class AdUnits { public string Rewarded = ""; public string Interstitial = ""; }
         [Header("AdMob ad unit ids (the app ids live in the Google Mobile Ads settings)")]

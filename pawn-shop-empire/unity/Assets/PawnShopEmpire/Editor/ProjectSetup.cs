@@ -189,7 +189,7 @@ namespace PawnShopEmpire.EditorTools
         {
             Release r = Release.Load();
             GameSettings s = Paths.Asset(Paths.Settings + "Game.asset", ScriptableObject.CreateInstance<GameSettings>);
-            s.ApiUrl = r.ApiUrl; s.PrivacyUrl = r.PrivacyUrl; s.TermsUrl = r.TermsUrl;
+            s.ApiUrl = r.ApiUrl; s.PrivacyUrl = r.PrivacyUrl; s.TermsUrl = r.TermsUrl; s.AppleAppId = r.AppleAppId ?? "";
             s.Android = new GameSettings.AdUnits { Rewarded = r.Admob.Android.Rewarded, Interstitial = r.Admob.Android.Interstitial };
             s.Ios = new GameSettings.AdUnits { Rewarded = r.Admob.Ios.Rewarded, Interstitial = r.Admob.Ios.Interstitial };
             EditorUtility.SetDirty(s);
@@ -200,7 +200,7 @@ namespace PawnShopEmpire.EditorTools
     /// <summary>unity/release.json: everything that differs between a test and a store build. No secrets.</summary>
     internal sealed class Release
     {
-        public string Company, Product, AppId, Version, ApiUrl, PrivacyUrl, TermsUrl, AppleTeamId, IosTrackingText;
+        public string Company, Product, AppId, Version, ApiUrl, PrivacyUrl, TermsUrl, AppleTeamId, AppleAppId, IosTrackingText;
         public int Build;
         public AdIds Admob;
         public sealed class AdIds { public AdApp Android; public AdApp Ios; }

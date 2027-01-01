@@ -5,6 +5,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel, ConfigDict, Field
 
 from ..security import CurrentUser, Session, SettingsDep, limit_user
+from ..settings import get_settings
 from ..services import players
 
 router = APIRouter(prefix="/v1", tags=["save"])
@@ -70,4 +71,5 @@ async def _reply(s: Session, profile: players.PlayerProfile, state: dict, result
     return {
         "revision": profile.revision, "results": results, "state": state, "client_blob": profile.client_blob if not results else "",
         "config_version": (await players.active_config(s)).version, "server_time": int(datetime.now(UTC).timestamp()),
+        "min_app_version": get_settings().min_app_version,
     }

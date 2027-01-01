@@ -289,6 +289,7 @@ namespace PawnShopEmpire.UI
             return e;
         }
 
+        public VisualElement Face(string customer, string classes = "") { return Picture("UI/People/" + customer, "face " + classes); }
         public VisualElement Product(string id, string classes = "") { return Picture("UI/Products/" + id, "product " + classes); }
 
         public Tap Button(string label, string style, Action action, string icon = null)

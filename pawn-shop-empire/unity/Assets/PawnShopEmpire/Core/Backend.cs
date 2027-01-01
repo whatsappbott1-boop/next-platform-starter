@@ -24,7 +24,7 @@ namespace PawnShopEmpire.Core
     public sealed class TokenResponse { public string PlayerId; public string AccessToken; public string RefreshToken; public bool Created; }
     public sealed class SyncRequest { public int ConfigVersion; public long BaseRevision; public List<Op> Ops; public string ClientBlob; }
     public sealed class OpResult { public string Id; public string Status; public string Error; }
-    public sealed class SyncResponse { public long Revision; public List<OpResult> Results; public LedgerState State; public string ClientBlob; public int ConfigVersion; public long ServerTime; }
+    public sealed class SyncResponse { public long Revision; public List<OpResult> Results; public LedgerState State; public string ClientBlob; public int ConfigVersion; public long ServerTime; public string MinAppVersion = ""; }
     public sealed class ConfigResponse { public int Version; public GameConfig Config; }
     public sealed class PurchaseRequest { public string Store; public string ProductId; public string TransactionId; public string Receipt; }
     public sealed class PurchaseResponse { public string Status; public string Error; public long Revision; public LedgerState State; }
@@ -186,6 +186,8 @@ namespace PawnShopEmpire.Core
 
         public event Action<List<OpResult>> OperationsRejected;
         public int ServerConfigVersion { get; private set; }
+        /// <summary>The oldest version of the app the server still wants to see; empty when it does not care.</summary>
+        public string MinAppVersion { get; private set; } = "";
 
         public SyncEngine(ApiClient api, GameSession game) { _api = api; _game = game; }
 
@@ -215,6 +217,7 @@ namespace PawnShopEmpire.Core
             if (!r.Ok) return r.Transient ? SyncOutcome.Offline : SyncOutcome.Failed;
             _held = Json.Read<SyncResponse>(r.Body);
             ServerConfigVersion = _held.ConfigVersion;
+            MinAppVersion = _held.MinAppVersion ?? "";
             return ApplyHeld() ? SyncOutcome.Synced : SyncOutcome.Deferred;
         }
 

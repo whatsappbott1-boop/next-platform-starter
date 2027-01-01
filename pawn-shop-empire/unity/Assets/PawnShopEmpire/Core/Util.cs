@@ -31,6 +31,15 @@ namespace PawnShopEmpire.Core
         public bool Chance(long bp) { return Range(0, 9999) < bp; }
     }
 
+    public static class AppVersion
+    {
+        /// <summary>Compares "1.2" with "1.10.3" number by number. Anything that is not a version never asks for an update.</summary>
+        public static bool IsOlder(string installed, string wanted)
+        {
+            return Version.TryParse(installed, out Version a) && Version.TryParse(wanted, out Version b) && a < b;
+        }
+    }
+
     public static class MathUtil
     {
         public const long Bp = 10000;

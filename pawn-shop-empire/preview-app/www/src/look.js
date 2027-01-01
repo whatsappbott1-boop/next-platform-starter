@@ -104,19 +104,25 @@ export class Look {
       for (const o of m.objects) this.mapOf.set(o, t)
       return t
     }))
-    const pmrem = new THREE.PMREMGenerator(renderer)
     const cube = async room => {
       const n = light.reflection_size, all = new Uint16Array(await bytes(`light/reflection_${room}.bin`)), one = n * n * 4
       const faces = [0, 1, 2, 3, 4, 5].map(i => { const f = new THREE.DataTexture(all.subarray(i * one, (i + 1) * one), n, n, THREE.RGBAFormat, THREE.HalfFloatType); f.needsUpdate = true; return f })
       const t = new THREE.CubeTexture(faces)
       t.format = THREE.RGBAFormat; t.type = THREE.HalfFloatType; t.colorSpace = THREE.LinearSRGBColorSpace
       t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true
-      const made = pmrem.fromCubemap(t).texture
-      t.dispose()
-      return made
+      return t
     }
-    ;[this.inside, this.outside] = await Promise.all([cube('inside'), cube('outside')])
-    pmrem.dispose()
+    const rooms = await Promise.all([cube('inside'), cube('outside')])
+    const reflect = () => {
+      const pmrem = new THREE.PMREMGenerator(renderer), outside = this.scene.environment && this.scene.environment === this.outside
+      ;[this.inside, this.outside] = rooms.map(t => { t.needsUpdate = true; return pmrem.fromCubemap(t).texture })
+      this.scene.environment &&= outside ? this.outside : this.inside
+      pmrem.dispose()
+      for (const t of rooms) t.dispose()
+    }
+    reflect()
+    // A phone can take the graphics away while the app is in the background. Everything else comes back by itself; what was drawn into a texture does not.
+    renderer.domElement.addEventListener('webglcontextrestored', () => setTimeout(reflect))
     this.sky = this.texture('sky_A', true)
     this.sky.mapping = THREE.EquirectangularReflectionMapping
   }
@@ -154,6 +160,12 @@ export class Look {
     m.onBeforeCompile = s => { s.uniforms.smoothFactor = { value: e.smooth }; if (!map) s.uniforms.ambientSh = this.ambient }
     this.made.set(key, m)
     return m
+  }
+
+  /** Changes the colour of a material everywhere. */
+  paint(name, colour) {
+    this.entries.get(name).color = colour
+    for (const [key, m] of this.made) if (key.split('|')[0] === name) m.color.set(colour)
   }
 
   waiting() { return Promise.all([...this.textures.values()].map(t => t.ready)) }

@@ -20,6 +20,30 @@ hud.arriving|Someone is coming in…|Jemand kommt herein …|Biri içeri giriyor
 hud.end_day|Close for the day|Feierabend machen|Günü kapat
 hud.extra_customer|One more customer|Noch eine Kundschaft|Bir müşteri daha
 menu.demo|Test version · no ads, no purchases, no cloud save|Testversion · keine Werbung, keine Käufe, kein Cloud-Spielstand|Test sürümü · reklam, satın alma ve bulut kaydı yok
+update.title|New version|Neue Version|Yeni sürüm
+update.text|A newer version of the game is in the store. Your shop stays as it is.|Im Store gibt es eine neuere Version. Dein Laden bleibt, wie er ist.|Mağazada oyunun yeni sürümü var. Dükkânın olduğu gibi kalır.
+update.yes|Update|Aktualisieren|Güncelle
+achievements.book|Shop book|Ladenbuch|Dükkân defteri
+book.regulars|Your regulars|Deine Stammkunden|Müdavimlerin
+book.regulars_text|Every fair deal brings you closer. Good friends ask for less and pay more.|Jedes faire Geschäft bringt euch näher. Gute Bekannte verlangen weniger und zahlen mehr.|Her dürüst anlaşma sizi yakınlaştırır. İyi dostlar daha az ister, daha çok öder.
+book.nobody|Nobody yet. Make your first deal.|Noch niemand. Mach dein erstes Geschäft.|Henüz kimse yok. İlk anlaşmanı yap.
+book.bond.0|New here|Neu hier|Yeni yüz
+book.bond.1|Knows you|Kennt dich|Seni tanıyor
+book.bond.2|Regular|Stammgast|Müdavim
+book.bond.3|Good friend|Gut befreundet|İyi dost
+book.better|Prices {0}% better for you|Preise {0} % besser für dich|Fiyatlar senin için %{0} daha iyi
+book.numbers|Your shop in numbers|Dein Laden in Zahlen|Rakamlarla dükkânın
+book.days|Days open|Tage geöffnet|Açık kalınan gün
+book.bought|Goods bought|Waren gekauft|Alınan eşya
+book.sold|Goods sold|Waren verkauft|Satılan eşya
+book.profit|Profit in total|Gewinn insgesamt|Toplam kâr
+book.per_sale|Profit per sale|Gewinn pro Verkauf|Satış başına kâr
+book.loans|Loans given|Kredite vergeben|Verilen borç
+book.interest|Interest earned|Zinsen verdient|Kazanılan faiz
+book.kept|Pledges nobody came back for|Nicht abgeholte Pfänder|Geri alınmayan rehin
+book.checks|Checks made|Prüfungen gemacht|Yapılan inceleme
+book.fakes|Fakes spotted|Fälschungen erkannt|Yakalanan sahte
+book.restored|Cleaned and repaired|Gereinigt und repariert|Temizlenen ve onarılan
 town.0|Old Market|Alter Markt|Eski Çarşı
 town.1|Harbour Street|Hafenstraße|Liman Caddesi
 town.2|Station Square|Bahnhofsplatz|İstasyon Meydanı
@@ -38,6 +62,8 @@ town.welcome_text|New street, new faces. They have already heard of you here.|Ne
 camera.counter|Counter|Tresen|Tezgâh
 camera.display_left|Left cabinets|Linke Vitrinen|Sol vitrinler
 camera.display_right|Right cabinets|Rechte Vitrinen|Sağ vitrinler
+camera.display_window|Shop window|Schaufenster|Dükkân vitrini
+camera.display_middle|Centre table|Mitteltisch|Orta masa
 camera.bench|Workbench|Werkbank|Çalışma tezgâhı
 camera.office|Office|Büro|Ofis
 camera.storage|Storage|Lagerraum|Depo
@@ -190,6 +216,9 @@ stock.storage|Storage|Lager|Depoda
 stock.of|{0}/{1}|{0}/{1}|{0}/{1}
 stock.empty|Nothing here yet. Buy something from your next customer.|Noch nichts da. Kaufe der nächsten Kundschaft etwas ab.|Burada henüz bir şey yok. Sıradaki müşteriden bir şey al.
 stock.fill|Fill the cabinets|Vitrinen auffüllen|Vitrinleri doldur
+stock.tags|Price tags for the whole display|Preisschilder für die ganze Vitrine|Tüm vitrine fiyat etiketi
+stock.tags_done|Price tags written: {0}|Preisschilder geschrieben: {0}|Yazılan etiket: {0}
+stock.tags_off|Price tags removed|Preisschilder entfernt|Etiketler kaldırıldı
 stock.vault|Pledges|Pfänder|Rehinler
 stock.vault_empty|No pledges yet. Some customers want a loan instead of selling.|Noch keine Pfänder. Manche Leute wollen lieber einen Kredit als verkaufen.|Henüz rehin yok. Bazı müşteriler satmak yerine borç ister.
 stock.pledge|{0} · due on day {1}|{0} · fällig an Tag {1}|{0} · {1}. gün geri gelecek
@@ -323,7 +352,7 @@ missions.claim|Claim|Abholen|Al
 missions.claim_daily|Collect today's reward|Heutige Belohnung abholen|Bugünün ödülünü al
 missions.come_back|Collected. Come back tomorrow!|Abgeholt. Bis morgen!|Alındı. Yarın yine gel!
 missions.progress|{0}/{1}|{0}/{1}|{0}/{1}
-missions.boost|Experience boost|Erfahrungsschub|Tecrübe takviyesi
+missions.boost|Experience boost|EP-Schub|Tecrübe takviyesi
 missions.boost_text|+{0}% experience for {1} minutes|+{0} % Erfahrung für {1} Minuten|{1} dakika boyunca %{0} fazla tecrübe
 missions.boost_on|Active: {0} min left|Aktiv: noch {0} Min.|Etkin: {0} dk kaldı
 mission.buy_items|Buy {0} items|Kaufe {0} Stücke|{0} ürün satın al
@@ -510,6 +539,7 @@ settings.skip_tutorial|Skip tutorial|Tutorial überspringen|Eğitimi atla
 settings.restart|Start over|Neu anfangen|Baştan başla
 settings.restart_text|This deletes your shop on this phone. It cannot be undone.|Das löscht deinen Laden auf diesem Handy. Es lässt sich nicht rückgängig machen.|Bu telefondaki dükkânın silinir. Bu işlem geri alınamaz.
 settings.restart_yes|Delete and start over|Löschen und neu anfangen|Sil ve baştan başla
+settings.rate|Rate the game|Spiel bewerten|Oyunu değerlendir
 settings.main_menu|Main menu|Hauptmenü|Ana menü
 settings.version|Version {0} · Player {1}|Version {0} · Spieler-ID {1}|Sürüm {0} · Oyuncu {1}
 transfer.old|On the old phone|Auf dem alten Handy|Eski telefonda

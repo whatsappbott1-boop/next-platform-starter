@@ -1,6 +1,7 @@
 """Seamless PBR texture sets, generated from noise. Output per set:
    *_A.jpg albedo (sRGB) · *_N.png normal · *_M.png R metallic, G occlusion, A smoothness (URP Lit packing)."""
 
+import sys
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
@@ -52,20 +53,28 @@ def metal_aged(n=512):
     write("metal_aged", a, noise(n, 1.0, 9) * 0.4 - spots * 0.5 - scratches(n, 60, 10) * 0.4, 1.4, 1 - 0.35 * grime, 0.7 - 0.38 * grime - 0.2 * spots)
 
 
-def wood(name, dark, light, n=512, rings=7.0, wobble=26, pores=0.5, smooth=0.55, flame=0.0, seed=20):
+def wood(name, dark, light, n=1024, rings=12, wobble=1.6, pores=0.5, smooth=0.55, flame=0.0, contrast=0.55, seed=20):
+    """Plain-sawn board with the grain along x. Every growth ring goes from pale early wood to a dark late-wood line and then starts
+    again, and the lines stay long and narrow because the wobble hardly changes along the grain."""
     y, x = np.mgrid[0:n, 0:n] / n
-    w = noise(n, 1.7, seed, ax=0.35, ay=1.0)
-    ring = 0.5 + 0.5 * np.sin(2 * np.pi * (rings * y + (w - 0.5) * wobble / 10))
-    ring = ring**1.6
-    fibre = noise(n, 0.5, seed + 1, ax=0.03, ay=1.0)
-    pore = smoothstep(0.72, 0.95, noise(n, 0.2, seed + 2, ax=0.06, ay=1.0, lo=8)) * pores
-    t = np.clip(0.55 * ring + 0.35 * fibre + 0.15 * noise(n, 1.8, seed + 3) - 0.05, 0, 1)
+    sway = (noise(n, 2.6, seed, ax=0.22) - 0.5) * wobble + (noise(n, 1.9, seed + 5, ax=0.1) - 0.5) * 0.22 * wobble
+    phase = rings * (y + 0.035 * np.sin(2 * np.pi * (y * 2 + 0.3))) + sway * 2.2
+    p = phase % 1
+    late = smoothstep(0.35, 0.93, p) ** 1.7 * (1 - smoothstep(0.95, 1.0, p))
+    late *= 0.55 + 0.45 * noise(n, 1.5, seed + 6, ax=0.05)
+    fibre = noise(n, 0.45, seed + 1, ax=0.012, hi=n * 0.3)
+    fine = noise(n, 0.25, seed + 7, ax=0.03, lo=n * 0.05)
+    tone = noise(n, 2.2, seed + 3, ax=0.18)
+    pore = smoothstep(0.80, 0.97, noise(n, 0.15, seed + 2, ax=0.05, lo=n * 0.03)) * (0.35 + 0.65 * late) * pores
+    t = np.clip(0.78 - contrast * late - 0.34 * (fibre - 0.5) - 0.16 * (fine - 0.5) + 0.28 * (tone - 0.5) - 0.2, 0, 1)
     a = lerp(hexc(dark), hexc(light), t)
-    if flame:
-        band = 0.5 + 0.5 * np.sin(2 * np.pi * (14 * x + 1.2 * (noise(n, 1.8, seed + 4) - 0.5) * 6))
-        a *= (1 - flame * 0.45 * band**1.5)[..., None]
-    a *= (1 - 0.45 * pore)[..., None]
-    write(name, a, 0.35 * fibre - pore * 0.7 + 0.1 * ring, 0.9 if smooth < 0.7 else 0.35, 0, smooth + 0.12 * (1 - fibre) - 0.25 * pore)
+    shine = np.zeros((n, n))
+    if flame:  # curly figure: soft bands across the grain that catch the light
+        curl = noise(n, 1.9, seed + 4, ax=1.0, ay=0.25)
+        shine = 0.5 + 0.5 * np.sin(2 * np.pi * (11 * x + 2.4 * (curl - 0.5)))
+        a *= (1 - flame * 0.34 * (1 - shine) ** 1.4 * (0.5 + 0.5 * tone))[..., None]
+    a *= (1 - 0.5 * pore)[..., None]
+    write(name, a, 0.3 * fibre + 0.12 * fine - pore * 0.8 - 0.12 * late, 0.9 if smooth < 0.7 else 0.35, 0, smooth + 0.1 * (1 - fibre) - 0.06 * late - 0.25 * pore)
 
 
 def leather(n=512):
@@ -235,11 +244,11 @@ JOBS = [
     (sky, {}),
     (metal_polished, {}), (metal_brushed, {}), (metal_aged, {}), (leather, {}), (plastic, {}), (velvet, {}), (weave, {}), (denim, {}), (planks, {}), (plaster, {}),
     (damask, {}), (concrete, {}), (brick, {}), (asphalt, {}), (cardboard, {}), (rug, {}), (skin, {}), (hair, {}),
-    (wood, dict(name="wood_walnut", dark="#2e1a10", light="#7a4c2e", seed=20)),
-    (wood, dict(name="wood_mahogany", dark="#3c1109", light="#8c3a1f", rings=5, smooth=0.76, seed=24)),
-    (wood, dict(name="wood_spruce", dark="#b97b37", light="#e6b873", rings=22, wobble=4, pores=0.1, smooth=0.74, seed=28)),
-    (wood, dict(name="wood_maple", dark="#7c2d0c", light="#cf6f22", rings=6, wobble=14, pores=0.1, smooth=0.8, flame=0.7, seed=32)),
-    (wood, dict(name="wood_ebony", dark="#120d0b", light="#33261f", rings=9, wobble=10, pores=0.3, smooth=0.62, seed=36)),
+    (wood, dict(name="wood_walnut", dark="#2c180e", light="#8a5836", rings=13, wobble=1.0, contrast=0.47, seed=20)),
+    (wood, dict(name="wood_mahogany", dark="#3f130a", light="#9a4425", rings=10, smooth=0.76, contrast=0.42, seed=24)),
+    (wood, dict(name="wood_spruce", n=512, dark="#b0722f", light="#ecc384", rings=24, wobble=0.3, pores=0.08, smooth=0.74, contrast=0.45, seed=28)),
+    (wood, dict(name="wood_maple", n=512, dark="#843a12", light="#e08a38", rings=9, wobble=0.9, pores=0.08, smooth=0.8, flame=0.5, contrast=0.22, seed=32)),
+    (wood, dict(name="wood_ebony", n=512, dark="#100c0a", light="#3a2c24", rings=12, wobble=0.8, pores=0.3, smooth=0.62, seed=36)),
 ]
 
 
@@ -249,6 +258,7 @@ def _run(job):
 
 
 if __name__ == "__main__":
+    wanted = [(f, kw) for f, kw in JOBS if len(sys.argv) < 2 or kw.get("name", f.__name__) in sys.argv[1:]]
     with ProcessPoolExecutor(4) as ex:
-        list(ex.map(_run, JOBS))
-    print(len(JOBS), "texture sets")
+        list(ex.map(_run, wanted))
+    print(len(wanted), "texture sets")

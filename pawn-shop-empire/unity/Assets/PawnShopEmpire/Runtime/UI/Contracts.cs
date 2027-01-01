@@ -11,6 +11,8 @@ namespace PawnShopEmpire.UI
     {
         void ShowStreet();
         void SetCamera(string id);
+        /// <summary>False for a view of something that is not built yet.</summary>
+        bool HasView(string id);
         /// <summary>Edges of the screen part that no panel covers, 0..1 from the top left. The view is centred in it.</summary>
         void SetFrame(float left, float top, float right, float bottom);
         /// <summary>Rebuilds shelves, storage and upgrade set pieces from the ledger.</summary>
@@ -47,6 +49,13 @@ namespace PawnShopEmpire.UI
         void ApplySettings();
         void OpenUrl(string url);
         string Version { get; }
+        /// <summary>The server no longer supports this version, or asks for a newer one.</summary>
+        bool UpdateNeeded { get; }
+        /// <summary>False while the address of the store page is not known.</summary>
+        bool HasStorePage { get; }
+        void OpenStorePage(bool review);
+        /// <summary>The phone's own rating window, where it has one. It may decide not to appear.</summary>
+        void AskForReview();
         /// <summary>A build without server, ads and store. Pages leave those parts out instead of showing dead buttons.</summary>
         bool Demo { get; }
         bool CanRemind { get; }
@@ -93,6 +102,6 @@ namespace PawnShopEmpire.UI
         public int TextSize = 100;
         /// <summary>Cuts instead of camera moves, no button animation.</summary>
         public bool Calm;
-        public bool Reminders; public bool RemindersAsked;
+        public bool Reminders; public bool RemindersAsked; public bool ReviewAsked;
     }
 }

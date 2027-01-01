@@ -57,6 +57,10 @@
 .icon.big-icon { width: 44px; height: 44px; align-self: center; margin-bottom: 8px; }
 .product { background-size: contain; background-position: center; background-repeat: no-repeat; flex-shrink: 0; }
 .thumb { width: 58px; height: 58px; margin-right: 10px; }
+.face { width: 46px; height: 46px; border-radius: 23px; margin-right: 8px; background-color: var(--raised); background-size: cover; flex-shrink: 0; }
+.face-big { width: 64px; height: 64px; border-radius: 32px; margin-right: 12px; }
+.likes { align-items: center; flex-shrink: 0; }
+.likes .icon { margin-left: 5px; }
 
 /* ---- buttons */
 .tap { transition-property: scale, opacity; transition-duration: 0.09s; }
@@ -220,7 +224,7 @@
 .strip { padding: 4px 0 8px 6px; flex-shrink: 0; }
 .tab { min-height: 42px; justify-content: center; padding: 4px 14px; border-radius: 11px; background-color: var(--panel); margin-right: 7px; }
 .tabs { flex-wrap: wrap; }
-.portrait .tabs .tab { padding: 4px 10px; margin-right: 5px; }
+.portrait .tabs .tab { padding: 4px 10px; margin-right: 5px; margin-bottom: 5px; }
 .tab-on { background-color: var(--brass); }
 .tab-on .text { color: #2b1c04; }
 .list { flex-shrink: 0; }
@@ -373,6 +377,8 @@
 .narrow .header .coin { width: 15px; height: 15px; margin-right: 3px; }
 .narrow .choice { flex-wrap: wrap; }
 .narrow .choice > .grow { flex-basis: auto; }
+.narrow .entry > .face { display: none; }
+.narrow .entry > .face-big { display: flex; }
 .narrow .choice > .segment { width: 100%; margin-top: 7px; justify-content: space-around; }
 .narrow .tactic .tiny { font-size: 10px; }
 .narrow .event-step { padding: 6px 4px; }

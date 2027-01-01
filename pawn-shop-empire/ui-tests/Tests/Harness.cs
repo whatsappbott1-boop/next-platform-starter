@@ -18,7 +18,8 @@ namespace PawnShopEmpire.UiTests
         public readonly Harness H; public string Camera = ""; public OwnedItem Inspecting; public int Inside; public string NextPick;
         public FakeWorld(Harness h) { H = h; }
         public void ShowStreet() { Camera = "street"; }
-        public void SetCamera(string id) { Camera = id; }
+        public void SetCamera(string id) { if (!HasView(id)) throw new Exception("nothing to see at " + id); Camera = id; }
+        public bool HasView(string id) { if (!id.StartsWith("display_", StringComparison.Ordinal)) return true; int c = H.Game.Ledger.UpgradeLevel("cabinets"); return c >= Array.IndexOf(new[] { "display_left", "display_left_b", "display_left_c", "display_window", "display_right", "display_right_b", "display_middle" }, id) && (H.Ui.Portrait || id[id.Length - 2] != '_'); }
         public void SetFrame(float left, float top, float right, float bottom) { }
         public void FocusHotspot(string check) { if (Inspecting == null) throw new Exception("nothing to turn"); }
         public void Refresh() { }
@@ -58,6 +59,11 @@ namespace PawnShopEmpire.UiTests
         public void ApplySettings() { }
         public void OpenUrl(string url) { }
         public string Version { get { return "1.0.0"; } }
+        public bool UpdateNeeded { get; set; }
+        public bool HasStorePage { get; set; } = true;
+        public int StorePages, Reviews;
+        public void OpenStorePage(bool review) { StorePages++; }
+        public void AskForReview() { Reviews++; }
         public bool Demo { get; set; }
         public bool CanRemind { get; set; }
         public bool PhoneAllows = true; public int Asked;

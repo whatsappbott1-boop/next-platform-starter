@@ -70,7 +70,19 @@ namespace PawnShopEmpire.World
             Solid("bench", "up_bench_0");
             Solid("office", "office");
             _rig.Load(_layout);
+            // One copy of the wallpaper for all walls, so that every town can have its own colour.
+            foreach (Renderer r in _sets.GetComponentsInChildren<Renderer>(true))
+            {
+                Material[] own = r.sharedMaterials;
+                int at = Array.FindIndex(own, m => m != null && m.name == "wallpaper");
+                if (at < 0) continue;
+                own[at] = _wall != null ? _wall : _wall = new Material(own[at]) { name = "wallpaper of this town" };
+                r.sharedMaterials = own;
+            }
         }
+
+        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        private Material _wall;
 
         private void Solid(string id, params string[] names)
         {
@@ -107,15 +119,24 @@ namespace PawnShopEmpire.World
 
             var wanted = new HashSet<string>();
             foreach (DisplaySlot d in g.Local.Displayed) if (d.Uid != _counterUid && g.Ledger.Items.ContainsKey(d.Uid)) wanted.Add(d.Uid);
+            var bench = new List<string>();
+            foreach (string uid in g.Ledger.Items.Keys) if (g.AtBench(uid)) bench.Add(uid);
             var gone = new List<string>();
-            foreach (string uid in _shown.Keys) if (!wanted.Contains(uid)) gone.Add(uid);
+            foreach (KeyValuePair<string, Shown> s in _shown) if (!(s.Value.Slot >= _layout.Bench[0].Index ? bench.Contains(s.Key) : wanted.Contains(s.Key))) gone.Add(s.Key);
             foreach (string uid in gone) { Remove(_shown[uid]); _shown.Remove(uid); }
             foreach (DisplaySlot d in g.Local.Displayed) if (wanted.Contains(d.Uid) && !_shown.ContainsKey(d.Uid)) Place(d.Uid, g.Ledger.Items[d.Uid].ProductId, Level(g, "cabinets"));
+            foreach (string uid in bench)
+            {
+                DisplaySpot free = _shown.ContainsKey(uid) ? null : _layout.Bench.Find(s => !Taken(s.Index));
+                if (free != null) Fill(uid, g.Ledger.Items[uid].ProductId, free);
+            }
+
+            if (_wall != null) _wall.SetColor(BaseColor, ColorUtility.TryParseHtmlString(_layout.Walls[Mathf.Clamp(g.Ledger.Branch, 0, _layout.Walls.Count - 1)], out Color paint) ? paint : Color.white);
 
             int cabinets = Level(g, "cabinets");
-            if (cabinets != _framed) { _framed = cabinets; Shelves("display_left", -90f, cabinets); Shelves("display_right", 90f, cabinets); }
+            if (cabinets != _framed) { _framed = cabinets; FrameShelves(cabinets); }
 
-            int stored = Mathf.Clamp(g.Ledger.Items.Count - g.Local.Displayed.Count, 0, _layout.Storage.Count);
+            int stored = Mathf.Clamp(g.Ledger.Items.Count - g.Local.Displayed.Count - bench.Count, 0, _layout.Storage.Count);
             while (_boxes.Count < stored)
             {
                 GameObject box = Instantiate(_prop["storage_box"], _stock);
@@ -129,15 +150,55 @@ namespace PawnShopEmpire.World
 
         private int _framed = -1;
 
-        private void Shelves(string view, float yaw, int cabinets)
+        /// <summary>The four rows of shelves by the way they face. The window is seen from the street, like its goods.</summary>
+        private static readonly (string View, float Yaw)[] Rows = { ("display_left", -90f), ("display_window", 0f), ("display_middle", -180f), ("display_right", 90f) };
+        private static readonly string[] Pages = { "", "_b", "_c" };
+        private readonly HashSet<string> _views = new HashSet<string>();
+
+        public bool HasView(string id)
         {
-            float low = float.MaxValue, high = float.MinValue, x = 0f;
-            foreach (DisplaySpot s in _layout.Slots)
+            return !id.StartsWith("display_", StringComparison.Ordinal) || (_views.Contains(id) && (_rig.Portrait || id[id.Length - 2] != '_'));
+        }
+
+        /// <summary>Lying down the phone shows a whole row at once; upright it shows one piece of furniture after the other.</summary>
+        private void FrameShelves(int cabinets)
+        {
+            _views.Clear();
+            foreach ((string view, float yaw) in Rows)
             {
-                if (s.Level > cabinets || Mathf.Abs(s.Yaw - yaw) > 1f) continue;
-                low = Mathf.Min(low, s.Position[2] - s.Size[0] / 2f); high = Mathf.Max(high, s.Position[2] + s.Size[0] / 2f); x = s.Position[0];
+                List<DisplaySpot> row = _layout.Slots.FindAll(s => s.Level <= cabinets && Mathf.Abs(s.Yaw - yaw) <= 1f);
+                var pieces = new SortedSet<int>();
+                foreach (DisplaySpot s in row) pieces.Add(s.Level);
+                int page = 0;
+                foreach (int level in pieces)
+                {
+                    string id = view + Pages[page++];
+                    _views.Add(id);
+                    Shelves(id, false, yaw, row);
+                    Shelves(id, true, yaw, row.FindAll(s => s.Level == level));
+                }
             }
-            if (high > low) _rig.Shelves(view, new Vector3(x, 1.28f, (low + high) / 2f), (high - low) / 2f + 0.16f, 0.72f);
+        }
+
+        private void Shelves(string view, bool portrait, float yaw, List<DisplaySpot> spots)
+        {
+            Vector3 front = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward, along = new Vector3(Mathf.Abs(front.z), 0f, Mathf.Abs(front.x)), middle = Vector3.zero;
+            float low = float.MaxValue, high = float.MinValue, bottom = float.MaxValue, top = float.MinValue;
+            foreach (DisplaySpot s in spots)
+            {
+                Vector3 at = s.Position.V();
+                float a = Vector3.Dot(at, along);
+                low = Mathf.Min(low, a - s.Size[0] / 2f); high = Mathf.Max(high, a + s.Size[0] / 2f);
+                bottom = Mathf.Min(bottom, at.y); top = Mathf.Max(top, at.y + s.Size[1]);
+                middle += at / spots.Count;
+            }
+            middle = Vector3.Scale(middle, Vector3.one - along) + along * ((low + high) / 2f);
+            middle.y = (bottom + top) / 2f - 0.02f;
+            // One looks down on a table and straight into a cabinet.
+            bool table = top < 1.5f && !view.StartsWith("display_window", StringComparison.Ordinal);
+            // The centre table stands in front of the side table, so that one is seen from the window side.
+            if (view == "display_left_c" && portrait) front += 0.35f * along;
+            _rig.Shelves(view, portrait, middle, front, (high - low) / 2f + 0.16f, Mathf.Max(0.42f, (top - bottom) / 2f + 0.12f), table ? 0.9f : 0.28f);
         }
 
         private static int Level(GameSession g, string upgrade) { return g.Ledger.Upgrades.TryGetValue(upgrade, out int l) ? l : 0; }
@@ -158,7 +219,13 @@ namespace PawnShopEmpire.World
                 float score = keep >= 0.95f ? 10f - volume : keep;
                 if (score > bestScore) { bestScore = score; best = s; }
             }
-            if (best == null) return;
+            if (best != null) Fill(uid, productId, best);
+        }
+
+        private void Fill(string uid, string productId, DisplaySpot best)
+        {
+            ProductShape p = _shapes[productId];
+            StandSpec stand = Stand(p);
             var shown = new Shown { ProductId = productId, Slot = best.Index, Root = new GameObject(uid) };
             _shown[uid] = shown;
             Transform root = shown.Root.transform;
@@ -171,8 +238,11 @@ namespace PawnShopEmpire.World
                 shown.Stand = Instantiate(_prop[stand.Prop], root);
                 Put(shown.Stand.transform, rest);
             }
-            GameObject tag = Instantiate(_prop["price_tag"], root);
-            tag.transform.localPosition = new Vector3(Mathf.Min(best.Size[0] * 0.36f, 0.16f), 0f, best.Size[2] * 0.44f);
+            if (best.Index < _layout.Bench[0].Index)
+            {
+                GameObject tag = Instantiate(_prop["price_tag"], root);
+                tag.transform.localPosition = new Vector3(Mathf.Min(best.Size[0] * 0.36f, 0.16f), 0f, best.Size[2] * 0.44f);
+            }
             // A generous box, so that a ring is as easy to tap as a guitar.
             BoxCollider area = shown.Root.AddComponent<BoxCollider>();
             float tall = Mathf.Min(best.Size[1], 0.45f);

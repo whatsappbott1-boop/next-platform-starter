@@ -945,8 +945,8 @@ CAMS = {
     "display_right": cam((-150, -20, 158), (400, -20, 112), 44, (-230, -20, 165), (400, -12, 108), 58),
     "overview": cam((268, -326, 262), (-70, 130, 78), 58, (236, -330, 268), (-40, 200, 74), 74),
     "bench": cam((-255, 168, 178), (-255, 345, 108), 50, (-255, 128, 186), (-255, 345, 112), 60),
-    "office": cam((214, 142, 176), (250, 345, 118), 54, (240, 118, 186), (250, 345, 122), 64),
-    "storage": cam((60, 372, 178), (-40, 640, 92), 66, (10, 372, 188), (-10, 640, 96), 82),
+    "office": cam((206, 128, 186), (236, 345, 82), 56, (236, 96, 192), (250, 345, 92), 62),
+    "storage": cam((60, 372, 178), (-40, 640, 92), 66, (18, 372, 176), (-74, 640, 84), 78),
     "street": cam((150, -1130, 156), (-34, -350, 196), 34, (-60, -1230, 160), (-60, -350, 236), 52),
 }
 
@@ -969,6 +969,11 @@ POINTS = {
     "customer": (0, 24, 0), "browse_left": (-260, -60, 0), "browse_right": (260, -20, 0), "seat": (300, -225, 0), "item": (0, 92, 100.8), "item_customer": (0, 40, 108),
 }
 
+# Where goods stand while they are cleaned or repaired, in the order of use: behind the tools on the workbench.
+BENCH_SPOTS = [dict(at=(BENCH[0] + x, Y1 - 31, 87.8), size=(28, 104, 28)) for x in (17, -13, 46, -43)]
+# The wallpaper of the shop in each town. Equally light, so that the baked light stays true.
+WALLS = ["#35584a", "#33536b", "#6a3b39", "#75603a", "#55415f", "#343a48"]
+
 
 def layout():
     u = lambda p: to_unity([c / 100 for c in p])  # noqa: E731
@@ -980,6 +985,8 @@ def layout():
     return dict(
         cameras=[dict(id=n, **{o: dict(position=u(c[o]["at"]), look=u(c[o]["look"]), fov=c[o]["fov"]) for o in ("landscape", "portrait")}) for n, c in CAMS.items()],
         slots=[dict(index=i, level=s["level"], position=u(s["at"]), yaw=round(-s["yaw"], 1), size=[c / 100 for c in s["size"]]) for i, s in enumerate(SLOTS)],
+        bench=[dict(index=100 + i, level=0, position=u(s["at"]), yaw=0, size=[c / 100 for c in s["size"]]) for i, s in enumerate(BENCH_SPOTS)],
+        walls=WALLS,
         storage=[dict(position=u(s["at"])) for s in STORE],
         lights=lights,
         points=[dict(id=n, position=u(p)) for n, p in POINTS.items()],

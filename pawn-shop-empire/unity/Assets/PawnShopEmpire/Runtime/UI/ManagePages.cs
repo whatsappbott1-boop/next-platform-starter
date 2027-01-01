@@ -25,9 +25,21 @@ namespace PawnShopEmpire.UI
             foreach (string uid in uids) grid.Add(Card(uid));
             if (uids.Count == 0) grid.Add(El.Box("empty", U.Icon("inventory", "big-icon muted"), El.Text(L.T("stock.empty"), "body muted centre")));
 
+            VisualElement tags = null;
+            if (_filter == "display" && uids.Count > 0)
+            {
+                VisualElement choices = El.Row("segment");
+                for (int n = 0; n < ItemPage.TagNames.Length; n++)
+                {
+                    int share = ItemPage.TagShare[n];
+                    choices.Add(new Tap(() => { int done = Game.TagAll(share); if (Flow.Do(null, "tag")) U.Toast(L.T(share == 0 ? "stock.tags_off" : "stock.tags_done", done), "toast-good"); },
+                        "segment-item grow" + (Game.Local.TagShare == share ? " segment-on" : ""), El.Text(L.T("item.tag." + ItemPage.TagNames[n]), "small strong centre")).Named("tag_all_" + ItemPage.TagNames[n]));
+                }
+                tags = El.Box("facts tag-box", El.Row("line", U.Icon("tag", "mini accent"), El.Text(L.T("stock.tags"), "strong grow")), choices);
+            }
             bool canFill = Game.Local.Displayed.Count < Game.DisplayCapacity && uids.Exists(Flow.CanDisplay);
             Tap fill = canFill ? U.Button(L.T("stock.fill"), "primary", () => Flow.FillDisplay(), "cabinet").Named("display") : null;
-            return U.Frame(L.T("nav.stock"), "inventory", this, strip, fill, grid);
+            return U.Frame(L.T("nav.stock"), "inventory", this, strip, tags, fill, grid);
         }
 
         private VisualElement Pledges()
@@ -40,7 +52,7 @@ namespace PawnShopEmpire.UI
                 Loan loan = Game.Ledger.Loans[uid];
                 CustomerConfig who = Game.Cfg.Customer(loan.Customer);
                 bool today = Game.Local.Returns.Exists(r => r.Uid == uid);
-                list.Add(El.Row("entry pledge", U.Product(loan.Item.ProductId, "thumb"),
+                list.Add(El.Row("entry pledge", who == null ? null : U.Face(who.Id), U.Product(loan.Item.ProductId, "thumb"),
                     El.Box("grow", El.Text(L.T("product." + loan.Item.ProductId), "strong"), El.Text(L.T(today ? "stock.pledge_today" : "stock.pledge", who == null ? "-" : who.Name, loan.DueDay), "small " + (today ? "accent" : "muted")),
                         El.Text(L.T("stock.pledge_sum", L.Money(loan.Principal), L.Money(loan.Fee)), "small muted")),
                     El.Text(L.Money(loan.Principal + loan.Fee), "strong good")));
@@ -66,7 +78,7 @@ namespace PawnShopEmpire.UI
                 U.Product(i.ProductId, "card-image"), tag,
                 El.Text(L.T("product." + i.ProductId), "small strong centre"),
                 rank > 0 ? El.Pips(rank + 1, Ledger.RarityOrder.Length, "card-rank") : null, // rarity without relying on colour
-                El.Text(k.KnownFake ? L.T("item.fake") : L.T("inspect.range", L.MoneyShort(low), L.MoneyShort(high)), "tiny centre " + (k.KnownFake ? "bad" : "accent")));
+                El.Text(k.KnownFake ? L.T("item.fake") : _filter == "display" && Game.Tag(uid) > 0 ? L.Money(Game.Tag(uid)) : L.T("inspect.range", L.MoneyShort(low), L.MoneyShort(high)), "tiny centre " + (k.KnownFake ? "bad" : "accent")));
         }
     }
 
@@ -108,8 +120,8 @@ namespace PawnShopEmpire.UI
                             U.Confirm(L.T("item.scrap.title"), L.T("item.scrap.body", L.T("product." + i.ProductId), L.Money(scrap)), L.T("item.scrap.yes"), () => { U.Close(); Flow.Do(Game.Scrap(_uid), "coins"); }, true), "trash").Named("scrap")))));
         }
 
-        private static readonly string[] TagNames = { "open", "quick", "fair", "high" };
-        private static readonly int[] TagShare = { 0, 9000, 11200, 13000 };
+        internal static readonly string[] TagNames = { "open", "quick", "fair", "high" };
+        internal static readonly int[] TagShare = { 0, 9000, 11200, 13000 };
 
         /// <summary>The player's own asking price, as a share of the estimate. Without one the buyers make an offer.</summary>
         private VisualElement PriceTag(long low, long high)
@@ -119,7 +131,7 @@ namespace PawnShopEmpire.UI
             VisualElement choices = El.Row("segment");
             for (int n = 0; n < TagNames.Length; n++)
             {
-                long price = n == 0 ? 0 : MathUtil.NicePrice(MathUtil.MulBp(middle, TagShare[n]));
+                long price = Game.PriceFor(_uid, TagShare[n]);
                 choices.Add(new Tap(() => SetTag(price), "segment-item grow" + (n == near ? " segment-on" : ""), El.Text(L.T("item.tag." + TagNames[n]), "small strong centre")).Named("tag_" + TagNames[n]));
             }
             long step = Math.Max(1, middle / 20);
@@ -288,7 +300,7 @@ namespace PawnShopEmpire.UI
             if (Game.Local.Orders.Count == 0) return null;
             VisualElement list = El.Box("list two");
             foreach (WantedOrder o in Game.Local.Orders)
-                list.Add(El.Row("entry", U.Product(o.ProductId, "thumb"),
+                list.Add(El.Row("entry", U.Face(o.Customer), U.Product(o.ProductId, "thumb"),
                     El.Box("grow", El.Text(L.T("product." + o.ProductId), "strong"), El.Text(L.T("orders.text", Game.Cfg.Customer(o.Customer).Name, Game.Cfg.Orders.BonusBp / 100, o.DueDay), "small muted")),
                     Game.InStock(o.ProductId) != null ? El.Row("chip chip-good", U.Icon("check", "mini"), El.Text(L.T("orders.have"), "small strong")) : null));
             return list;
@@ -297,13 +309,14 @@ namespace PawnShopEmpire.UI
 
     public sealed class AchievementsPage : Page
     {
-        private bool _collection;
+        private string _tab = "goals";
 
         protected override VisualElement Build()
         {
             LedgerState s = Game.Ledger;
-            VisualElement tabs = El.Row("strip tabs", Tab("goals", L.T("achievements.goals"), false), Tab("collection", L.T("achievements.collection", s.Collection.Count, Game.Cfg.Products.Length), true));
-            if (_collection) return U.Frame(L.T("nav.achievements"), "achievements", this, tabs, El.Text(L.T("collection.text"), "small muted"), Collection(s));
+            VisualElement tabs = El.Row("strip tabs", Tab("goals", L.T("achievements.goals")), Tab("collection", L.T("achievements.collection", s.Collection.Count, Game.Cfg.Products.Length)), Tab("book", L.T("achievements.book")));
+            if (_tab == "book") return U.Frame(L.T("nav.achievements"), "achievements", this, tabs, El.Text(L.T("book.regulars"), "section"), El.Text(L.T("book.regulars_text"), "small muted"), Regulars(), El.Text(L.T("book.numbers"), "section"), Numbers(s));
+            if (_tab == "collection") return U.Frame(L.T("nav.achievements"), "achievements", this, tabs, El.Text(L.T("collection.text"), "small muted"), Collection(s));
             long[] t = Game.Cfg.Xp.Thresholds;
             bool max = s.Level >= Game.Cfg.MaxLevel;
             VisualElement strip = El.Row("strip level-strip",
@@ -328,9 +341,42 @@ namespace PawnShopEmpire.UI
             return U.Frame(L.T("nav.achievements"), "achievements", this, El.Box("", tabs, strip), list);
         }
 
-        private Tap Tab(string id, string label, bool collection)
+        private Tap Tab(string id, string label)
         {
-            return new Tap(() => { U.Platform.Play("ui_tap"); _collection = collection; View.Q<ScrollView>().scrollOffset = UnityEngine.Vector2.zero; Refresh(); }, "tab" + (_collection == collection ? " tab-on" : ""), El.Text(label, "small strong")).Named("tab_" + id);
+            return new Tap(() => { U.Platform.Play("ui_tap"); _tab = id; View.Q<ScrollView>().scrollOffset = UnityEngine.Vector2.zero; Refresh(); }, "tab" + (_tab == id ? " tab-on" : ""), El.Text(label, "small strong")).Named("tab_" + id);
+        }
+
+        /// <summary>Everyone who comes to the shop, and how well they know the player. Nobody is shown before the first deal.</summary>
+        private VisualElement Regulars()
+        {
+            VisualElement list = El.Box("list two");
+            var people = new List<CustomerConfig>(Game.Cfg.Customers);
+            people.Sort((a, b) => Game.Relationship(a.Id) != Game.Relationship(b.Id) ? Game.Relationship(b.Id).CompareTo(Game.Relationship(a.Id)) : string.CompareOrdinal(a.Id, b.Id));
+            int max = Game.Cfg.Negotiation.RelationshipMax, met = 0;
+            foreach (CustomerConfig c in people)
+            {
+                if (!Game.Local.Relationships.TryGetValue(c.Id, out int r)) continue;
+                met++;
+                VisualElement likes = El.Row("likes");
+                foreach (string category in c.Likes) likes.Add(U.Icon("cat_" + category, "mini accent"));
+                int better = r / 10 * Game.Cfg.Negotiation.RelationshipReserveBpPer10 / 100;
+                list.Add(El.Row("entry", U.Face(c.Id, "face-big"),
+                    El.Box("grow", El.Row("", El.Text(c.Name, "strong grow"), likes), El.Text(L.T("personality." + c.Personality), "small muted"),
+                        El.Row("progress", El.Bar(r / (float)max, "accent-bar"), El.Text(L.T("book.bond." + Math.Min(3, r * 4 / max)), "tiny")),
+                        better > 0 ? El.Text(L.T("book.better", better), "tiny good") : null)));
+            }
+            return met > 0 ? list : El.Box("empty", U.Icon("person", "big-icon muted"), El.Text(L.T("book.nobody"), "body muted centre"));
+        }
+
+        private VisualElement Numbers(LedgerState s)
+        {
+            VisualElement facts = El.Box("facts");
+            void Add(string id, string value) { facts.Add(El.Row("line", El.Text(L.T("book." + id), "grow muted"), El.Text(value, "strong"))); }
+            Add("days", L.Number(s.Stat("days"))); Add("bought", L.Number(s.Stat("bought"))); Add("sold", L.Number(s.Stat("sold"))); Add("profit", L.Money(s.Stat("profit")));
+            if (s.Stat("sold") > 0) Add("per_sale", L.Money((s.Stat("profit") - s.Stat("interest")) / s.Stat("sold")));
+            Add("loans", L.Number(s.Stat("loans"))); Add("interest", L.Money(s.Stat("interest"))); Add("kept", L.Number(s.Stat("forfeited")));
+            Add("checks", L.Number(s.Stat("inspections"))); Add("fakes", L.Number(s.Stat("fakes_called"))); Add("restored", L.Number(s.Stat("restored")));
+            return facts;
         }
 
         /// <summary>Goods that were never in the shop are shown as dark shapes: something to look forward to.</summary>
@@ -503,6 +549,7 @@ namespace PawnShopEmpire.UI
                 demo ? null : Link("history", "receipt", () => U.Open(new HistoryPage())),
                 demo ? Link("restart", "trash", () => U.Confirm(L.T("settings.restart"), L.T("settings.restart_text"), L.T("settings.restart_yes"), Restart, true)) : Link("privacy", "shield", () => U.Open(new PrivacyPage(false))),
                 Game.Local.TutorialDone ? null : Link("skip_tutorial", "next", () => { Flow.Tutorial.Skip(); Refresh(); }),
+                U.Platform.HasStorePage ? Link("rate", "star_line", () => U.Platform.OpenStorePage(true)) : null,
                 Flow.Phase == Phase.Idle ? Link("main_menu", "shop", () => { U.Close(); Flow.ShowMenu(); }) : null,
                 El.Text(L.T("settings.version", U.Platform.Version, U.Platform.PlayerId ?? "-"), "tiny muted centre"));
         }

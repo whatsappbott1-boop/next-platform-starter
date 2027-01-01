@@ -53,6 +53,7 @@ namespace PawnShopEmpire
         private GameFlow _flow;
         private float _nextSync, _slowTick;
         private bool _syncing, _saveSoon;
+        private string _minVersion = "";
         private Vector2Int _screen;
         private int _textSize;
         private Rect _safe;
@@ -225,6 +226,7 @@ namespace PawnShopEmpire
                 if (outcome == SyncOutcome.Synced)
                 {
                     Write();
+                    _minVersion = engine.MinAppVersion;
                     if (engine.ServerConfigVersion != _cfg.ConfigVersion) await FetchConfig();
                     await _purchases.RetryPending();
                     if (_ui.Current != null || _flow.Phase == Phase.Idle) _ui.RefreshAll();
@@ -314,6 +316,22 @@ namespace PawnShopEmpire
         }
 
         string IPlatform.Version { get { return Application.version; } }
+        bool IPlatform.UpdateNeeded { get { return AppVersion.IsOlder(Application.version, _minVersion); } }
+        private static bool Ios { get { return Application.platform == RuntimePlatform.IPhonePlayer; } }
+        bool IPlatform.HasStorePage { get { return !Ios || _settings.AppleAppId.Length > 0; } }
+
+        void IPlatform.OpenStorePage(bool review)
+        {
+            Application.OpenURL(Ios ? "https://apps.apple.com/app/id" + _settings.AppleAppId + (review ? "?action=write-review" : "") : "https://play.google.com/store/apps/details?id=" + Application.identifier);
+        }
+
+        void IPlatform.AskForReview()
+        {
+#if UNITY_IOS && !UNITY_EDITOR
+            UnityEngine.iOS.Device.RequestStoreReview();
+#endif
+        }
+
         bool IPlatform.Demo { get { return false; } }
         bool IPlatform.CanRemind { get { return Notifications.Supported; } }
         void IPlatform.AllowReminders(Action<bool> done) { Notifications.Ask(done); }

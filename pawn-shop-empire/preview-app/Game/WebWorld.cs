@@ -21,6 +21,7 @@ namespace PawnShopEmpire.Preview
         public bool Calm { set { Send("calm", value); } }
         public void ShowStreet() { Send("camera", "street"); }
         public void SetCamera(string id) { Send("camera", id); }
+        public bool HasView(string id) { return Js.HasView(id); }
 
         private float _l = -1, _t, _r, _b;
         public void SetFrame(float left, float top, float right, float bottom)
@@ -35,7 +36,9 @@ namespace PawnShopEmpire.Preview
             GameSession g = _game();
             var shown = new List<object>();
             foreach (DisplaySlot d in g.Local.Displayed) if (g.Ledger.Items.TryGetValue(d.Uid, out OwnedItem i)) shown.Add(new { d.Uid, Product = i.ProductId });
-            return Json.Write(new { g.Ledger.Upgrades, g.Ledger.Tools, Shown = shown, Stored = Math.Max(0, g.Ledger.Items.Count - g.Local.Displayed.Count) });
+            var bench = new List<object>();
+            foreach (KeyValuePair<string, OwnedItem> i in g.Ledger.Items) if (g.AtBench(i.Key)) bench.Add(new { Uid = i.Key, Product = i.Value.ProductId });
+            return Json.Write(new { g.Ledger.Upgrades, g.Ledger.Tools, g.Ledger.Branch, Shown = shown, Bench = bench, Stored = Math.Max(0, g.Ledger.Items.Count - g.Local.Displayed.Count - bench.Count) });
         }
 
         public void Refresh() { Send("refresh"); }

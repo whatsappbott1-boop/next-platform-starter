@@ -28,6 +28,8 @@ input.ve{outline:none;font:inherit;user-select:text;-webkit-user-select:text}
 #loading.gone{opacity:0;pointer-events:none}
 #loading b{font-size:34px;letter-spacing:2px}#loading i{font-style:normal;font-size:18px;letter-spacing:9px;color:#e3ad4c;margin:4px 0 26px 9px}
 #loading div{width:190px;height:5px;border-radius:3px;background:#1f3f37;overflow:hidden}#loading span{display:block;height:100%;width:0;background:#e3ad4c;transition:width .2s}
+#trouble{position:fixed;left:16px;right:16px;bottom:16px;max-width:520px;margin:auto;background:#3a1d1d;color:#f6ecd9;border-radius:14px;padding:14px 16px;font:14px/1.4 Inter-Medium,sans-serif;z-index:9}
+#trouble p{margin:0 0 8px}#trouble small{display:block;opacity:.75;font-size:11px;word-break:break-word;max-height:90px;overflow:hidden}#trouble button{margin-top:10px;width:100%;min-height:44px;border:0;border-radius:11px;background:#e3ad4c;color:#2b1c04;font:inherit}
 #loading p{font:14px/1.4 Inter-Medium,sans-serif;max-width:300px;text-align:center;min-height:60px}
 """
 

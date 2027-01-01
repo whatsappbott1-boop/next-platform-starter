@@ -285,6 +285,19 @@ def load_character(cid, clip=None, seconds=0.0, at=(0, 0, 0), yaw=0, face=()):
     return mover
 
 
+def portrait(cid):
+    """Head and shoulders of a customer, for the list of regulars."""
+    kit.reset()
+    load_character(cid, "idle", 1.0, face=(("smile", 0.35),))
+    bpy.context.scene.frame_set(31)
+    deps = bpy.context.evaluated_depsgraph_get()
+    top = max((o.matrix_world @ v.co).z for o in bpy.data.objects if o.type == "MESH" for v in o.evaluated_get(deps).data.vertices)
+    path = UI / "People" / f"{cid}.png"
+    shoot(path, (0, -0.02, top - 0.17), 0.95, 384, samples=40, az=12, el=3, lens=70, ambient=0.6)
+    im = Image.open(path).convert("RGBA").resize((192, 192), Image.LANCZOS)
+    im.save(path, optimize=True)
+
+
 def lineup(path, w, h, samples):
     """Every customer in a row. Checks the exported files; also used as store art."""
     kit.reset()
@@ -356,6 +369,7 @@ def _job(a):
 
 
 SMALL = [("currency_gem",), ("currency_cash",), ("medal", "gold", "gold"), ("medal", "locked", "metal_black"), ("app_icon",)]
+PEOPLE = [("portrait", f"c{i:02d}") for i in range(1, 11)]
 PACKS = [("pack", n) for n in ("starter_pack", "value_pack", "mega_pack", "ultimate_pack", "welcome_bundle")]
 
 if __name__ == "__main__":
@@ -363,7 +377,7 @@ if __name__ == "__main__":
     (UI / "Art").mkdir(parents=True, exist_ok=True)
     if what == "icons":
         with ProcessPoolExecutor(4) as ex:
-            list(ex.map(_job, [("product", n) for n in sys.argv[2:]] or SMALL + PACKS + [("product", n) for n in products.P]))
+            list(ex.map(_job, [("product", n) for n in sys.argv[2:]] or SMALL + PACKS + PEOPLE + [("product", n) for n in products.P]))
     elif what == "backdrop":
         backdrop(sys.argv[2])
     elif what == "small":
@@ -372,6 +386,9 @@ if __name__ == "__main__":
     elif what == "packs":
         with ProcessPoolExecutor(4) as ex:
             list(ex.map(_job, PACKS))
+    elif what == "people":
+        with ProcessPoolExecutor(4) as ex:
+            list(ex.map(_job, PEOPLE))
     elif what == "key":
         key_art(*{"landscape": ("landscape", 2160, 1080, 40), "portrait": ("portrait", 1080, 2160, 40)}[sys.argv[2]])
     elif what == "talk":

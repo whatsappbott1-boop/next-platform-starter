@@ -37,6 +37,7 @@ class Settings(BaseSettings):
     apple_sign_in_key_id: str = ""
     apple_sign_in_key_file: str = ""
 
+    min_app_version: str = Field("", pattern=r"^(\d+(\.\d+){1,3})?$")  # older apps ask their player to update; empty: none do
     offline_grace_days: int = 30
     config_grace_days: int = 14
     analytics_retention_days: int = 400

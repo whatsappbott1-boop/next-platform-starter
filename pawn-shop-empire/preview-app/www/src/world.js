@@ -33,24 +33,23 @@ class Rig {
   pos = new THREE.Vector3(); rot = new THREE.Quaternion(); fov = 40
   calm = false
   /** See CameraRig.Shelves. */
-  shelves(id, middle, halfWidth, halfHeight) {
-    const s = this.shots.get(id)
-    for (const [pose, aspect] of [[s.landscape, 2], [s.portrait, 0.47]]) {
-      const need = Math.max(halfWidth / aspect, halfHeight), away = clamp(need / 0.45, 1.9, 6.5)
-      pose.position = [middle[0] - Math.sign(middle[0]) * away, middle[1] + 0.28, middle[2]]
-      pose.look = [middle[0], middle[1] - 0.1 * need, middle[2]]
-      pose.fov = THREE.MathUtils.radToDeg(2 * Math.atan(need / away))
-    }
-    if (this.shot === s) this.aim(false)
+  shelves(id, portrait, middle, front, halfWidth, halfHeight, above) {
+    if (!this.shots.has(id)) this.shots.set(id, { id, landscape: {}, portrait: {} })
+    const s = this.shots.get(id), pose = portrait ? s.portrait : s.landscape
+    const need = Math.max(halfWidth / (portrait ? 0.47 : 2), halfHeight), away = clamp(need / 0.45, 1.9, 6.5)
+    pose.position = [middle[0] + front[0] * away, middle[1] + above, middle[2] + front[1] * away]
+    pose.look = [middle[0], middle[1] - 0.1 * need, middle[2]]
+    pose.fov = THREE.MathUtils.radToDeg(2 * Math.atan(need / away))
+    if (this.shot === s && portrait === this.portrait) this.aim(false)
   }
   show(id, cut = false) {
     const s = this.shots.get(id)
     if (!s || (this.shot === s && !cut)) return
-    const split = w => (this.shot?.id === w) !== (id === w)
-    cut ||= this.calm || !this.shot || split('street') || split('storage')
+    const outside = v => v === 'street' || v === 'display_window'
+    cut ||= this.calm || !this.shot || outside(this.shot.id) !== outside(id) || (this.shot.id === 'storage') !== (id === 'storage')
     this.shot = s; this.zoomNow = 1
     this.aim(cut)
-    look.show(id, cut)
+    look.show(outside(id) ? 'street' : id, cut)
   }
   set zoom(v) { this.zoomNow = clamp(v, 1, 3.2) }
   get zoom() { return this.zoomNow }
@@ -141,10 +140,16 @@ function refresh() {
     else if (name.startsWith('tool_')) o.visible = state.tools.includes(name.slice(5))
   }
   const wanted = state.shown.filter(d => d.uid !== counterUid), uids = new Set(wanted.map(d => d.uid))
-  for (const [uid, s] of shown) if (!uids.has(uid)) { s.gone = true; stock.remove(s.root); shown.delete(uid) }
+  const bench = new Set(state.bench.map(d => d.uid))
+  for (const [uid, s] of shown) if (!(s.slot >= layout.bench[0].index ? bench : uids).has(uid)) { s.gone = true; stock.remove(s.root); shown.delete(uid) }
   for (const d of wanted) if (!shown.has(d.uid)) place(d.uid, products.get(d.product))
+  for (const d of state.bench) {
+    const free = shown.has(d.uid) ? null : layout.bench.find(s => ![...shown.values()].some(o => o.slot === s.index))
+    if (free) fill(d.uid, products.get(d.product), free)
+  }
+  look.paint('wallpaper', layout.walls[clamp(state.branch, 0, layout.walls.length - 1)])
   const cabinets = state.upgrades.cabinets ?? 0
-  if (cabinets !== framed) { framed = cabinets; shelves('display_left', -90); shelves('display_right', 90) }
+  if (cabinets !== framed) { framed = cabinets; frameShelves(cabinets) }
   const stored = clamp(state.stored, 0, layout.storage.length)
   while (boxes.length < stored) {
     const box = props.get('storage_box').clone(true), i = boxes.length
@@ -154,11 +159,31 @@ function refresh() {
   boxes.forEach((b, i) => { b.visible = i < stored })
 }
 
-function shelves(view, yaw) {
-  const there = layout.slots.filter(s => s.level <= framed && Math.abs(s.yaw - yaw) <= 1)
-  if (!there.length) return
-  const low = Math.min(...there.map(s => s.position[2] - s.size[0] / 2)), high = Math.max(...there.map(s => s.position[2] + s.size[0] / 2))
-  rig.shelves(view, [there[0].position[0], 1.28, (low + high) / 2], (high - low) / 2 + 0.16, 0.72)
+/** See ShopWorld.HasView and ShopWorld.FrameShelves. */
+const views = new Set()
+export const hasView = id => !id.startsWith('display_') || (views.has(id) && (rig.portrait || id.at(-2) !== '_'))
+
+function frameShelves(cabinets) {
+  views.clear()
+  for (const [view, yaw] of [['display_left', -90], ['display_window', 0], ['display_middle', -180], ['display_right', 90]]) {
+    const row = layout.slots.filter(s => s.level <= cabinets && Math.abs(s.yaw - yaw) <= 1)
+    ;[...new Set(row.map(s => s.level))].sort((a, b) => a - b).forEach((level, page) => {
+      const id = view + ['', '_b', '_c'][page]
+      views.add(id)
+      shelves(id, false, yaw, row)
+      shelves(id, true, yaw, row.filter(s => s.level === level))
+    })
+  }
+}
+
+function shelves(view, portrait, yaw, spots) {
+  const front = [Math.round(Math.sin(rad(yaw))), Math.round(Math.cos(rad(yaw)))], a = front[0] ? 2 : 0, mid = f => spots.reduce((n, s) => n + f(s), 0) / spots.length
+  const low = Math.min(...spots.map(s => s.position[a] - s.size[0] / 2)), high = Math.max(...spots.map(s => s.position[a] + s.size[0] / 2))
+  const bottom = Math.min(...spots.map(s => s.position[1])), top = Math.max(...spots.map(s => s.position[1] + s.size[1]))
+  const middle = [mid(s => s.position[0]), (bottom + top) / 2 - 0.02, mid(s => s.position[2])]
+  middle[a] = (low + high) / 2
+  if (view === 'display_left_c' && portrait) front[1] += 0.35
+  rig.shelves(view, portrait, middle, front, (high - low) / 2 + 0.16, Math.max(0.42, (top - bottom) / 2 + 0.12), top < 1.5 && view !== 'display_window' ? 0.9 : 0.28)
 }
 
 function place(uid, p) {
@@ -169,15 +194,20 @@ function place(uid, p) {
     const keep = Math.min(1, fitting(p, stand, s.size) / p.shelf_scale), score = keep >= 0.95 ? 10 - s.size[0] * s.size[1] * s.size[2] : keep
     if (score > top) { top = score; best = s }
   }
-  if (!best) return
-  const root = new THREE.Group(), s = { root, slot: best.index, gone: false }
+  if (best) fill(uid, p, best)
+}
+
+function fill(uid, p, best) {
+  const stand = layout.stands[p.stand], root = new THREE.Group(), s = { root, slot: best.index, gone: false }
   shown.set(uid, s); stock.add(root)
   root.position.copy(V(best.position)); root.quaternion.copy(euler(0, best.yaw))
   const { item, stand: rest } = arrange(p, stand, best.size)
   if (stand) { const o = props.get(stand.prop).clone(true); put(o, rest); root.add(o) }
-  const tag = props.get('price_tag').clone(true)
-  tag.position.set(-Math.min(best.size[0] * 0.36, 0.16), 0, best.size[2] * 0.44)
-  root.add(tag)
+  if (best.index < layout.bench[0].index) {
+    const tag = props.get('price_tag').clone(true)
+    tag.position.set(-Math.min(best.size[0] * 0.36, 0.16), 0, best.size[2] * 0.44)
+    root.add(tag)
+  }
   const tall = Math.min(best.size[1], 0.45), half = [Math.max(0.14, best.size[0] * 0.8) / 2, best.size[2] / 2]
   s.area = new THREE.Box3(new THREE.Vector3(-half[0], 0, -half[1]), new THREE.Vector3(half[0], tall, half[1]))
   product(p.id, 1).then(o => { if (!s.gone) { put(o, item); root.add(o) } }, console.error)

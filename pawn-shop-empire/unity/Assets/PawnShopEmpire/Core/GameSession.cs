@@ -15,12 +15,15 @@ namespace PawnShopEmpire.Core
     {
         public ulong RngState; public ulong MarketSeed; public int CustomersLeft; public int TutorialStep; public bool TutorialDone;
         public List<string> RecentCustomers = new List<string>();
+        public List<string> RecentProducts = new List<string>();
         public Dictionary<string, int> Relationships = new Dictionary<string, int>();
         public Dictionary<string, ItemKnowledge> Knowledge = new Dictionary<string, ItemKnowledge>();
         public List<DisplaySlot> Displayed = new List<DisplaySlot>();
         public List<ReturnVisit> Returns = new List<ReturnVisit>();
         public List<WantedOrder> Orders = new List<WantedOrder>();
         public bool LoanExplained;
+        /// <summary>Price tag for goods that go on display, as a share of the estimate in basis points; 0: no tag.</summary>
+        public int TagShare;
         public long DayStartCash; public int DayDeals; public long DayProfit; public int DayWalkouts;
         public int FreeInspections;
         public long LastInterstitial; public string InterstitialDate = ""; public int InterstitialsToday;
@@ -228,12 +231,14 @@ namespace PawnShopEmpire.Core
             var e = new Encounter
             {
                 Kind = pawns ? EncounterKind.CustomerPawns : EncounterKind.CustomerSells, CustomerId = customer.Id, FreeInspections = 2,
-                Uid = Guid.NewGuid().ToString("N").Substring(0, 16) + (_seq++ % 10), Item = _factory.CreateItem(Ledger, customer, Event.Category),
+                Uid = Guid.NewGuid().ToString("N").Substring(0, 16) + (_seq++ % 10), Item = _factory.CreateItem(Ledger, customer, Event.Category, Local.RecentProducts),
             };
             // The very first item must be honest and something the player can examine with bare eyes, or the lesson has nothing to show.
             if (!Local.TutorialDone && Ledger.Stat("encounters") == 0)
                 for (int i = 0; i < 50 && !(e.Item.Authentic && Array.Exists(Cfg.Product(e.Item.ProductId).Checks, c => Ledger.Tools.Contains(Cfg.Checks[c].Tool))); i++)
-                    e.Item = _factory.CreateItem(Ledger, customer, Event.Category);
+                    e.Item = _factory.CreateItem(Ledger, customer, Event.Category, Local.RecentProducts);
+            Local.RecentProducts.Add(e.Item.ProductId);
+            if (Local.RecentProducts.Count > 5) Local.RecentProducts.RemoveAt(0);
             e.Knowledge = new ItemKnowledge { NoiseBp = _rng.Range(-10000, 10000) };
             // The customer talks as if the item were flawless; hidden defects are the player's to find.
             long claimed = Core.Ledger.ItemValue(Cfg, Cfg.Product(e.Item.ProductId), e.Item.Condition, e.Item.Rarity, null);
@@ -525,7 +530,7 @@ namespace PawnShopEmpire.Core
             if (Knowledge(uid).KnownFake) return "known_fake";
             if (AtBench(uid)) return "at_bench";
             for (int slot = 0; slot < DisplayCapacity; slot++)
-                if (!Local.Displayed.Exists(d => d.Slot == slot)) { Local.Displayed.Add(new DisplaySlot { Uid = uid, Slot = slot }); return null; }
+                if (!Local.Displayed.Exists(d => d.Slot == slot)) { Local.Displayed.Add(new DisplaySlot { Uid = uid, Slot = slot, Tag = PriceFor(uid, Local.TagShare) }); return null; }
             return "display_full";
         }
 
@@ -543,6 +548,22 @@ namespace PawnShopEmpire.Core
             if (Current != null && !Current.Finished && Current.Uid == uid) return "in_negotiation";
             d.Tag = Math.Max(0, price);
             return null;
+        }
+
+        /// <summary>An asking price as a share of what the player thinks the item is worth.</summary>
+        public long PriceFor(string uid, int shareBp)
+        {
+            Estimate(uid, out long low, out long high);
+            return shareBp <= 0 ? 0 : Math.Max(1, MathUtil.NicePrice(MathUtil.MulBp(Math.Max(1, (low + high) / 2), shareBp)));
+        }
+
+        /// <summary>The same kind of price tag on everything that is displayed now or later. Returns how many were written.</summary>
+        public int TagAll(int shareBp)
+        {
+            Local.TagShare = Math.Max(0, shareBp);
+            int n = 0;
+            foreach (DisplaySlot d in Local.Displayed) if (SetTag(d.Uid, PriceFor(d.Uid, shareBp)) == null) n++;
+            return n;
         }
 
         /// <summary>Cleans an item ("clean") or repairs a known defect. It stays on the workbench until the next shop day.</summary>

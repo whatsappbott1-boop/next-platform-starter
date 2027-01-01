@@ -37,7 +37,7 @@ All other calls need `Authorization: Bearer <access_token>`, unless marked open.
 - At most 500 operations. Each is applied once per player, however often it arrives. Unknown fields are refused.
 - `results` answers each operation with `applied`, `duplicate` or `rejected` plus a reason such as `insufficient_cash`, `level_too_low`, `daily_cap`.
 - `client_blob` keeps things without influence on money (current customer, display order). An outdated phone cannot overwrite a newer one.
-- The reply also has `revision`, `state`, `config_version` and `server_time`.
+- The reply also has `revision`, `state`, `config_version`, `server_time` and `min_app_version` (`PSE_MIN_APP_VERSION`; an older app asks its player to update).
 
 **`GET /v1/save`** returns the same state without uploading, for a new phone.
 

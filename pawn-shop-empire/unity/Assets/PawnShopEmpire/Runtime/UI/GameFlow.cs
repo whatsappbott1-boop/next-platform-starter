@@ -13,13 +13,15 @@ namespace PawnShopEmpire.UI
     /// </summary>
     public sealed class GameFlow
     {
-        private static readonly string[] Tour = { "counter", "display_left", "display_right", "bench", "office", "storage", "overview" };
+        private static readonly string[] Tour = { "counter", "display_left", "display_left_b", "display_left_c", "display_window", "display_middle", "display_right", "display_right_b", "bench", "office", "storage", "overview" };
 
         private readonly Ui _ui;
         private int _camera;
         private bool _counterFree = true;
         private long _xpBefore, _repBefore;
         private int _levelShown;
+        private bool _updateShown;
+        private DaySummary _day;
 
         public GameSession Game { get; private set; }
         public Phase Phase { get; private set; } = Phase.Menu;
@@ -69,11 +71,13 @@ namespace PawnShopEmpire.UI
             _ui.Platform.Music("music_shop");
             _ui.Hud.Refresh();
             Tutorial.Begin();
+            AskForUpdate();
         }
 
         // ---------------------------------------------------------------- camera
 
-        public string CameraId { get { return Tour[_camera]; } }
+        /// <summary>The view's name for the player; the second and third part of a row share it.</summary>
+        public string CameraId { get { string id = Tour[_camera]; return id[id.Length - 2] == '_' ? id.Substring(0, id.Length - 2) : id; } }
 
         public void LookAt(string id)
         {
@@ -83,7 +87,12 @@ namespace PawnShopEmpire.UI
             _ui.Hud?.Refresh();
         }
 
-        public void NextCamera(int step) { LookAt(Tour[(_camera + step + Tour.Length) % Tour.Length]); }
+        public void NextCamera(int step)
+        {
+            int at = _camera;
+            do at = (at + step + Tour.Length) % Tour.Length; while (at != _camera && !_ui.World.HasView(Tour[at]));
+            LookAt(Tour[at]);
+        }
 
         public void WorldTapped(Vector2 at)
         {
@@ -253,6 +262,7 @@ namespace PawnShopEmpire.UI
             _ui.Platform.Save();
             _ui.Platform.Play("door_close");
             _ui.World.SetCamera("overview");
+            _day = summary;
             _ui.Open(new DayPage(summary));
         }
 
@@ -268,8 +278,15 @@ namespace PawnShopEmpire.UI
                 _ui.Toast(_ui.Loc.T("day.open", Game.Ledger.Day));
                 Tutorial.Update();
                 AskForReminders();
+                AskForUpdate();
             };
-            if (AdPolicy.CanShowInterstitial(Game)) _ui.Platform.ShowInterstitial(open); else open();
+            if (AdPolicy.CanShowInterstitial(Game)) { _ui.Platform.ShowInterstitial(open); return; }
+            open();
+            // Once, after a good day, and never together with an ad.
+            if (_ui.Settings.ReviewAsked || Game.Ledger.Level < 6 || _day == null || _day.Profit <= 0 || _ui.DialogOpen) return;
+            _ui.Settings.ReviewAsked = true;
+            _ui.Platform.ApplySettings();
+            _ui.Platform.AskForReview();
         }
 
         /// <summary>Asked once, after the second day: by then the player knows whether the game is worth a message.</summary>
@@ -279,6 +296,14 @@ namespace PawnShopEmpire.UI
             _ui.Settings.RemindersAsked = true;
             _ui.Platform.ApplySettings();
             _ui.Confirm(_ui.Loc.T("reminders.ask"), _ui.Loc.T("reminders.ask_text"), _ui.Loc.T("reminders.yes"), () => SetReminders(true));
+        }
+
+        /// <summary>Once per start of the app, between two customers. The game stays playable without the update.</summary>
+        private void AskForUpdate()
+        {
+            if (_updateShown || !_ui.Platform.UpdateNeeded || !_ui.Platform.HasStorePage || _ui.DialogOpen) return;
+            _updateShown = true;
+            _ui.Confirm(_ui.Loc.T("update.title"), _ui.Loc.T("update.text"), _ui.Loc.T("update.yes"), () => _ui.Platform.OpenStorePage(false));
         }
 
         public void SetReminders(bool on)

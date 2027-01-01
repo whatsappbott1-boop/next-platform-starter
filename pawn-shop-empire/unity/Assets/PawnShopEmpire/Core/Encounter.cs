@@ -57,7 +57,8 @@ namespace PawnShopEmpire.Core
         }
 
         /// <param name="favoured">Category of this week's special event, or null.</param>
-        public OwnedItem CreateItem(LedgerState s, CustomerConfig customer, string favoured)
+        /// <param name="recent">Goods of the last visits, which do not come again at once.</param>
+        public OwnedItem CreateItem(LedgerState s, CustomerConfig customer, string favoured, List<string> recent)
         {
             PersonalityConfig who = _cfg.Personality(customer.Personality);
             int signage = s.UpgradeValue(_cfg, "signage");
@@ -65,7 +66,7 @@ namespace PawnShopEmpire.Core
             var products = new List<ProductConfig>();
             foreach (ProductConfig p in _cfg.Products)
             {
-                if (p.MinLevel > s.Level) continue;
+                if (p.MinLevel > s.Level || recent.Contains(p.Id)) continue;
                 int w = p.Weight * (Array.IndexOf(customer.Likes, p.Category) >= 0 ? 25 : 10);
                 // Better signage and recent unlocks pull the mix towards newer, more valuable stock.
                 w = w * (10 + Math.Min(10, p.MinLevel) + signage * Math.Min(p.MinLevel, 8) / 4) / 10;

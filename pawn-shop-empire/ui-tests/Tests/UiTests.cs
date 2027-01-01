@@ -20,6 +20,7 @@ namespace PawnShopEmpire.UiTests
             s.Stats["encounters"] = 140; s.Stats["bought"] = 63; s.Stats["sold"] = 51; s.Stats["profit"] = 21400; s.Stats["inspections"] = 121; s.Stats["fakes_called"] = 4; s.Stats["days"] = 22; s.Stats["upgrades"] = 11; s.Stats["bought_rare"] = 3;
             s.Achievements.AddRange(new[] { "first_deal", "first_sale" });
             s.Upgrades["vault"] = 1; s.Stats["loans"] = 6; s.Stats["interest"] = 410; s.Stats["restored"] = 4;
+            g.Local.Relationships["c01"] = 85; g.Local.Relationships["c04"] = 60; g.Local.Relationships["c02"] = 35; g.Local.Relationships["c09"] = 30; g.Local.Relationships["c07"] = 5; g.Local.Relationships["c06"] = 0;
             string[] rarities = { "common", "uncommon", "rare", "epic", "legendary" };
             int i = 0;
             foreach (ProductConfig p in g.Cfg.Products.Where(p => p.MinLevel <= 9).Take(19))
@@ -66,8 +67,8 @@ namespace PawnShopEmpire.UiTests
                 {
                     h.Tap(nav);
                     h.Shot(tag + nav.Substring(4));
-                    if (nav == "nav_achievements") { h.Tap("tab_collection"); h.Shot(tag + "collection"); }
-                    if (nav == "nav_stock") { h.Tap("tab_display"); h.Tap("tab_vault"); h.Shot(tag + "vault"); h.Tap("tab_all"); ((Tap)h.Ui.Root.Query(null, "card")[3]).Invoke(); h.Check(); h.Shot(tag + "item"); h.Tap("back"); }
+                    if (nav == "nav_achievements") { h.Tap("tab_collection"); h.Shot(tag + "collection"); h.Tap("tab_book"); h.Shot(tag + "book"); }
+                    if (nav == "nav_stock") { h.Tap("tab_display"); h.Shot(tag + "display"); h.Tap("tab_vault"); h.Shot(tag + "vault"); h.Tap("tab_all"); ((Tap)h.Ui.Root.Query(null, "card")[3]).Invoke(); h.Check(); h.Shot(tag + "item"); h.Tap("back"); }
                     if (nav == "nav_settings")
                     {
                         h.Tap("link_transfer"); h.Tap("create_code"); h.Shot(tag + "transfer"); h.Tap("back");
@@ -170,7 +171,9 @@ namespace PawnShopEmpire.UiTests
                 Assert.AreEqual(day + 1, h.Game.Ledger.Day);
                 h.Tap("next_day");
                 h.Clock.Now += 300;
-                Assert.IsTrue(h.Game.Ledger.Cash >= 0 && h.Game.Ledger.Items.Count <= h.Game.StorageCapacity);
+                Assert.GreaterOrEqual(h.Game.Ledger.Cash, 0);
+                // Pledges nobody came back for move in even when the storage is full; buying waits until there is room again.
+                Assert.LessOrEqual(h.Game.Ledger.Items.Count, h.Game.StorageCapacity + h.Game.VaultCapacity, "goods on day " + day);
                 AnalyticsEvent voided = h.Game.Save.Analytics.Find(x => x.Name == "deal_voided");
                 Assert.IsNull(voided, voided == null ? "" : "a deal both sides wanted was called off: " + voided.Props["error"]);
             }
@@ -218,6 +221,60 @@ namespace PawnShopEmpire.UiTests
             Assert.AreEqual(0, h.Platform.Interstitials, "no forced ad while the day runs");
             h.Tap("next_day");
             Assert.AreEqual(1, h.Platform.Interstitials);
+        }
+
+        [Test]
+        public void OnePriceTagForEverythingOnDisplay()
+        {
+            var h = new Harness("en", 5, true, true, Veteran);
+            h.Tap("play"); h.Tap("nav_stock"); h.Tap("tab_display");
+            Assert.Greater(h.Game.Local.Displayed.Count, 1);
+            h.Tap("tag_all_fair");
+            Assert.IsTrue(h.Game.Local.Displayed.All(d => d.Tag == h.Game.PriceFor(d.Uid, 11200) && d.Tag > 0));
+            string uid = h.Game.Local.Displayed[0].Uid;
+            h.Game.Undisplay(uid);
+            Assert.IsNull(h.Game.Display(uid));
+            Assert.Greater(h.Game.Tag(uid), 0, "goods that come later get the same kind of tag");
+            h.Tap("tag_all_open");
+            Assert.IsTrue(h.Game.Local.Displayed.All(d => d.Tag == 0));
+        }
+
+        [Test]
+        public void TheShopBookShowsPeopleAfterTheFirstDeal()
+        {
+            var h = new Harness("de", 5, true, true);
+            h.Tap("play"); h.Tap("nav_achievements"); h.Tap("tab_book");
+            Assert.AreEqual(0, h.Ui.Root.Query(null, "face-big").ToList().Count);
+            h.Tap("back");
+            PlayDay(h, new Random(3)); h.Tap("next_day");
+            h.Tap("nav_achievements"); h.Tap("tab_book");
+            Assert.AreEqual(h.Game.Local.Relationships.Count, h.Ui.Root.Query(null, "face-big").ToList().Count);
+            Assert.Greater(h.Game.Local.Relationships.Count, 0);
+        }
+
+        [Test]
+        public void AnOldAppAsksOnceForTheUpdateAndStaysPlayable()
+        {
+            var h = new Harness("en", 5, true, true, Veteran);
+            h.Platform.UpdateNeeded = true;
+            h.Tap("play");
+            Assert.IsTrue(h.Ui.DialogOpen);
+            h.Tap("confirm");
+            Assert.AreEqual(1, h.Platform.StorePages);
+            PlayDay(h, new Random(2)); h.Tap("next_day");
+            Assert.IsFalse(h.Ui.DialogOpen, "not again until the next start");
+        }
+
+        [Test]
+        public void TheRatingWindowComesOnceAndNeverAfterAnAd()
+        {
+            var h = new Harness("en", 5, true, true, g => { Veteran(g); g.Ledger.Entitlements.Add("no_ads"); });
+            h.Tap("play");
+            for (int i = 0; i < 8; i++) { PlayDay(h, new Random(i)); h.Tap("next_day"); h.Clock.Now += 300; }
+            Assert.AreEqual(1, h.Platform.Reviews);
+            h = new Harness("en", 5, true, true, Veteran);
+            h.Tap("play"); PlayDay(h, new Random(0)); h.Tap("next_day");
+            Assert.AreEqual(1, h.Platform.Interstitials); Assert.AreEqual(0, h.Platform.Reviews);
         }
 
         [Test]

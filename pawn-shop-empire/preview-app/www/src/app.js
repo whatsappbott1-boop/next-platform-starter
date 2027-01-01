@@ -46,7 +46,7 @@ const page = {
   dom, bounds,
   scroll: id => nodes.get(id)?.scrollTop ?? 0,
   scrollTo: (id, y) => { const e = nodes.get(id); if (e) e.scrollTop = y },
-  store: (key, value) => { try { localStorage.setItem('pse.' + key, value) } catch (e) { console.error(e) } },
+  store: (key, value) => { if (key === 'settings') document.documentElement.lang = JSON.parse(value).language ?? 'en'; try { localStorage.setItem('pse.' + key, value) } catch (e) { console.error(e) } },
   buzz: () => navigator.vibrate?.(12),
   textSize: percent => { if (percent !== text) { text = percent; if (game) fit() } },
   // The Android shell plans the notifications; a browser has none of this.
@@ -89,6 +89,20 @@ function fit() {
   world.resize(w, h)
 }
 
+/** The preview has no server to report to, so the player sees the first error and can pass it on. */
+function trouble(error) {
+  if (!game || document.querySelector('#trouble')) return
+  const words = { de: ['Da ging etwas schief. Ein Bildschirmfoto davon hilft uns. Der Spielstand ist gespeichert.', 'Weiter'], tr: ['Bir şeyler ters gitti. Bunun ekran görüntüsü bize yardımcı olur. Oyunun kayıtlı.', 'Devam'] }[document.documentElement.lang]
+    ?? ['Something went wrong. A screenshot of this helps us. Your game is saved.', 'Continue']
+  const box = document.createElement('div'), text = document.createElement('p'), detail = document.createElement('small'), on = document.createElement('button')
+  box.id = 'trouble'; text.textContent = words[0]; on.textContent = words[1]
+  detail.textContent = String(error?.stack ?? error?.message ?? error).slice(0, 420)
+  on.onclick = () => box.remove()
+  box.append(text, detail, on); document.body.append(box)
+}
+addEventListener('error', e => { if (e.error) trouble(e.error) })
+addEventListener('unhandledrejection', e => trouble(e.reason))
+
 /** The Android back button. False when nothing was open. */
 window.pseBack = () => game ? game.Back() : false
 /** The answer to the question whether the phone may show notifications. */
@@ -103,7 +117,7 @@ async function start() {
     const api = await dotnet.withModuleConfig({ onDownloadResourceProgress: (n, all) => { code = n / all; show() } }).create()
     api.setModuleImports('page', page)
     api.setModuleImports('sound', { play: n => { sound.play(n) }, music: n => { sound.music(n) }, configure: sound.configure })
-    api.setModuleImports('world', { order: world.order, quality: world.quality, hotspot: world.hotspot, pick: world.pick })
+    api.setModuleImports('world', { order: world.order, quality: world.quality, hotspot: world.hotspot, pick: world.pick, hasView: world.hasView })
     return (await api.getAssemblyExports(api.getConfig().mainAssemblyName)).PawnShopEmpire.Preview.Host
   })()
   const [host, , economy, en, de, tr] = await Promise.all([runtime, world.start(canvas, v => { shop = v; show() }, n => { sound.play(n) }), read('data/economy.json'), read('text/en.json'), read('text/de.json'), read('text/tr.json')])

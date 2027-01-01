@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 
 namespace PawnShopEmpire.Core.Tests
@@ -20,6 +21,29 @@ namespace PawnShopEmpire.Core.Tests
             Assert.AreEqual(6, c.Iap.Length);
             foreach (string cat in c.Categories) Assert.IsTrue(c.Products.Any(p => p.Category == cat && p.MinLevel == 1), cat + " needs a level 1 product");
             CollectionAssert.AllItemsAreUnique(c.Products.Select(p => p.Id));
+        }
+
+        /// <summary>A name that is spelled differently in the file and in the code would leave a rule at zero without a word.</summary>
+        [Test]
+        public void EverySettingInTheFileIsReadByTheGame()
+        {
+            JToken file = JToken.Parse(File.ReadAllText(Path.Combine(Repo.Assets(), "Resources", "Config", "economy.json")));
+            JToken read = JToken.Parse(Json.Write(Repo.Config()));
+            string[] known = { "require_ssv" }; // for the server alone
+            var lost = new List<string>();
+            void Compare(JToken a, JToken b, string path)
+            {
+                if (a is JObject o)
+                    foreach (JProperty p in o.Properties())
+                    {
+                        JToken there = (b as JObject)?[p.Name];
+                        if (there == null) { if (p.Value.Type != JTokenType.Null && Array.IndexOf(known, p.Name) < 0) lost.Add(path + "." + p.Name); }
+                        else Compare(p.Value, there, path + "." + p.Name);
+                    }
+                else if (a is JArray l) for (int i = 0; i < l.Count; i++) Compare(l[i], b[i], path + "[]");
+            }
+            Compare(file, read, "");
+            Assert.IsEmpty(lost.Distinct().ToList(), string.Join(", ", lost.Distinct()));
         }
 
         [Test]
@@ -409,6 +433,37 @@ namespace PawnShopEmpire.Core.Tests
                 }
             }
             Assert.Greater(loans, 100);
+        }
+
+        [TestCase("1.0.0", "1.0.1", true)]
+        [TestCase("1.9.0", "1.10.0", true)]
+        [TestCase("1.2.0", "1.2.0", false)]
+        [TestCase("2.0", "1.9.9", false)]
+        [TestCase("1.0.0", "", false)]
+        [TestCase("1.0.0 preview", "9.0", false)]
+        public void OlderAppsAreRecognised(string installed, string wanted, bool older) { Assert.AreEqual(older, AppVersion.IsOlder(installed, wanted)); }
+
+        [Test]
+        public void TheSameGoodsDoNotComeAgainAtOnce()
+        {
+            for (ulong seed = 1; seed <= 20; seed++)
+            {
+                var clock = new FakeClock();
+                var g = new GameSession(_cfg, GameSession.NewSave(_cfg, seed), clock);
+                var last = new List<string>();
+                for (int day = 0; day < 8; day++)
+                {
+                    while (!g.DayOver)
+                    {
+                        string product = g.NextCustomer().Item.ProductId;
+                        Assert.IsFalse(last.Contains(product), product);
+                        last.Add(product);
+                        if (last.Count > 5) last.RemoveAt(0);
+                        g.Decline(); g.ClearEncounter();
+                    }
+                    Assert.IsNull(g.EndDay(out _)); clock.Time += 86400;
+                }
+            }
         }
 
         [Test]

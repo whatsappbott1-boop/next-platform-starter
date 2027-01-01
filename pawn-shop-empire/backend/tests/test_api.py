@@ -69,6 +69,14 @@ async def test_cheating_is_rejected(player):
     assert (r["state"]["cash"], r["state"]["gems"]) == (1000, 20)
 
 
+async def test_the_reply_names_the_oldest_supported_app(player, monkeypatch):
+    from app.settings import get_settings
+
+    assert (await player.sync())["min_app_version"] == ""
+    monkeypatch.setattr(get_settings(), "min_app_version", "1.2.0")
+    assert (await player.sync())["min_app_version"] == "1.2.0"
+
+
 async def test_unknown_fields_and_huge_batches_are_refused(player):
     bad = {**player.buy("a"), "cash": 999999}
     assert (await player.client.post("/v1/sync", json={"ops": [bad]}, headers=player.headers)).status_code == 422
