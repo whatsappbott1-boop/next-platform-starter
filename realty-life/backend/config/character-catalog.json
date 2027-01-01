@@ -1,0 +1,6 @@
+{
+  "bodyType": { "default": "body_a", "options": ["body_a", "body_b"] },
+  "skinTone": { "default": "tone_3", "options": ["tone_1", "tone_2", "tone_3", "tone_4", "tone_5", "tone_6"] },
+  "hairStyle": { "default": "short", "options": ["bald", "short", "medium", "long", "curly", "covered"] },
+  "outfit": { "default": "casual", "options": ["casual", "smart", "business", "sport"] }
+}
