@@ -90,8 +90,15 @@ namespace PawnShopEmpire.UI
         public void NextCamera(int step)
         {
             int at = _camera;
-            do at = (at + step + Tour.Length) % Tour.Length; while (at != _camera && !_ui.World.HasView(Tour[at]));
+            do at = (at + step + Tour.Length) % Tour.Length; while (at != _camera && !WorthALook(Tour[at]));
             LookAt(Tour[at]);
+        }
+
+        /// <summary>The workbench is an empty table until it has tools or something to repair.</summary>
+        private bool WorthALook(string view)
+        {
+            if (view == "bench" && Game.Ledger.UpgradeLevel("bench") == 0 && Ledger.AtBench(Game.Ledger) == 0) return false;
+            return _ui.World.HasView(view);
         }
 
         public void WorldTapped(Vector2 at)

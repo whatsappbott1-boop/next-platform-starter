@@ -1,7 +1,7 @@
 # Pawn Shop Empire
 
 A 3D pawn-shop game for Android and iOS (Unity 6.3, URP, C#) with its own server (FastAPI, PostgreSQL, Redis, nginx).
-Customers walk in with goods to sell or a wish to buy. You inspect each piece, spot the fakes, haggle and grow the shop.
+Customers walk in with goods to sell or a wish to buy. You inspect each piece, spot the fakes, haggle, lend money against pledges, repair at the bench and grow the shop.
 
 **Where things stand:** [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) says what is done, what was tested and what still needs you.
 

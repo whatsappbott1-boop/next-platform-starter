@@ -16,6 +16,14 @@ There is no registration. The phone makes a random secret (at least 32 character
 | `POST /v1/auth/refresh` `{refresh_token}` | 60 per 10 min and address | New tokens. Using an old refresh token again signs the player out everywhere |
 | `POST /v1/auth/transfer-code` | 5 per hour | One-time code to move the shop to another phone |
 | `POST /v1/auth/redeem-transfer-code` `{code, device_secret, platform}` | 10 per hour and address | Connects the new phone |
+| `GET /v1/auth/sign-in` | 60 per minute | `{available, linked}`: which of `google` and `apple` the server offers, and which this player uses |
+| `POST /v1/auth/sign-in/start` `{provider}` | 20 per hour | `{url, ticket}`. The game opens `url` in the phone's browser |
+| `GET /v1/auth/sign-in/callback` (open) | 60 per 10 min and address | Google or Apple sends the browser here. The page shows a six-character code |
+| `POST /v1/auth/sign-in/finish` `{ticket, code, device_secret, platform, take_over}` | 30 per hour | `linked`; `found` with level and day when this account already has a shop; with `take_over` then `restored` and its tokens |
+| `DELETE /v1/auth/sign-in/{provider}` | 20 per hour | Removes the link |
+
+The code on the page is there on purpose: without it, somebody could send their own sign-in link to a stranger and walk into the stranger's shop.
+A ticket lives for 15 minutes and allows five tries.
 
 `platform` is `android`, `ios` or `editor`. The answer holds `player_id`, `access_token` (60 minutes), `refresh_token` (180 days) and `created`.
 All other calls need `Authorization: Bearer <access_token>`, unless marked open.

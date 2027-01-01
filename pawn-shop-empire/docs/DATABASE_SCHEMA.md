@@ -7,6 +7,7 @@ Two users: `pse_owner` changes tables (migration container only), `pse_app` read
 | --- | --- | --- |
 | `users` | `id` (uuid) | Player number, first and last visit, `banned` |
 | `user_devices` | `id`; `secret_hash` unique | Phones of a player. Only the hash of the secret |
+| `user_identities` | `provider, subject_hash` | Google or Apple account that leads to this player. Only a hash of the provider's number, no name or email. For Apple also the token that ends the connection when the account is deleted |
 | `refresh_tokens` | `id`; `token_hash` unique | Hash, expiry, time of use |
 | `player_profiles` | `user_id` | `revision`, `client_blob`, `flagged`. This row is locked for every change to a player's money |
 | `player_currencies` | `user_id` | `cash`, `gems`, both checked to be zero or more |

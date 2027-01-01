@@ -442,6 +442,19 @@ namespace PawnShopEmpire.UiTests
         }
 
         [Test]
+        public void TheTourPassesTheWorkbenchOnceThereIsSomethingToSee()
+        {
+            var h = new Harness("en", 3, true);
+            h.Tap("play");
+            List<string> Walk() { var seen = new List<string>(); do { h.Flow.NextCamera(1); seen.Add(h.World.Camera); } while (h.World.Camera != "counter" && seen.Count < 20); return seen; }
+            CollectionAssert.DoesNotContain(Walk(), "bench");
+            h.Game.Ledger.Items["x"] = new OwnedItem { ProductId = "radio_vintage", Condition = 50, Rarity = "common", ReadyDay = h.Game.Ledger.Day + 1 };
+            CollectionAssert.Contains(Walk(), "bench");
+            h.Game.Ledger.Items.Clear(); h.Game.Ledger.Upgrades["bench"] = 1;
+            CollectionAssert.Contains(Walk(), "bench");
+        }
+
+        [Test]
         public void EventsPayOnceAndTheBadgeShowsIt()
         {
             var h = new Harness("en", 11, true, true, Veteran);

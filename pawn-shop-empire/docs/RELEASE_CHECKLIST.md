@@ -4,7 +4,7 @@ Ticked means done **and** tested here. Everything else needs an account, a devic
 
 ## Game
 
-- [x] Core loop, haggling, inspection, stock, upgrades, 20 levels, missions, achievements
+- [x] Core loop, haggling, inspection, pawn loans, workbench, price tags, upgrades, 20 levels, missions, weekly events, collection, new towns
 - [x] English, German, Turkish; portrait and landscape
 - [x] Code compiles against the real Unity 6000.3 assemblies for Android and iOS
 - [ ] First import into Unity and **Set Up Project** without errors
@@ -19,7 +19,8 @@ Ticked means done **and** tested here. Everything else needs an account, a devic
 - [ ] Mid-range Android phone and an iPhone: 60 frames per second
 - [ ] Phone with notch, tablet, foldable: nothing covered or cut off
 - [ ] Phone call, screen lock, app switch, no connection, full storage
-- [ ] Old phone replaced by a new one with the transfer code
+- [ ] Old phone replaced by a new one: with the transfer code, with Google, with Apple
+- [ ] A reminder arrives the next day, and none after it was switched off
 
 ## Server
 
@@ -27,6 +28,7 @@ Ticked means done **and** tested here. Everything else needs an account, a devic
 - [ ] Installed on your VPS, certificate valid, `/healthz` reachable
 - [ ] Backup to a second place, restore tried once
 - [ ] `monitor.sh` sends you a message when you stop the API on purpose
+- [ ] Sign-in with Google **and** Apple set up, or neither (Apple refuses apps that offer only Google)
 - [ ] Dashboard password set, access limited to your address if possible
 
 ## Accounts (they take days, start early)
@@ -89,7 +91,7 @@ Check them against the final app before you send them.
 
 | Data | Collected | Linked to the player | Tracking | Purpose |
 | --- | --- | --- | --- | --- |
-| Player number | yes | yes | no | App function |
+| Player number; if the player links Google or Apple, a hash of that account number | yes | yes | no | App function |
 | Game progress, purchase history | yes | yes | no | App function, fraud prevention |
 | Usage statistics, crash logs | only with consent | yes | no | Analytics |
 | Advertising id, device data, ad interactions, rough location from the IP address | yes, by AdMob | yes | yes, with permission | Advertising. Take the current wording from AdMob's help pages for both stores |

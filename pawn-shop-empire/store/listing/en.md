@@ -30,15 +30,22 @@ HAGGLE
 Ten regulars, seven temperaments. One tells you their life story, another has no time at all. Point out a fault, make small talk, bluff, or call the fake. Read their mood before their patience runs out.
 
 BUY LOW, SELL WELL
-37 pieces in five groups: electronics, jewellery and watches, collectibles, antiques and musical instruments. Condition, rarity, hidden faults and the market decide what they are worth. Put them on display and wait for the right buyer.
+47 pieces in five groups: electronics, jewellery and watches, collectibles, antiques and musical instruments. Condition, rarity, hidden faults and the market decide what they are worth. Clean and repair them at your workbench, write your own price tag, put them on display and wait for the right buyer.
+
+LEND MONEY
+Some customers want their violin back. Lend them money, lock the piece in your vault and collect the interest. If nobody comes back, it is yours.
 
 BUILD YOUR SHOP
-More cabinets, a bigger store room, a workbench, a bright sign, a cosy corner for customers. You see every upgrade in your shop. Climb 20 levels and make a name for yourself.
+More cabinets, a bigger store room, a workbench, a bright sign, a cosy corner for customers. You see every upgrade in your shop. Climb 20 levels, then open the next shop in another town.
+
+ALWAYS SOMETHING TO DO
+A new weekly event, regulars with a wish list, daily missions and a collection to complete.
 
 PLAY YOUR WAY
 - Upright or sideways, with a layout made for each
 - Works offline; your progress is saved once you are connected again
 - English, German and Turkish
+- Text in three sizes, less motion if you like
 - No account and no email needed
 
 FAIR

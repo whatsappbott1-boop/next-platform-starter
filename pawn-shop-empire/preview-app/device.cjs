@@ -52,9 +52,15 @@ async function reminders() {
   await sh('input tap ' + yes.join(' ')); await wait(1500)
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pse.settings')).reminders), 'reminders are on after the yes'); await shot('settings')
   await sh('input keyevent 4'); await wait(800)
-  await sh('input keyevent 3'); await wait(2500)
-  const planned = new Set((await sh('dumpsys alarm')).match(/remind\.\d/g))
-  expect(planned.size > 0, `leaving the game plans ${planned.size} reminders`)
+  // A connected Playwright makes the page believe that it is always in front, so this part runs without one.
+  const planned = async () => new Set((await sh('dumpsys alarm')).match(/remind\.\d/g)).size
+  await sh('am force-stop ' + APP); await sh(`am start -W -n ${APP}/.MainActivity`); await wait(20000)
+  await sh('input keyevent 3'); await wait(5000)
+  const n = await planned()
+  expect(n > 0 && n <= 3, `leaving the game plans ${n} reminders`)
+  await sh(`am start -n ${APP}/.MainActivity`); await wait(5000)
+  expect(await planned() === 0, 'opening the game takes the plan back')
+  await open(false); await sh('input keyevent 3'); await wait(2000)
   // The planned ones are a day away, so one more that is due at once shows the rest of the way.
   await page.evaluate(() => pseShell.plan(JSON.stringify([{ id: 1, at: Math.floor(Date.now() / 1000) + 8, title: 'Reminder test', body: 'The shop is open.' }])))
   await wait(14000)
@@ -65,7 +71,6 @@ async function reminders() {
     await sh('input tap ' + at.join(' ')); await wait(3000)
     expect((await sh('dumpsys activity activities | grep -i resumed')).includes(APP), 'touching it opens the game')
   } else { await sh('cmd statusbar collapse'); await sh(`am start -n ${APP}/.MainActivity`); await wait(3000) }
-  expect(!(await sh('dumpsys alarm')).match(/Alarm\{[^}]*pawnshopempire/), 'opening the game takes the plan back')
 }
 const expect = (ok, what) => { console.log(ok ? 'ok  ' : 'FAIL', what); if (!ok) problems.push(what) }
 async function main() {

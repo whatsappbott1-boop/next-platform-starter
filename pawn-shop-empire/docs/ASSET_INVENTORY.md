@@ -16,14 +16,14 @@ Clothes, hair, skin, glasses, faces and movements of the customers are made by o
 
 | Group | Amount | Script | Details |
 | --- | --- | --- | --- |
-| Goods | 37 | `products.py` | 4,900 triangles on average, 14,000 at most; second detail level up to 1,400. Marked spots for every check |
+| Goods | 47 | `products.py` | 4,900 triangles on average, 14,000 at most; second detail level up to 1,400. Marked spots for every check |
 | Customers | 10 (5 women, 5 men) | `human.py`, `characters.py`, `skinpaint.py` | 27,000 to 51,000 triangles, second detail level 5,500; 2048 px textures; seven facial expressions |
 | Movements | 16 per customer | `anim.py` | Idle, walk, show, take, talk, think, nod, shake head, shake hands, happy, angry, ... |
-| Shop, street, store room | 1 set, 93,000 triangles in total | `shop.py` | 10 camera positions in two orientations, 24 display places, 48 storage places |
-| Shop upgrades | 6 lines, visible per level | `shop.py` | Cabinets, storage, workbench, signage, lounge, market guide |
-| Surfaces | 25 texture sets, 68 materials | `textures.py`, `decals.py`, `materials.py` | Colour, normal, mask (metal, shadow, gloss) |
+| Shop, street, store room | 1 set, 93,000 triangles in total | `shop.py` | 10 camera positions in two orientations plus computed views of every shelf, 24 display places, 48 storage places, 4 on the bench |
+| Shop upgrades | 6 lines, visible per level | `shop.py` | Cabinets, storage, workbench, signage, lounge, market guide. Six wall colours, one per town |
+| Surfaces | 22 texture sets, 68 materials | `textures.py`, `decals.py`, `materials.py` | Colour, normal, mask (metal, shadow, gloss) |
 | Light | 2 light maps, 10 ambient probes, 2 reflection cubes | `bake.py` | See [ARCHITECTURE.md](ARCHITECTURE.md#3d-shop) |
-| Interface | 72 icons, 37 product pictures, 12 illustrations | `icons.py`, `renders.py` | Icons are drawn as SVG by us |
+| Interface | 80 icons, 47 product pictures, 10 portraits, 12 illustrations | `icons.py`, `renders.py` | Icons are drawn as SVG by us |
 | Sounds | 40 | `audio.py` | Effects, voices without words, shop and street ambience, music. All synthesised |
 | App icon, store graphic | 1 set each | `renders.py` | Android adaptive icon, 1024 px icon, 1024 x 500 px feature graphic |
 
@@ -41,7 +41,7 @@ Needs Python 3.13, `ffmpeg` and about 6 GB of memory. No graphics card. The cust
     python bake.py 2048 36                      # light, about 8 minutes on four processor cores
     python shop.py                              # shop
     python characters.py export                 # customers and movements
-    python renders.py icons && python icons.py  # product pictures and icons
+    python renders.py icons && python renders.py people && python icons.py  # product pictures, portraits, icons
     python audio.py && python check_audio.py    # sounds
     python ../tools/metas.py                    # ids for new files
 

@@ -53,7 +53,8 @@ The dashboard activates a new one, phones fetch it at the next start, and operat
 
 ## 3D shop
 
-- One generated shop mesh set, ten camera positions with a portrait and a landscape framing each. The camera is composed for the part of
+- One generated shop mesh set, ten camera positions with a portrait and a landscape framing each. Views of the shelves are computed from the
+  places of the goods: one piece of furniture at a time in portrait, a whole row in landscape. The camera is composed for the part of
   the screen that the panels leave free, by shifting the projection instead of cropping.
 - Upgrades are extra objects that switch on per level.
 - **Light is baked by our own script** (`asset-pipeline/bake.py`, Cycles), not in the Unity editor. Reason: build servers have no graphics
@@ -71,7 +72,7 @@ Text comes only from the language tables. Pages are checked in 11 shapes from 4:
 
 | Decision | Why |
 | --- | --- |
-| Guest account with a device secret, no login page | Fewest hurdles at first start and no email to protect. A transfer code moves the shop to a new phone |
+| Guest account with a device secret, no login page | Fewest hurdles at first start and no email to protect. A transfer code moves the shop to a new phone; Google or Apple can be linked for the same purpose |
 | JWT for an hour plus rotating refresh tokens | A stolen refresh token stops working once it has been used |
 | Purchases stay *pending* at the store until the server has credited them | A crash or dead connection cannot eat a purchase; the store repeats it at the next start |
 | Two database users | The API account cannot change tables; only the migration container can |

@@ -62,14 +62,14 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#24382f cen
 
 TINT = """for(const e of document.querySelectorAll('.ve')){const s=getComputedStyle(e),t=s.getPropertyValue('--tint'),b=e.style.backgroundImage;
 if(b&&t&&t!=='rgba(0, 0, 0, 0)'&&t!=='transparent'){e.style.webkitMask=b+' center/contain no-repeat';e.style.background=t}}
-window.report=[];const W=innerWidth,H=innerHeight;for(const e of document.querySelectorAll('.text')){if(!e.textContent||e.closest('.ve-scroll')&&0)continue;const r=e.getBoundingClientRect();
+window.measure=()=>{const report=[];const W=innerWidth,H=innerHeight;for(const e of document.querySelectorAll('.text')){if(!e.textContent||e.closest('.ve-scroll')&&0)continue;const r=e.getBoundingClientRect();
 if(e.scrollWidth>e.clientWidth+1)report.push('text wider than its box: '+e.textContent);const box=e.closest('.ve-scroll');if(!box&&(r.left<-1||r.right>W+1||r.top<-1||r.bottom>H+1)&&r.width)report.push('off screen: '+e.textContent);
 const p=e.parentElement.getBoundingClientRect();if(r.height>p.height+2||r.width>p.width+2)report.push('text larger than its parent: '+e.textContent)}
-for(const e of document.querySelectorAll('.tap')){const r=e.getBoundingClientRect();if(r.width&&(r.height<39||r.width<38))report.push('small touch target '+Math.round(r.width)+'x'+Math.round(r.height)+': '+(e.id||e.textContent.trim()))}"""
+for(const e of document.querySelectorAll('.tap')){const r=e.getBoundingClientRect();if(r.width&&(r.height<39||r.width<38))report.push('small touch target '+Math.round(r.width)+'x'+Math.round(r.height)+': '+(e.id||e.textContent.trim()))}return report}"""
 
 SHOTS = """const {chromium}=require('playwright');const fs=require('fs');(async()=>{const jobs=JSON.parse(fs.readFileSync(process.argv[2]));const b=await chromium.launch();
 const report={};await Promise.all([0,1,2,3].map(async k=>{const p=await b.newPage();for(let i=k;i<jobs.length;i+=4){const j=jobs[i];await p.setViewportSize({width:j.w,height:j.h});await p.goto('file://'+j.page);await p.evaluate(()=>document.fonts.ready);
-const r=await p.evaluate(()=>window.report);if(r.length)report[j.name]=r;await p.screenshot({path:j.png})}}));await b.close();console.log(JSON.stringify(report))})()"""
+const r=await p.evaluate(()=>window.measure());if(r.length)report[j.name]=r;await p.screenshot({path:j.png})}}));await b.close();console.log(JSON.stringify(report))})()"""
 
 def data_uri(path: str) -> str:
     """Browsers refuse local files as masks, and the icons are tinted through a mask."""

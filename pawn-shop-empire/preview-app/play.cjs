@@ -33,7 +33,7 @@ async function main() {
   await ratio(DAYS ? 0.1 : 0.25); await settle(500); await shot('1_menu')
   await must('play'); await settle(300); await must('ok'); await settle(1500); await shot('2_shop')
   let deals = 0, inspected = DAYS, started = Date.now(), photos = new Set(), days = 0
-  while (days < 2 && Date.now() - started < 60000) {
+  while (days < (DAYS ? 1 : 2) && Date.now() - started < (DAYS ? 95000 : 60000)) {
     if (await tap('continue') || await tap('ok') || await tap('display_now')) { await settle(200); continue }
     if (await find('accept')) {
       if (!photos.has('talk')) { photos.add('talk'); await settle(900); await shot('3_talk') }
@@ -54,6 +54,8 @@ async function main() {
       if (await tap('accept')) { deals++; await settle(500); if (!photos.has('deal')) { photos.add('deal'); await shot('7_deal') } }
       continue
     }
+    // Out of money, or nothing to agree on: send them away like a person would.
+    if (await find('tactic_decline')) { await settle(1500); if (!await find('accept')) await tap('tactic_decline'); continue }
     if (await tap('next_day')) { days++; await settle(300); continue }
     if (await tap('next_customer')) { await settle(700); if (deals === 1 && !photos.has('walk')) { photos.add('walk'); await settle(500); await shot('8_arriving') } const c = await info(); if (!c.arrived) { await page.touchscreen.tap(PORTRAIT ? 200 : 430, PORTRAIT ? 330 : 150) } continue }
     if (await tap('end_day')) { await settle(500); if (!photos.has('day')) { photos.add('day'); await shot('9_day') } continue }

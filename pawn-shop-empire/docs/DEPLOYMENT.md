@@ -69,12 +69,26 @@ stay open and nothing is credited.
 | Apple | App Store Connect > Users and Access > Integrations > In-App Purchase: key (.p8), key id, issuer id | `PSE_APPLE_PRIVATE_KEY_FILE`, `PSE_APPLE_KEY_ID`, `PSE_APPLE_ISSUER_ID` |
 | Apple | Root certificate "Apple Root CA - G3" from apple.com/certificateauthority | `PSE_APPLE_ROOT_CERT_FILE` |
 
+### Sign-in with Google and Apple
+
+Optional. While the values are empty, the game does not show the buttons and the transfer code does the same job. Both consoles ask for a return
+address: `https://<domain>/v1/auth/sign-in/callback`. Apple asks for its own sign-in as soon as an iPhone app offers Google's, so set up both.
+
+| Provider | Where to get it | `.env` |
+| --- | --- | --- |
+| Google | Google Cloud > APIs & Services > Credentials > OAuth client ID, type *Web application*. The consent screen needs no extra permissions | `PSE_GOOGLE_CLIENT_ID`, `PSE_GOOGLE_CLIENT_SECRET` |
+| Apple | Developer account > Identifiers: a *Services ID* with *Sign in with Apple*; Keys: a key (.p8) with the same service | `PSE_APPLE_SERVICE_ID`, `PSE_APPLE_TEAM_ID`, `PSE_APPLE_SIGN_IN_KEY_ID`, `PSE_APPLE_SIGN_IN_KEY_FILE` |
+
+### Asking for updates
+
+`PSE_MIN_APP_VERSION=1.2.0` makes older apps ask once per start for the update. They stay playable.
+
 ## 2. Game settings
 
 Everything that differs per release is in `unity/release.json`:
 
 - `api_url`: `https://<domain>`; `privacy_url`: `https://<domain>/privacy`; `terms_url`: `https://<domain>/terms`
-- `version`, `build`, `apple_team_id`
+- `version`, `build`, `apple_team_id`, `apple_app_id` (the number in the App Store address; the links for rating and updating on iPhones need it)
 - `admob`: the app id and the two ad unit ids per platform. The file ships with Google's official test ids. **Never tap your own live ads.**
 
 In AdMob, for the rewarded unit: *Server-side verification*, callback address `https://<domain>/v1/ads/ssv`. Under *Privacy & messaging*, publish a

@@ -10,15 +10,16 @@ earns more. Sessions last three to eight minutes, one shop day is a natural stop
 ## Loop
 
 1. **Day starts.** Seven customers, one more per signage level. Rent is due in the evening (25 + 18 per level).
-2. **A customer comes in** with something to sell, or with a wish for something you have.
+2. **A customer comes in** with something to sell, with a wish for something you have, or in need of a loan.
 3. **Inspect.** Turn the piece, tap the marked spots, use tools. Each check says fine, faulty or suspicious, with a certain reliability.
 4. **Haggle.** Offer, point out a fault, make small talk, threaten to walk away (works 45 % of the time), or call the fake. Patience runs down, moods change.
-5. **Stock.** Bought pieces go to storage or a display cabinet. Only displayed goods attract buyers.
+5. **Stock.** Bought pieces go to storage or a display cabinet. Only displayed goods attract buyers. Clean or repair them first, and put your own price tag on them.
 6. **Evening.** Summary, rent, missions, level-up, upgrades. Who is left with no goods and less than 120 cash starts again with 400.
 
 ## Goods
 
-37 pieces in five groups: electronics (10), jewellery and watches (8), collectibles (7), antiques (7), music (5). Value depends on
+47 pieces in five groups: electronics (12), jewellery and watches (10), collectibles (9), antiques (9), music (7). 14 of them appear from
+level 1, and none of the last five comes again at once. Value depends on
 
 - **condition** 0-100: 25 % of the base value plus 0.85 % per point,
 - **rarity**: common x1, uncommon x1.4, rare x2.2, epic x3.8, legendary x7.5,
@@ -40,17 +41,39 @@ A check can be wrong; the workbench makes it more reliable. The expert (3 gems, 
 
 Ten regular customers with their own face, clothes, story and tastes. Seven temperaments (friendly, desperate, stubborn, savvy, impatient,
 collector, shady) set opening price, lowest price, patience and how insulted they are by a low offer. Each customer remembers you:
-a better relationship means better prices.
+a better relationship means better prices, up to 10 % at full friendship. The shop book shows who comes, how well you know them and what they like.
+
+## Pawn loans
+
+From the second day about three in ten visitors want money instead of a sale. You choose the amount and 10, 20 or 30 % interest; the piece goes
+into the vault (2 to 14 places). After three days they pay, ask for more time (twice at most, for a fee) or never come back, and the piece is
+yours. High interest and a loan above the value make them stay away more often. Lending too much on a fake is the expensive mistake.
+
+## Workbench
+
+Cleaning raises the condition by 15 points, up to 85. Seven of the thirteen faults can be repaired, the harder ones only on a better bench; a trimmed card
+or a replaced movement stays what it is. Work takes until the next morning, one to four pieces at once. They stand on the bench meanwhile.
+
+## Own prices
+
+Every displayed piece can carry a tag between 50 and 160 % of its estimate, or one button tags the whole display (quick sale, fair, high).
+A low tag sells almost at once, a high one draws offers from above but scares some buyers away.
 
 ## Progress
 
 - 20 levels; every level gives 3 gems, levels 5, 10, 15 and 20 give more. New goods, tools and upgrades open up with them.
-- Six upgrade lines, visible in the shop: cabinets (4 to 24 places), storage (8 to 48), workbench, signage, lounge, market guide.
+- Seven upgrade lines: cabinets (4 to 24 places), storage (8 to 48), vault (2 to 14), workbench, signage, lounge, market guide.
 - Reputation 0-1000 brings rarer goods.
-- Three daily missions out of ten, 16 achievements, a seven-day login row.
+- Three daily missions out of thirteen, 24 achievements, a seven-day login row. Rewards grow with the level.
+- **Weekly event**, one of seven in turn (jewellery, loans, electronics, antiques, repairs, music, collectors), with three steps of rewards. It raises
+  the prices of its group by 12 % and brings more of these goods.
+- **Wanted list:** up to two regulars ask for a certain piece and pay 25 % more if you find it within four days.
+- **Collection:** every kind of goods you have owned is ticked off.
+- **A new shop** from level 20, up to five times: start again at level 1 in another town with its own colours. In return there are 100 gems, 10 % more
+  XP, one more customer a day and more starting money. Gems, tools, reputation, friends, collection and achievements stay.
 
-Simulated in `CoreTests` with six different games, a player who trades sensibly reaches level 5 after 12 to 19 shop days, level 10 after
-57 to 85 and level 20 after 262 to 377, which is 32 to 44 hours of play. Over 60 days careful players earn about 2.5 times as much as those
+Simulated in `CoreTests` with six different games, a player who trades sensibly reaches level 5 after 11 to 15 shop days, level 10 after
+47 to 61 and level 20 after 206 to 266, which is 25 to 31 hours of play. Over 60 days careful players earn about 1.5 times as much as those
 who never inspect. These are computer players; real players still have to confirm the pace.
 
 ## Money and shop
@@ -76,3 +99,9 @@ never during a customer. *No Ads* removes them, rewarded videos stay.
 
 It looks at the real game and points at the next useful step: call a customer, inspect, make an offer, display the piece, sell it. So it also
 works for players who try things on their own or come back later. No interstitials before it is finished. It can be skipped in the settings.
+
+## Comfort
+
+Three text sizes, calm pictures (no camera movement), sound and music apart, haptics, two picture qualities. Reminders are off until the player
+says yes: one a day at most, planned by the phone itself. Progress can be tied to a Google or Apple account, or moved with a code; neither is
+needed to play. The rating window appears once, after a good day at level 6 or higher, never after an ad.

@@ -30,15 +30,22 @@ PAZARLIK ET
 On müdavim, yedi farklı mizaç. Biri sana hayatını anlatır, diğerinin hiç vakti yoktur. Kusuru göster, sohbet et, blöf yap ya da sahteyi yüzüne söyle. Sabırları tükenmeden ruh hâllerini oku.
 
 UCUZA AL, İYİ SAT
-Beş grupta 37 parça: elektronik, mücevher ve saat, koleksiyon, antika ve müzik aletleri. Değeri; durum, nadirlik, gizli kusurlar ve piyasa belirler. Vitrine koy, doğru alıcıyı bekle.
+Beş grupta 47 parça: elektronik, mücevher ve saat, koleksiyon, antika ve müzik aletleri. Değeri; durum, nadirlik, gizli kusurlar ve piyasa belirler. Tezgâhta temizle ve onar, etiketini kendin yaz, vitrine koy, doğru alıcıyı bekle.
+
+BORÇ VER
+Bazıları kemanını geri almak ister. Borç ver, parçayı kasana kilitle, faizini al. Kimse geri gelmezse parça senindir.
 
 DÜKKÂNINI BÜYÜT
-Daha çok vitrin, daha büyük depo, tamir tezgâhı, ışıklı tabela, müşteriler için rahat bir köşe. Her geliştirmeyi dükkânında görürsün. 20 seviye atla ve adını duyur.
+Daha çok vitrin, daha büyük depo, tamir tezgâhı, ışıklı tabela, müşteriler için rahat bir köşe. Her geliştirmeyi dükkânında görürsün. 20 seviye atla, sonra başka bir şehirde yeni dükkânını aç.
+
+HER ZAMAN YAPACAK BİR ŞEY VAR
+Her hafta yeni bir etkinlik, istek listesi olan müdavimler, günlük görevler ve tamamlanacak bir koleksiyon.
 
 İSTEDİĞİN GİBİ OYNA
 - Dikey ya da yatay, ikisi için de ayrı düzen
 - İnternetsiz çalışır; bağlanınca ilerlemen kaydedilir
 - Türkçe, İngilizce ve Almanca
+- Üç yazı boyutu, istersen daha az hareket
 - Hesap ve e-posta gerekmez
 
 ADİL

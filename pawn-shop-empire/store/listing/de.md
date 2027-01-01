@@ -30,15 +30,22 @@ FEILSCHE
 Zehn Stammkunden, sieben Temperamente. Der eine erzählt dir sein Leben, die andere hat gar keine Zeit. Weise auf einen Fehler hin, plaudere, bluffe oder nenn die Fälschung beim Namen. Achte auf die Stimmung, bevor die Geduld zu Ende ist.
 
 GÜNSTIG KAUFEN, GUT VERKAUFEN
-37 Stücke aus fünf Gruppen: Elektronik, Schmuck und Uhren, Sammlerstücke, Antiquitäten und Musikinstrumente. Zustand, Seltenheit, versteckte Fehler und der Markt bestimmen den Wert. Stell sie aus und warte auf den richtigen Käufer.
+47 Stücke aus fünf Gruppen: Elektronik, Schmuck und Uhren, Sammlerstücke, Antiquitäten und Musikinstrumente. Zustand, Seltenheit, versteckte Fehler und der Markt bestimmen den Wert. Reinige und repariere sie an der Werkbank, schreib dein eigenes Preisschild, stell sie aus und warte auf den richtigen Käufer.
+
+VERLEIH GELD
+Manche wollen ihre Geige zurückhaben. Leih ihnen Geld, schließ das Stück in den Tresor und kassiere Zinsen. Kommt niemand zurück, gehört es dir.
 
 BAU DEINEN LADEN AUS
-Mehr Vitrinen, ein größeres Lager, eine Werkbank, ein leuchtendes Schild, eine gemütliche Ecke für Kunden. Jeden Ausbau siehst du im Laden. Steig 20 Level auf und mach dir einen Namen.
+Mehr Vitrinen, ein größeres Lager, eine Werkbank, ein leuchtendes Schild, eine gemütliche Ecke für Kunden. Jeden Ausbau siehst du im Laden. Steig 20 Level auf und eröffne dann den nächsten Laden in einer anderen Stadt.
+
+IMMER ETWAS ZU TUN
+Jede Woche ein neues Ereignis, Stammkunden mit Wunschliste, tägliche Missionen und eine Sammlung zum Vervollständigen.
 
 SPIEL, WIE DU WILLST
 - Hoch- oder Querformat, jeweils mit eigenem Aufbau
 - Funktioniert offline; dein Fortschritt wird gesichert, sobald du wieder verbunden bist
 - Deutsch, Englisch und Türkisch
+- Drei Schriftgrößen, auf Wunsch weniger Bewegung
 - Kein Konto und keine E-Mail nötig
 
 FAIR

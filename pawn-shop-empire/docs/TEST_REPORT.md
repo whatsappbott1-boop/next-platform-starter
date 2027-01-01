@@ -1,6 +1,6 @@
 # Test report
 
-As of 29 December 2026. All results come from runs on the build machine of this project or on GitHub, none are estimates.
+As of 1 January 2027. All results come from runs on the build machine of this project or on GitHub, none are estimates.
 
 ## The most important sentence first
 
@@ -11,21 +11,22 @@ tested without them was tested thoroughly. What could not is listed below under 
 
 | What | How | Result |
 | --- | --- | --- |
-| Game rules | 26 tests: trade, haggling, fakes, missions, levels, saving, limits | passed |
+| Game rules | 51 tests: trade, haggling, fakes, loans, repairs, price tags, events, wanted list, new towns, missions, levels, saving, limits, and that no setting in the file is ignored | passed |
 | Same rules in C# and Python | Recorded games played back in both languages, compared field by field | identical |
-| Pace of the game | Six computer players up to level 20 | level 5 after 12-19 shop days, level 20 after 262-377 (32-44 hours), nobody went broke |
+| Pace of the game | Six computer players up to level 20 | level 5 after 11-15 shop days, level 20 after 206-266 (25-31 hours), nobody went broke |
 | Game code against a running server | 8 tests: offline play, lost replies, edited saves, two devices, expired sign-in, unverified purchases, new settings | passed |
-| Server | 33 tests with real PostgreSQL 17 and Redis 7: sign-in, sync, purchases, ads, limits, dashboard, legal pages | passed |
+| Server | 48 tests with real PostgreSQL 17 and Redis 7: sign-in, accounts, sync, loans, purchases, ads, limits, dashboard, legal pages | passed |
+| Sign-in with Google and Apple | Wrong signature, wrong app, old or foreign answers, guessed codes, two phones, deleted accounts | passed, against **imitated** providers with real signatures |
 | Purchase check | Forged, refunded, foreign, repeated and pending receipts | passed, against **imitated** Google and Apple servers with real signatures |
-| Interface logic | 21 tests drive the real pages: tutorial, deals, store, settings | passed |
-| Interface layout | 111 pages in three languages, both orientations, 11 screen shapes: overflow, cut-off text, touch areas below 38 px | no findings |
+| Interface logic | 44 tests drive the real pages: tutorial, deals, loans, bench, tags, store, settings, sign-in, reminders, and a player who taps at random for days | passed |
+| Interface layout | 245 pages in three languages, both orientations, 11 screen shapes: overflow, cut-off text, touch areas below 38 px | no findings |
 | Unity code | Compiled against the real assemblies of Unity 6000.3.28f1, URP 17.3, IAP 4.15.1, AdMob 11.8 as editor, Android, iOS, and without the ad and store packages | no errors, no warnings |
 | Editor scripts and play-mode tests | Compiled the same way | no errors, no warnings |
 | Preview app in a browser | Played by touches in a phone-sized Chromium, both orientations, three languages: buying, inspecting, haggling, selling, a whole shop day, all pages and views, restart with the save. Also the fully upgraded shop with 24 goods | no errors |
 | Preview app on Android | Android 15 in GitHub's emulator, touches through Android itself: install, three deals, inspection, back key, turning, leaving and coming back, full restart with the save | passed. Emulator without a graphics card, so this says nothing about speed |
 | Installation on a server | Fresh start, HTTPS with a self-signed certificate, pages, backup, restore, monitoring, in Docker | passed |
 | Database | Migration compared with the models | no difference |
-| Models | 37 goods, 10 customers, shop exported and read back: size, names, materials, movements, second UV layer | passed |
+| Models | 47 goods, 10 customers, shop exported and read back: size, names, materials, movements, second UV layer | passed |
 | Light | Views redrawn from the baked files only and compared with reference pictures by eye | match, no seams or blotches visible |
 | Sounds | 40 files: level, clipping, silence, loop ends | no findings, but nobody has listened |
 | Store texts | Length limits of both stores | passed |
@@ -33,6 +34,9 @@ tested without them was tested thoroughly. What could not is listed below under 
 
 ## Found and fixed on the way
 
+- Two settings had no effect because their names were spelled differently in the file and in the code: better prices for friends, and rarer goods
+  for a good reputation. A test now fails when the game ignores a setting.
+- When a phone took the graphics memory away from the preview in the background, reflections were gone afterwards and metal looked black. They are now rebuilt.
 - The exported shop and its light map used slightly different layouts, because Blender packs differently on every run. The layout is now saved
   once and shared, and the export stops if it does not fit.
 - The first light maps were grainy; they are now denoised.
