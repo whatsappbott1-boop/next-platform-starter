@@ -385,6 +385,33 @@ namespace PawnShopEmpire.Core.Tests
         }
 
         [Test]
+        public void NobodyAsksForMoreThanTheRulesLetTheShopLend()
+        {
+            int loans = 0;
+            for (ulong seed = 1; seed <= 60; seed++)
+            {
+                var clock = new FakeClock();
+                var g = new GameSession(_cfg, GameSession.NewSave(_cfg, seed), clock);
+                g.Ledger.Cash = 1000000; g.Ledger.Upgrades["storage"] = 4;
+                for (int day = 0; day < 6; day++)
+                {
+                    while (!g.DayOver)
+                    {
+                        Encounter e = g.NextCustomer();
+                        if (e.Kind != EncounterKind.CustomerPawns) { g.Decline(); g.ClearEncounter(); continue; }
+                        g.SetRate(_cfg.Loans.Rates[(int)(seed % 3)].Bp);
+                        g.AcceptPrice();
+                        Assert.AreEqual("deal", e.Result, $"{e.Item.ProductId} {e.Negotiation.AgreedPrice}");
+                        loans++;
+                        g.ClearEncounter();
+                    }
+                    Assert.IsNull(g.EndDay(out _)); clock.Time += 86400;
+                }
+            }
+            Assert.Greater(loans, 100);
+        }
+
+        [Test]
         public void TheVaultAndThePledgeLimitTheLoan()
         {
             Assert.AreEqual("bad_rate", Do(Loan("p", 60, 9999)));

@@ -238,7 +238,7 @@ namespace PawnShopEmpire.Core
             // The customer talks as if the item were flawless; hidden defects are the player's to find.
             long claimed = Core.Ledger.ItemValue(Cfg, Cfg.Product(e.Item.ProductId), e.Item.Condition, e.Item.Rarity, null);
             e.Negotiation = _factory.CreateNegotiation(e.Kind, customer, claimed, Ledger, Relationship(customer.Id));
-            if (pawns) { LoanRateConfig rate = DefaultRate; e.RateBp = rate.Bp; e.Negotiation.SetTerms(rate.AmountBp); }
+            if (pawns) { LoanRateConfig rate = DefaultRate; e.RateBp = rate.Bp; e.Negotiation.Cap = MathUtil.MulBp(claimed, Cfg.Loans.MaxBp); e.Negotiation.SetTerms(rate.AmountBp); }
             return e;
         }
 

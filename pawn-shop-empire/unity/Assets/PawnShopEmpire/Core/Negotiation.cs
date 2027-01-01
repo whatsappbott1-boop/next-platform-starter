@@ -26,10 +26,12 @@ namespace PawnShopEmpire.Core
         private int _terms = (int)MathUtil.Bp;
 
         public EncounterKind Kind { get; }
-        public long CustomerPrice { get { return _terms == MathUtil.Bp ? _price : MathUtil.NicePrice(MathUtil.MulBp(_price, _terms)); } }
+        public long CustomerPrice { get { return _terms == MathUtil.Bp ? Math.Min(_price, Cap) : Math.Min(MathUtil.NicePrice(MathUtil.MulBp(_price, _terms)), Cap); } }
+        /// <summary>The most a shop may lend on the pledge, whatever its owner hopes for.</summary>
+        internal long Cap = long.MaxValue;
         /// <summary>The worst price the customer would take, before loan terms.</summary>
         internal long Reserve { get; private set; }
-        private long Limit { get { return MathUtil.MulBp(Reserve, _terms); } }
+        private long Limit { get { return Math.Min(MathUtil.MulBp(Reserve, _terms), Cap); } }
         public int Patience { get; private set; }
         public int MaxPatience { get; private set; }
         public int Mood { get; private set; }

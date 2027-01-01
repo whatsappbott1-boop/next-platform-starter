@@ -363,7 +363,7 @@ if __name__ == "__main__":
     (UI / "Art").mkdir(parents=True, exist_ok=True)
     if what == "icons":
         with ProcessPoolExecutor(4) as ex:
-            list(ex.map(_job, SMALL + PACKS + [("product", n) for n in products.P]))
+            list(ex.map(_job, [("product", n) for n in sys.argv[2:]] or SMALL + PACKS + [("product", n) for n in products.P]))
     elif what == "backdrop":
         backdrop(sys.argv[2])
     elif what == "small":

@@ -89,6 +89,16 @@ product.guitar_acoustic|Acoustic guitar|Akustikgitarre|Akustik gitar
 product.trumpet|Trumpet|Trompete|Trompet
 product.guitar_electric|Electric guitar|E-Gitarre|Elektro gitar
 product.violin|Violin|Geige|Keman
+product.speaker_portable|Portable speaker|Mobiler Lautsprecher|Taşınabilir hoparlör
+product.radio_vintage|Vintage radio|Röhrenradio|Lambalı radyo
+product.bracelet_silver|Silver bracelet|Silberarmband|Gümüş bileklik
+product.pocket_watch|Pocket watch|Taschenuhr|Köstekli saat
+product.comic_book|Comic book|Comicheft|Çizgi roman
+product.game_cartridge|Game cartridge|Spielmodul|Oyun kartuşu
+product.teapot_copper|Copper teapot|Kupferteekanne|Bakır çaydanlık
+product.binoculars|Binoculars|Fernglas|Dürbün
+product.ukulele|Ukulele|Ukulele|Ukulele
+product.music_box|Music box|Spieluhr|Müzik kutusu
 check.surface|Surface|Oberfläche|Yüzey
 check.screen|Screen|Bildschirm|Ekran
 check.sound|Sound|Klang|Ses
@@ -104,7 +114,7 @@ check.maker_mark|Maker's mark|Herstellermarke|Üretici damgası
 check.weight|Weight|Gewicht|Ağırlık
 check.acid|Acid test|Säuretest|Asit testi
 check.gem_uv|Stone under UV|Stein unter UV|Taş (UV ışığı)
-check.card_uv|Card under UV|Karte unter UV|Kart (UV ışığı)
+check.card_uv|Paper under UV|Papier unter UV|Kâğıt (UV ışığı)
 check.patina_uv|Patina under UV|Patina unter UV|Patina (UV ışığı)
 check.finish_uv|Varnish under UV|Lack unter UV|Cila (UV ışığı)
 check.pearl_uv|Pearls under UV|Perlen unter UV|İnciler (UV ışığı)
@@ -118,7 +128,7 @@ defect.water_damage|Water damage|Wasserschaden|Su hasarı
 defect.replaced_movement|Replaced clockwork|Ausgetauschtes Uhrwerk|Değiştirilmiş mekanizma
 defect.cleaned_edge|Filed edge|Gefeilter Rand|Törpülenmiş kenar
 defect.fracture_filled|Filled crack in the stone|Gefüllter Riss im Stein|Taşta doldurulmuş çatlak
-defect.trimmed_card|Trimmed card|Beschnittene Karte|Kesilmiş kart
+defect.trimmed_card|Trimmed edges|Beschnittene Kanten|Kırpılmış kenarlar
 defect.hidden_restoration|Hidden repair|Versteckte Reparatur|Gizli onarım
 defect.refinished|Refinished surface|Neu lackiert|Yeniden cilalanmış
 clue.clean|Looks fine|In Ordnung|Sorun yok

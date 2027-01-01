@@ -119,6 +119,26 @@
       "checks": ["surface", "lens", "serial"]
     },
     {
+      "id": "speaker_portable",
+      "category": "electronics",
+      "base_value": 80,
+      "min_level": 1,
+      "rarity_table": "tech",
+      "weight": 12,
+      "fake_bp": 700,
+      "checks": ["sound", "battery", "serial"]
+    },
+    {
+      "id": "radio_vintage",
+      "category": "electronics",
+      "base_value": 230,
+      "min_level": 3,
+      "rarity_table": "old",
+      "weight": 10,
+      "fake_bp": 500,
+      "checks": ["sound", "joints", "serial"]
+    },
+    {
       "id": "ring_gold_band",
       "category": "jewelry",
       "base_value": 320,
@@ -199,6 +219,26 @@
       "checks": ["hallmark", "gem_uv", "weight"]
     },
     {
+      "id": "bracelet_silver",
+      "category": "jewelry",
+      "base_value": 110,
+      "min_level": 1,
+      "rarity_table": "std",
+      "weight": 12,
+      "fake_bp": 900,
+      "checks": ["surface", "hallmark", "weight"]
+    },
+    {
+      "id": "pocket_watch",
+      "category": "jewelry",
+      "base_value": 260,
+      "min_level": 2,
+      "rarity_table": "old",
+      "weight": 10,
+      "fake_bp": 1000,
+      "checks": ["surface", "movement", "serial"]
+    },
+    {
       "id": "coin_silver_dollar",
       "category": "collectibles",
       "base_value": 90,
@@ -267,6 +307,26 @@
       "weight": 5,
       "fake_bp": 2400,
       "checks": ["edge", "patina_uv", "weight"]
+    },
+    {
+      "id": "comic_book",
+      "category": "collectibles",
+      "base_value": 85,
+      "min_level": 1,
+      "rarity_table": "old",
+      "weight": 12,
+      "fake_bp": 900,
+      "checks": ["surface", "edge", "card_uv"]
+    },
+    {
+      "id": "game_cartridge",
+      "category": "collectibles",
+      "base_value": 70,
+      "min_level": 1,
+      "rarity_table": "old",
+      "weight": 12,
+      "fake_bp": 1200,
+      "checks": ["surface", "board", "serial"]
     },
     {
       "id": "compass_brass",
@@ -338,6 +398,26 @@
       "fake_bp": 1100,
       "checks": ["sound", "joints", "maker_mark"]
     },
+    {
+      "id": "teapot_copper",
+      "category": "antiques",
+      "base_value": 95,
+      "min_level": 1,
+      "rarity_table": "old",
+      "weight": 12,
+      "fake_bp": 400,
+      "checks": ["surface", "joints", "maker_mark"]
+    },
+    {
+      "id": "binoculars",
+      "category": "antiques",
+      "base_value": 160,
+      "min_level": 2,
+      "rarity_table": "old",
+      "weight": 11,
+      "fake_bp": 500,
+      "checks": ["lens", "joints", "maker_mark"]
+    },
     {"id": "harmonica", "category": "music", "base_value": 65, "min_level": 1, "rarity_table": "std", "weight": 12, "fake_bp": 400, "checks": ["surface", "sound", "maker_mark"]},
     {
       "id": "guitar_acoustic",
@@ -378,6 +458,26 @@
       "weight": 5,
       "fake_bp": 2300,
       "checks": ["joints", "finish_uv", "maker_mark", "sound"]
+    },
+    {
+      "id": "ukulele",
+      "category": "music",
+      "base_value": 90,
+      "min_level": 1,
+      "rarity_table": "std",
+      "weight": 12,
+      "fake_bp": 400,
+      "checks": ["joints", "sound", "maker_mark"]
+    },
+    {
+      "id": "music_box",
+      "category": "music",
+      "base_value": 170,
+      "min_level": 2,
+      "rarity_table": "old",
+      "weight": 11,
+      "fake_bp": 600,
+      "checks": ["sound", "joints", "maker_mark"]
     }
   ],
   "checks": {
@@ -610,7 +710,7 @@
     {"id": "restorer_25", "stat": "restored", "target": 25, "gems": 8},
     {"id": "collection_12", "stat": "collected", "target": 12, "gems": 5},
     {"id": "collection_24", "stat": "collected", "target": 24, "gems": 12},
-    {"id": "collection_all", "stat": "collected", "target": 37, "gems": 40},
+    {"id": "collection_all", "stat": "collected", "target": 47, "gems": 40},
     {"id": "new_town", "stat": "branches", "target": 1, "gems": 50}
   ],
   "daily_rewards": [

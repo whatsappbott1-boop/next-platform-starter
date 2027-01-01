@@ -171,6 +171,8 @@ namespace PawnShopEmpire.UiTests
                 h.Tap("next_day");
                 h.Clock.Now += 300;
                 Assert.IsTrue(h.Game.Ledger.Cash >= 0 && h.Game.Ledger.Items.Count <= h.Game.StorageCapacity);
+                AnalyticsEvent voided = h.Game.Save.Analytics.Find(x => x.Name == "deal_voided");
+                Assert.IsNull(voided, voided == null ? "" : "a deal both sides wanted was called off: " + voided.Props["error"]);
             }
             Assert.IsTrue(h.Game.Local.TutorialDone, "the tutorial should finish by itself");
             if (h.Game.Ledger.Level >= h.Game.Cfg.Ads.Interstitial.MinLevel) Assert.Greater(h.Platform.Interstitials, 0);
@@ -316,7 +318,7 @@ namespace PawnShopEmpire.UiTests
             h.Shot("en_p_loan"); h.Ui.Resize(867, 400, 34, 0, 34, 14); h.Shot("en_l_loan"); h.Ui.Resize(400, 867, 0, 34, 0, 20);
             long cash = h.Game.Ledger.Cash, price = e.Negotiation.CustomerPrice;
             h.Tap("accept");
-            Assert.AreEqual(cash - price, h.Game.Ledger.Cash);
+            Assert.AreEqual(cash - price, h.Game.Ledger.Cash, "the loan was not paid out");
             Assert.IsTrue(h.Game.Ledger.Loans.ContainsKey(e.Uid) && !h.Game.Ledger.Items.ContainsKey(e.Uid));
             h.Shot("en_p_lent");
             string uid = e.Uid;

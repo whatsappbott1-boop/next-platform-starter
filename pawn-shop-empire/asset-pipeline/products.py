@@ -1,4 +1,4 @@
-"""All 37 products, modelled from scratch. Flat things lie on the table facing up with their top towards +Y;
+"""All 47 products, modelled from scratch. Flat things lie on the table facing up with their top towards +Y;
 upright things stand facing -Y. Every builder also marks where each expert check looks."""
 
 import json
@@ -212,6 +212,63 @@ def headphones_studio(k):
     k.spot("serial", (8.5, 0, 9.4))
 
 
+@product("none", 0, -18)
+def speaker_portable(k):
+    """A drum-shaped wireless speaker lying on its side."""
+    k.move((0, 0, 4.3), (0, 90, 0))
+    k.lathe([(0, -9.0), (3.0, -9.0), (3.5, -8.8), (4.0, -8.4), (4.0, 8.4), (3.5, 8.8), (3.0, 9.0), (0, 9.0)], mat="paint_teal", seg=48)
+    k.lathe([(4.02, -6.9), (4.18, -6.7), (4.2, 0), (4.18, 6.7), (4.02, 6.9)], mat="felt_black", seg=72, wave=lambda a, z: 0.006 * math.sin(a * 36))
+    for s in (-1, 1):
+        k.lathe([(3.25, 9.0), (3.2, 9.3), (2.7, 9.35), (2.6, 8.9), (1.5, 8.6), (0.9, 8.8), (0, 8.9)] if s > 0 else [(0, -8.9), (0.9, -8.8), (1.5, -8.6), (2.6, -8.9), (2.7, -9.35), (3.2, -9.3), (3.25, -9.0)], mat="rubber", seg=40)
+        k.torus(2.75, 0.12, (0, 0, s * 9.3), "chrome", seg=40, rseg=8)
+        k.torus(4.05, 0.16, (0, 0, s * 7.0), "chrome", seg=48, rseg=8)
+    k.move()
+    k.prism(rounded(7.4, 1.7, 0.8, 6), 0.3, (0, 0, 8.45), "rubber", bevel=0.1)
+    for i, x in enumerate((-2.6, -0.9, 0.9, 2.6)):
+        k.cyl(0.52, 0.16, (x, 0, 8.66), "plastic_dark", seg=20, bevel=0.05)
+        if i in (1, 2):
+            k.box((0.5, 0.1, 0.05), (x, 0, 8.76), "ivory")
+        if i == 2:
+            k.box((0.1, 0.5, 0.05), (x, 0, 8.76), "ivory")
+    k.tube(smooth_curve([(-9.3, 0, 6.3), (-10.6, 0, 7.6), (-10.9, 0.3, 5.0), (-10.2, 0.4, 2.4), (-9.3, 0, 2.6)], 6), 0.24, "leather_tan", 8, flat=0.6)
+    for x in (-4.5, 4.5):
+        k.box((1.2, 3.4, 0.5), (x, 0, 0.25), "rubber", bevel=0.15)
+    k.prism(rounded(3.4, 1.1, 0.3, 4), 0.12, (0, -4.28, 4.3), "chrome", UP, bevel=0.03)
+    k.decal("serial", 2.6, 1.0, (0, 0, 0.02), (180, 0, 0))
+    k.spot("sound", (6.0, -4.1, 5.2))
+    k.spot("battery", (2.6, -0.3, 8.7))
+    k.spot("serial", (0, 1.4, 0.2))
+
+
+@product("none", 0, 12)
+def radio_vintage(k):
+    k.prism(rounded(30, 19, 3.2, 8), 13, (0, 0, 10.3), "walnut", UP, bevel=0.5, seg=3)
+    k.prism(rounded(27.4, 16.4, 2.2, 8), 0.5, (0, -6.45, 10.3), "paint_cream", UP, bevel=0.12)
+    k.prism(rounded(12.6, 11.4, 1.2, 6), 0.3, (-6.4, -6.75, 10.9), "brass_bright", UP, bevel=0.08)
+    k.prism(rounded(11.8, 10.6, 0.9, 6), 0.3, (-6.4, -6.9, 10.9), "leather_brown", UP)
+    for i in range(13):
+        k.cyl(0.16, 10.4, (-11.9 + i * 0.92, -7.05, 10.9), "brass_bright", seg=8)
+    k.prism(rounded(13.0, 4.4, 0.5, 5), 0.3, (6.8, -6.75, 14.1), "brass_bright", UP, bevel=0.08)
+    k.decal("radio", 12.2, 3.73, (6.8, -6.94, 14.1), UP, round_=0.2)
+    for x, rad in ((3.0, 1.9), (10.6, 1.9)):
+        k.lathe([(0, 1.9), (rad * 0.72, 1.9), (rad * 0.84, 1.7), (rad, 0.3), (rad * 1.12, 0), (0, 0)], (x, -6.7, 8.3), "ivory", UP, seg=36, wave=lambda a, z: 0.018 * math.sin(a * 18) if 0.2 < z < 1.8 else 0)
+        k.cyl(rad * 0.55, 0.12, (x, -8.62, 8.3), "brass_bright", UP, seg=28, bevel=0.03)
+        k.box((0.14, 0.1, rad * 0.5), (x + 0.5, -8.72, 9.0), "ebony", (0, 35, 0))
+    for i in range(4):
+        k.box((1.1, 0.9, 0.8), (4.3 + i * 1.65, -6.9, 4.9), "ivory", bevel=0.14)
+    for x in (-11, 11):
+        for y in (-4, 4):
+            k.cyl(0.9, 0.9, (x, y, 0.45), "rubber", seg=18, bevel=0.1)
+    k.tube(smooth_curve([(-9, 0, 19.7), (-8.6, 0, 22.2), (0, 0, 23.1), (8.6, 0, 22.2), (9, 0, 19.7)], 7), 0.42, "leather_brown", 10, flat=1.8)
+    for x in (-9, 9):
+        k.cyl(0.8, 0.5, (x, 0, 20.0), "brass_bright", seg=20, bevel=0.1)
+    k.box((24, 0.4, 13), (0, 6.5, 10.3), "leather_brown", bevel=0.1)
+    k.decal("serial", 5, 2, (0, 6.74, 6.5), (90, 0, 180))
+    k.spot("sound", (-6.4, -7.1, 11))
+    k.spot("joints", (10.6, -8.7, 8.3))
+    k.spot("serial", (0, 6.8, 6.5))
+
+
 def camera_body(k, w, h, d, skin, top, z=0):
     k.prism(rounded(w, d, d * 0.42, 6), h * 0.62, (0, 0, h * 0.36), skin, bevel=0.05)
     k.prism(rounded(w + 0.1, d + 0.1, d * 0.43, 6), h * 0.09, (0, 0, h * 0.045), top, bevel=0.1)
@@ -307,6 +364,50 @@ def band(k, mat, R=0.95, w=0.17, top=0.3, h=0.13):
         secs.append([(p[0] + math.cos(a) * h * x, wid[i] * y, p[2] + math.sin(a) * h * x) for x, y in bm_shape])
     secs.append(secs[0])
     k.loft(secs, mat, cap=False, angle=60)
+
+
+@product("pad", 62)
+def bracelet_silver(k):
+    """Curb links in an oval, with a small engraved plate at the front."""
+    n, path = 26, []
+    for i in range(n):
+        a = math.radians(-90 + 24 + (360 - 48) * i / (n - 1))
+        path.append((3.6 * math.cos(a), 3.0 * math.sin(a), 0.32))
+    for i, (x, y, z) in enumerate(path):
+        q = path[min(n - 1, i + 1)]
+        p = path[max(0, i - 1)]
+        d = math.degrees(math.atan2(q[1] - p[1], q[0] - p[0]))
+        k.move((x, y, z), (0, 0, d))
+        k.tube([(0.56 * math.cos(t), 0.36 * math.sin(t), 0.11 * math.sin(2 * t)) for t in np.linspace(0, 2 * math.pi, 16, endpoint=False)], 0.13, "silver", 8, closed=True, r=(28, 0, 0))
+    k.move()
+    k.loft([[(x, -3.05 + y + 0.055 * x * x, z) for y, z in ((-0.5, 0.25), (0.5, 0.25), (0.52, 0.42), (0.34, 0.5), (-0.34, 0.5), (-0.52, 0.42))] for x in np.linspace(-1.55, 1.55, 9)], "silver", angle=50)
+    for s in (-1, 1):
+        k.torus(0.3, 0.09, (s * 1.66, -2.86, 0.36), "silver", (30, 0, 0), seg=18, rseg=8)
+    k.cyl(0.24, 1.1, (0, 3.02, 0.36), "silver", (0, 90, 0), seg=16, bevel=0.08)
+    k.spot("surface", (0.7, -3.1, 0.5))
+    k.spot("hallmark", (0, 3.0, 0.6))
+    k.spot("weight", (3.6, 0, 0.5))
+
+
+@product("pad", 62)
+def pocket_watch(k):
+    R = 2.45
+    k.lathe([(0, 0), (R * 0.72, 0.02), (R * 0.92, 0.18), (R, 0.5), (R * 0.98, 0.8), (R * 0.93, 0.95), (R * 0.88, 1.0), (R * 0.85, 0.9)], mat="silver", seg=60)
+    k.decal("dial_pocket", R * 1.72, R * 1.72, (0, 0, 0.9), disc=True)
+    for ang, ln, wd, z in ((-55, 0.44, 0.15, 0.95), (62, 0.66, 0.1, 0.97)):
+        a = math.radians(ang)
+        k.box((R * ln, wd, 0.03), (math.sin(a) * R * ln * 0.45, math.cos(a) * R * ln * 0.45, z), "metal_black", (0, 0, 90 - ang), bevel=0.01, seg=1)
+    k.cyl(0.12, 0.1, (0, 0, 0.98), "silver", seg=14)
+    k.sphere(R * 0.87, (0, 0, 0.94), "glass", (1, 1, 0.1), seg=36, rings=8)
+    k.cyl(0.3, 0.5, (0, R + 0.18, 0.5), "silver", UP, seg=18, bevel=0.06)
+    k.lathe([(0, -0.3), (0.42, -0.3), (0.5, -0.2), (0.5, 0.2), (0.42, 0.3), (0, 0.3)], (0, R + 0.62, 0.5), "silver", UP, seg=36, wave=lambda a, z: 0.05 * math.sin(a * 18))
+    k.torus(0.72, 0.1, (0, R + 0.72, 0.5), "silver", seg=30, rseg=8)
+    chain(k, smooth_curve([(0.3, R + 1.45, 0.25), (2.4, R + 1.5, 0.2), (3.9, 1.6, 0.2), (3.5, -1.6, 0.2), (4.3, -3.4, 0.2)], 10), "silver", 0.26, 0.075, 34)
+    k.cyl(0.1, 1.5, (4.35, -3.75, 0.24), "silver", (0, 90, 25), seg=12, bevel=0.03)
+    k.decal("serial", 2.0, 0.8, (0, 0, -0.01), (0, 180, 0))
+    k.spot("surface", (-0.9, 0.9, 1.1))
+    k.spot("movement", (0, R + 0.6, 0.6))
+    k.spot("serial", (0, 0, 0))
 
 
 @product("ringbox")
@@ -516,6 +617,41 @@ def trading_card(k):
     k.spot("edge", (3.3, 3.8, 0.5))
 
 
+@product("easel", 70)
+def comic_book(k):
+    W, H = 17.0, 25.6
+    for i, (dx, rot) in enumerate(((0, 0), (0.08, 0.3), (0.02, -0.2))):  # a few loose sheets seen from the side
+        k.box((W - 0.25 - i * 0.05, H - 0.2, 0.09), (dx, 0, 0.1 + i * 0.1), "paper", (0, 0, rot))
+    k.decal("comic", W, H, (0, 0, 0.46), curve=0.1)
+    k.box((W, H, 0.04), (0, 0, 0.42), "paper")
+    k.box((W, H, 0.04), (0, 0, 0.02), "paint_cream")
+    k.cyl(0.24, H, (-W / 2 + 0.02, 0, 0.24), "paint_cream", UP, seg=12)
+    for y in (-7, 7):
+        k.box((0.06, 1.3, 0.06), (-W / 2 - 0.2, y, 0.24), "steel", bevel=0.02, seg=1)
+    k.spot("surface", (3, 4, 0.5))
+    k.spot("edge", (W / 2, -9, 0.3))
+    k.spot("card_uv", (-4, -8, 0.5))
+
+
+@product("easel", 70)
+def game_cartridge(k):
+    k.prism([(-5.4, -4.6), (-5.0, -5.0), (5.0, -5.0), (5.4, -4.6), (5.4, 4.0), (4.7, 5.2), (-4.7, 5.2), (-5.4, 4.0)], 1.7, mat="plastic_grey", bevel=0.18, seg=3)
+    k.prism(rounded(8.2, 7.3, 0.4, 4), 0.12, (0, 0.6, 0.86), "plastic_dark", bevel=0.03)
+    k.decal("cartridge", 7.8, 6.93, (0, 0.6, 0.93), round_=0.25)
+    for s in (-1, 1):
+        for i in range(6):
+            k.box((0.55, 0.28, 0.16), (s * 4.85, -2.4 + i * 0.95, 0.86), "plastic_dark", bevel=0.05, seg=1)
+    k.box((7.4, 0.9, 0.9), (0, -4.9, 0), "metal_black", bevel=0.05)
+    for i in range(14):
+        k.box((0.3, 0.9, 0.08), ((i - 6.5) * 0.48, -5.05, 0.1), "gold")
+    for x in (-4.4, 4.4):
+        k.cyl(0.35, 0.1, (x, -4.0, -0.86), "steel", seg=14)
+    k.decal("serial", 4, 1.6, (0, 1.0, -0.87), (0, 180, 0))
+    k.spot("surface", (2.4, 2.4, 0.95))
+    k.spot("board", (0, -5.2, 0.1))
+    k.spot("serial", (0, 1.0, -0.88))
+
+
 @product("none", 0, -10)
 def toy_robot(k):
     k.box((8.0, 5.4, 8.6), (0, 0, 11.6), "paint_red", bevel=0.35)
@@ -625,6 +761,47 @@ def compass_brass(k):
     k.spot("surface", (2.4, -2.4, 1.9))
     k.spot("maker_mark", (0, 0, 0))
     k.spot("joints", (0.8, 4.0, 1.8))
+
+
+@product("none", 0, -24)
+def teapot_copper(k):
+    k.lathe([(0, 0), (6.2, 0), (6.6, 0.25), (6.5, 0.7), (7.6, 1.6), (9.0, 3.6), (9.6, 6.0), (9.1, 8.6), (7.4, 10.8), (5.2, 12.0), (4.4, 12.3), (4.3, 12.7), (4.6, 12.9), (4.6, 13.2), (4.0, 13.2)], mat="copper", seg=52)
+    k.torus(9.62, 0.14, (0, 0, 6.0), "brass_bright", seg=56, rseg=8)
+    k.lathe([(0, 15.1), (1.0, 15.0), (2.6, 14.4), (4.0, 13.6), (4.4, 13.25), (4.2, 13.1), (0, 13.1)][::-1], mat="copper", seg=44)
+    k.lathe([(0, 17.2), (0.7, 17.0), (1.0, 16.4), (0.7, 15.8), (0.35, 15.5), (0.5, 15.0), (0, 15.0)][::-1], mat="brass_bright", seg=24)
+    k.tube(smooth_curve([(8.0, 0, 4.2), (11.0, 0, 5.4), (12.6, 0, 8.6), (13.6, 0, 11.4), (15.0, 0, 12.6)], 6), [2.1, 1.75, 1.2, 0.9, 0.85], "copper", 18)
+    k.torus(0.84, 0.12, (15.0, 0, 12.6), "brass_bright", (0, 50, 0), seg=20, rseg=8)
+    for s in (-1, 1):
+        k.cyl(0.75, 0.6, (s * 7.2, 0, 11.3), "brass_bright", (0, s * 50, 0), seg=18, bevel=0.1)
+    k.tube(smooth_curve([(-7.4, 0, 11.4), (-8.6, 0, 15.6), (-5.0, 0, 20.4), (0, 0, 21.8), (5.0, 0, 20.4), (8.6, 0, 15.6), (7.4, 0, 11.4)], 6), 0.36, "brass", 10)
+    k.lathe([(0.0, -4.2), (0.6, -4.2), (0.9, -3.0), (1.0, 0), (0.9, 3.0), (0.6, 4.2), (0, 4.2)], (0, 0, 21.7), "walnut", (0, 90, 0), seg=22)
+    k.decal("serial", 2.6, 1.0, (0, 0, -0.01), (180, 0, 0))
+    k.spot("surface", (-2, -9.2, 7.5))
+    k.spot("joints", (9.0, -1.6, 5.0))
+    k.spot("maker_mark", (0, 0, 0))
+
+
+@product("none", 0, 24)
+def binoculars(k):
+    """Field glasses lying on the table, lenses forward."""
+    for s in (-1, 1):
+        k.move((s * 4.1, 0, 3.4), (90, 0, 0))
+        k.lathe([(2.2, 9.0), (2.9, 9.0), (3.05, 8.7), (3.05, 7.4), (2.7, 6.9), (2.5, 2.0), (2.75, 1.7), (2.75, -1.6), (2.1, -2.2), (1.55, -2.8), (1.5, -5.6), (1.9, -5.9), (2.05, -6.3), (2.05, -7.2), (1.7, -7.4), (1.0, -7.3)], mat="metal_black", seg=40)
+        k.lathe([(2.56, 6.6), (2.64, 6.5), (2.58, 2.2), (2.5, 2.1)], mat="leather_black", seg=40)
+        k.torus(2.98, 0.13, (0, 0, 8.95), "brass_bright", seg=40, rseg=8)
+        k.torus(2.06, 0.1, (0, 0, -6.2), "brass_bright", seg=32, rseg=8)
+        k.sphere(2.3, (0, 0, 8.3), "glass_black", (1, 1, 0.22), seg=32, rings=8)
+        k.sphere(1.2, (0, 0, -7.1), "glass_black", (1, 1, 0.2), seg=22, rings=8)
+    k.move()
+    for y, r in ((-2.6, 0.62), (3.6, 0.62)):
+        k.box((4.6, 1.5, 0.7), (0, y, 4.0), "metal_black", bevel=0.2)
+    k.cyl(0.5, 9.4, (0, 0.6, 4.1), "brass_bright", UP, seg=18, bevel=0.08)
+    k.lathe([(0, -0.8), (1.0, -0.8), (1.1, -0.65), (1.1, 0.65), (1.0, 0.8), (0, 0.8)], (0, 1.0, 4.4), "metal_black", UP, seg=40, wave=lambda a, z: 0.03 * math.sin(a * 20))
+    k.tube(smooth_curve([(-6.9, 2.5, 3.6), (-9.0, 3.0, 1.0), (-7.5, 8.5, 0.3), (0, 11.0, 0.3), (7.5, 8.5, 0.3), (9.0, 3.0, 1.0), (6.9, 2.5, 3.6)], 7), 0.34, "leather_brown", 8, flat=0.4)
+    k.decal("serial", 2.0, 0.8, (4.1, -0.2, 0.62), (180, 0, 0))
+    k.spot("lens", (-4.1, -8.6, 3.6))
+    k.spot("joints", (0, 1.0, 5.4))
+    k.spot("maker_mark", (4.1, -0.2, 0.6))
 
 
 @product("none")
@@ -822,6 +999,45 @@ def harmonica(k):
     k.spot("maker_mark", (0, 0.15, 2.0))
 
 
+@product("none", 0, -22)
+def music_box(k):
+    k.box((15, 10.5, 5.6), (0, 0, 3.4), "mahogany", bevel=0.25)
+    k.box((15.8, 11.3, 0.8), (0, 0, 0.6), "walnut", bevel=0.2)
+    for x in (-7, 7):
+        for y in (-4.7, 4.7):
+            k.sphere(0.5, (x, y, 0.3), "brass_bright", (1, 1, 0.7), seg=14, rings=8)
+    k.box((13.6, 9.1, 0.12), (0, 0, 6.2), "velvet_red")
+    # the movement: a pinned cylinder and a steel comb on a brass bed
+    k.box((11, 6, 0.3), (-0.4, 0, 6.4), "brass", bevel=0.06)
+    k.cyl(1.25, 7.0, (-0.8, 0.9, 7.5), "brass_bright", (0, 90, 0), seg=30, bevel=0.08)
+    r = np.random.default_rng(5)
+    for _ in range(70):
+        a, x = r.uniform(0, 2 * math.pi), r.integers(0, 22) * 0.29 - 3.1
+        k.cyl(0.05, 0.16, (-0.8 + x, 0.9 + 1.3 * math.cos(a), 7.5 + 1.3 * math.sin(a)), "steel", (math.degrees(a) - 90, 0, 0), seg=5)
+    for i in range(22):
+        k.box((0.22, 2.6, 0.1), (-3.9 + i * 0.29, -1.75, 7.55), "chrome")
+    k.box((7.2, 1.0, 0.9), (-0.85, -3.0, 7.0), "steel", bevel=0.1)
+    for x in (-5.0, 3.4):
+        k.box((0.5, 2.2, 2.4), (x, 0.9, 7.4), "brass", bevel=0.1)
+    k.lathe([(0, -0.15), (1.5, -0.15), (1.5, 0.15), (0, 0.15)], (4.4, 0.9, 7.6), "brass_bright", (0, 90, 0), seg=40, wave=lambda a, z: 0.05 * math.sin(a * 20))
+    # crank
+    k.cyl(0.28, 1.8, (8.1, 0.9, 4.2), "brass_bright", (0, 90, 0), seg=14)
+    k.box((0.3, 0.6, 3.0), (8.9, 0.9, 5.4), "brass_bright", bevel=0.1)
+    k.cyl(0.55, 1.5, (9.8, 0.9, 6.7), "ivory", (0, 90, 0), seg=18, bevel=0.15)
+    # lid, open
+    k.move((0, 5.1, 6.3), (-18, 0, 0))
+    k.box((15, 1.0, 10.5), (0, 0.5, 5.3), "mahogany", bevel=0.25)
+    k.box((13.4, 0.1, 8.9), (0, -0.03, 5.3), "velvet_green")
+    k.prism(smooth2([(0, 2.2), (1.0, 0.7), (2.6, 0), (1.0, -0.7), (0, -2.2), (-1.0, -0.7), (-2.6, 0), (-1.0, 0.7)]), 0.1, (0, 1.04, 5.3), "ivory", UP)
+    k.move()
+    for x in (-5, 5):
+        k.cyl(0.3, 1.6, (x, 5.3, 6.2), "brass_bright", (0, 90, 0), seg=12)
+    k.decal("serial", 3.4, 1.35, (0, -5.27, 2.4), UP)
+    k.spot("sound", (-0.8, 0.2, 8.8))
+    k.spot("joints", (9.2, 0.9, 6.7))
+    k.spot("maker_mark", (0, -5.3, 2.4))
+
+
 def guitar_outline(L, upper, waist, lower, waist_at=0.58, n=14):
     """Right half from the tail (y=0) to the neck joint (y=L), then mirrored."""
     pts = [(0.01, 0, 0), (lower * 0.55, L * 0.015, 0), (lower * 0.93, L * 0.14, 0), (lower, L * 0.27, 0), (lower * 0.88, L * 0.43, 0), (waist, L * waist_at, 0), (upper * 0.93, L * 0.73, 0), (upper, L * 0.83, 0), (upper * 0.82, L * 0.95, 0), (upper * 0.4, L, 0), (0.01, L, 0)]
@@ -887,6 +1103,43 @@ def guitar_acoustic(k):
     k.spot("joints", (0, 50.5, 5.0))
     k.spot("finish_uv", (-11, 14, 5.1))
     k.spot("sound", (0, 33, 5.0))
+
+
+@product("violin", 78)
+def ukulele(k):
+    L = 24.5
+    body = guitar_outline(L, 6.5, 5.1, 8.8)
+    k.prism(body, 5.6, (0, 0, 0), "maple", bevel=0.25)
+    k.prism([(x * 0.98, y * 0.985 + 0.2) for x, y in body], 0.24, (0, 0, 2.85), "mahogany", holes=[circle(2.5, 28, 0, 16.4)], grain="y", bevel=0.05)
+    k.cyl(2.5, 0.05, (0, 16.4, 2.76), "ebony", seg=28)
+    k.torus(2.85, 0.12, (0, 16.4, 2.98), "ivory", seg=40, rseg=6, flat=0.4)
+    k.tube([(x, y, 2.78) for x, y in body], 0.2, "ivory", 6, closed=True)
+    k.tube([(x, y, -2.75) for x, y in body], 0.2, "ivory", 6, closed=True)
+    k.prism(rounded(6.4, 1.5, 0.4, 4), 0.6, (0, 7.4, 3.2), "ebony", bevel=0.12)
+    k.box((4.4, 0.25, 0.4), (0, 7.7, 3.6), "ivory", bevel=0.05)
+    k.loft([[(w * math.cos(t), y, 2.7 - d * math.sin(t)) for t in np.linspace(0, math.pi, 12)] for y, w, d in ((24.2, 2.0, 2.2), (27, 1.95, 1.5), (43, 1.75, 1.3))], "mahogany", grain="y")
+    k.loft([[(-w, y, 2.7), (w, y, 2.7), (w, y, 3.15), (w * 0.5, y, 3.25), (-w * 0.5, y, 3.25), (-w, y, 3.15)] for y, w in ((20.2, 2.1), (43, 1.78))], "ebony", grain="y")
+    for f in range(1, 15):
+        y = 43 - 35.5 * (1 - 2 ** (-f / 12))
+        k.box((float(np.interp(y, [20.2, 43], [2.06, 1.75])) * 2, 0.14, 0.12), (0, y, 3.26), "chrome", bevel=0.03, seg=1)
+        if f in (5, 7, 10, 12):
+            k.cyl(0.24, 0.05, (0, y + 0.8, 3.25), "pearl", seg=12)
+    k.box((3.5, 0.35, 0.5), (0, 43.1, 3.2), "ivory", bevel=0.05)
+    k.move((0, 43.1, 2.6), (-11, 0, 0))
+    k.prism([(-1.85, 0), (1.85, 0), (2.9, 2.2), (3.1, 9.6), (1.9, 10.6), (0, 9.9), (-1.9, 10.6), (-3.1, 9.6), (-2.9, 2.2)], 1.2, (0, 0, 0), "mahogany", bevel=0.15, grain="y")
+    for s in (-1, 1):
+        for i in range(2):
+            k.cyl(0.26, 1.2, (s * 1.7, 3.8 + i * 3.9, 1.0), "chrome", seg=12, bevel=0.04)
+            k.cyl(0.14, 1.6, (s * 3.6, 3.8 + i * 3.9, -0.2), "chrome", (0, 90, 0), seg=8)
+            k.sphere(0.6, (s * 4.6, 3.8 + i * 3.9, -0.2), "ivory", (0.8, 1, 0.5), seg=14, rings=8)
+    k.move()
+    k.prism([(-0.8, 0), (0, 1.3), (0.8, 0), (0, -1.3)], 0.05, (0, 49.0, 2.06), "pearl", (-11, 0, 0))
+    for i in range(4):
+        t = i / 3 - 0.5
+        k.tube([(t * 3.5, 7.7, 3.85), (t * 2.7, 43.2, 3.5)], 0.06, "ivory", 5)
+    k.spot("joints", (0, 24.6, 3.0))
+    k.spot("maker_mark", (0, 49.0, 2.1))
+    k.spot("sound", (0, 16.4, 3.0))
 
 
 def smooth2(pts, per=4):

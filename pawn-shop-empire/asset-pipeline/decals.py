@@ -169,7 +169,8 @@ ROMAN = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI
 
 def dial(kind):
     n = 256
-    face, ink, accent, smooth = {"field": ("#ece4cf", "#1c1a17", "#a2432b", 0.5), "diver": ("#0b1f3a", "#f2f4ee", "#e8882d", 0.7), "dress": ("#f7f1e2", "#5b4522", "#8a6a2f", 0.6), "clock": ("#f3ecda", "#15120f", "#15120f", 0.45)}[kind]
+    face, ink, accent, smooth = {"field": ("#ece4cf", "#1c1a17", "#a2432b", 0.5), "diver": ("#0b1f3a", "#f2f4ee", "#e8882d", 0.7), "dress": ("#f7f1e2", "#5b4522", "#8a6a2f", 0.6), "clock": ("#f3ecda", "#15120f", "#15120f", 0.45),
+                                "pocket": ("#f8f6f0", "#16171a", "#27406b", 0.75)}[kind]
     t = Tile(n, n, face, smooth=smooth)
     c = n / 2
     if kind == "dress":
@@ -190,17 +191,23 @@ def dial(kind):
             disc(t.d, *t.s(x, y, 9), "#e9f3d8")
             disc(t.hd, *t.s(x, y, 9), 215)
         else:
-            f = font("SemiBold", (30 if kind == "clock" else 20) * SS)
+            f = font("SemiBold", {"clock": 30, "pocket": 27}.get(kind, 20) * SS)
             im = Image.new("L", (110 * SS, 60 * SS), 0)
             ImageDraw.Draw(im).text((55 * SS, 30 * SS), ROMAN[h], font=f, fill=255, anchor="mm")
             im = im.rotate(-h * 30, expand=True, resample=Image.BICUBIC)
             t.img.paste(ink, (int(x * SS - im.width / 2), int(y * SS - im.height / 2)), im)
-    names = {"field": "MERIDIAN", "diver": "ABYSSUM", "dress": "Laurent & Fils", "clock": "HARTWELL · BATH"}
+    names = {"field": "MERIDIAN", "diver": "ABYSSUM", "dress": "Laurent & Fils", "clock": "HARTWELL · BATH", "pocket": "Ashdown"}
     t.text(c, c - 40, names[kind], 11, ink, "SemiBold")
     if kind == "diver":
         t.text(c, c + 46, "300 m", 11, accent, "Bold")
+    if kind == "pocket":  # small seconds above the six
+        disc(t.d, *t.s(c, c + 50, 23), "#efece3")
+        ring(t.d, *t.s(c, c + 50, 23), SS, ink)
+        for i in range(12):
+            t.d.line([*polar(c * SS, (c + 50) * SS, 22 * SS, i * 30), *polar(c * SS, (c + 50) * SS, 17 * SS, i * 30)], fill=ink, width=SS)
+        t.d.line([c * SS, (c + 50) * SS, *polar(c * SS, (c + 50) * SS, 17 * SS, 250)], fill=accent, width=2 * SS)
     # Ten past ten: the hands are part of the dial, one draw call less.
-    for deg, l, w, col in ((305, 0.46, 9, ink), (60, 0.7, 6, ink), (200, 0.76, 2, accent)):
+    for deg, l, w, col in ((305, 0.46, 9, ink), (60, 0.7, 6, ink), (200, 0.76, 2, accent))[:2 if kind == "pocket" else 3]:
         for d_, f in ((t.d, col), (t.hd, 240)):
             tip, tail = polar(c * SS, c * SS, l * c * SS, deg), polar(c * SS, c * SS, -0.12 * c * SS, deg)
             d_.line([*tail, *tip], fill=f, width=w * SS)
@@ -289,6 +296,73 @@ def card():
         t.d.rectangle(t.s(24, 164 + i * 13, 24 + w, 168 + i * 13), fill="#8d8371")
     t.text(24, 232, "FIRST EDITION · 1996", 8, "#6d6455", "SemiBold", "lm")
     disc(t.d, *t.s(156, 230, 7), "#d9b04a")
+    return t
+
+
+def comic():
+    """A made-up comic: our own hero, our own title."""
+    t = Tile(172, 256, "#f2c230", smooth=0.6)
+    c = (88, 158)
+    for i in range(16):
+        t.d.polygon([c[0] * SS, c[1] * SS, *polar(c[0] * SS, c[1] * SS, 190 * SS, i * 22.5), *polar(c[0] * SS, c[1] * SS, 190 * SS, i * 22.5 + 11)], fill="#ea7a2a")
+    for y in range(70, 256, 7):  # printing dots
+        for x in range(4 + (y // 7 % 2) * 3, 172, 7):
+            disc(t.d, *t.s(x, y, 1.0), "#d9562a")
+    # The hero: a heron in iron, wings wide.
+    wing = [(86, 128), (60, 112), (30, 106), (6, 116), (22, 122), (10, 134), (30, 136), (22, 150), (42, 148), (40, 162), (58, 156), (70, 166)]
+    for s in (1, -1):
+        t.d.polygon([v * SS for x, y in wing for v in (88 + (x - 88) * s, y)], fill="#1d3557")
+        t.d.polygon([v * SS for x, y in wing[:7] for v in (88 + (x - 88) * s * 0.9, y + 3)], fill="#3f6fa3")
+    t.d.polygon([v * SS for v in (74, 130, 102, 130, 106, 176, 96, 206, 80, 206, 70, 176)], fill="#25476e")
+    t.d.polygon([v * SS for v in (82, 132, 94, 132, 96, 180, 88, 196, 80, 180)], fill="#e8e3d0")
+    t.d.line([v * SS for v in (88, 132, 84, 110, 94, 98)], fill="#25476e", width=11 * SS)
+    disc(t.d, *t.s(95, 94, 9), "#25476e")
+    t.d.polygon([v * SS for v in (101, 88, 136, 97, 101, 100)], fill="#e9b93b")
+    disc(t.d, *t.s(98, 92, 2.4), "#fff6d8")
+    for x in (82, 94):
+        t.d.line([v * SS for v in (x, 204, x - 3, 226, x + 7, 228)], fill="#16263b", width=3 * SS)
+    t.d.rectangle(t.s(0, 0, 172, 66), fill="#b7202c")
+    t.text(96, 20, "THE IRON", 19, "#fff3d6", "Black", height=150)
+    t.text(96, 46, "HERON", 34, "#f7d14a", "Black", height=150)
+    t.d.rectangle(t.s(5, 6, 31, 60), fill="#fff3d6")
+    t.text(18, 20, "No.", 9, "#16171a", "Bold")
+    t.text(18, 35, "1", 22, "#b7202c", "Black")
+    t.text(18, 52, "10c", 9, "#16171a", "Bold")
+    t.d.rectangle(t.s(0, 236, 172, 256), fill="#16171a")
+    t.text(86, 246, "STORM OVER THE HARBOUR!", 10, "#f7d14a", "Black")
+    t.grain(0.16, 1.1, 6)
+    return t
+
+
+def cartridge():
+    t = Tile(144, 128, "#2b1b4d", smooth=0.7)
+    t.gradient("#2b1b4d", "#d2477a", (0, 0, 144, 84))
+    disc(t.d, *t.s(108, 34, 16), "#f7c64a")
+    t.d.polygon([v * SS for v in (0, 84, 26, 48, 50, 72, 78, 40, 108, 78, 126, 60, 144, 84)], fill="#3b2566")
+    # A badger on the run, in big pixels.
+    art = ("...kkkkk....", "..kwkkwkkk..", "kkkwkkwkkkk.", ".gggggggggkk", ".gggggggggg.", ".kk.kk.kk.k.")
+    for j, row in enumerate(art):
+        for i, ch in enumerate(row):
+            if ch != ".":
+                t.d.rectangle(t.s(36 + i * 5, 54 + j * 5, 41 + i * 5, 59 + j * 5), fill={"k": "#17151c", "w": "#f4f1e8", "g": "#8c8f9a"}[ch])
+    t.d.rectangle(t.s(0, 84, 144, 128), fill="#f4f1e8")
+    t.text(72, 98, "BADGER DASH", 17, "#b7202c", "Black")
+    t.text(72, 116, "1 PLAYER · 32 KB", 9, "#2b1b4d", "Bold")
+    return t
+
+
+def radio():
+    t = Tile(288, 88, "#efe2bd", smooth=0.75)
+    t.emissive, t.strength = True, 1.0
+    t.gradient("#fff0c4", "#e9cf8e")
+    for y, name, lo, hi in ((24, "FM", 88, 108), (62, "AM", 54, 160)):
+        t.text(18, y, name, 12, "#7a2318", "Black")
+        t.d.line(t.s(38, y + 9, 276, y + 9), fill="#3a2716", width=SS)
+        for i in range(41):
+            t.d.line(t.s(42 + i * 5.75, y + 9, 42 + i * 5.75, y + (3 if i % 5 == 0 else 6)), fill="#3a2716", width=SS)
+        for i in range(0, 9):
+            t.text(42 + i * 28.7, y - 5, str(round(lo + (hi - lo) * i / 8)), 10, "#3a2716", "Bold")
+    t.d.line(t.s(168, 6, 168, 82), fill="#c4281f", width=3 * SS)
     return t
 
 
@@ -449,14 +523,16 @@ TILES = {
     "poster_gold": lambda: poster(0), "poster_harbour": lambda: poster(1), "poster_licence": lambda: poster(2),
     "serial": lambda: label("serial"), "price": lambda: label("price"), "typekeys": typekeys, "robot": robot,
 }
+# Packed below the others, so that adding one moves no picture that exported models already point at.
+LATER = {"comic": comic, "cartridge": cartridge, "radio": radio, "dial_pocket": lambda: dial("pocket")}
 
 
 def main():
-    tiles = {k: f() for k, f in TILES.items()}
+    tiles = {k: f() for k, f in {**TILES, **LATER}.items()}
     atlas = {c: Image.new(m, (SIZE, SIZE), v) for c, m, v in (("A", "RGB", 0), ("N", "RGB", (128, 128, 255)), ("M", "RGBA", (0, 255, 0, 128)), ("E", "RGB", 0))}
     pad, x, y, shelf, rects = 6, 6, 6, 0, {}
-    for name, t in sorted(tiles.items(), key=lambda kv: -kv[1].h):
-        if x + t.w + pad > SIZE:
+    for name, t in sorted(tiles.items(), key=lambda kv: (kv[0] in LATER, -kv[1].h)):
+        if x + t.w + pad > SIZE or (name in LATER and t.h > shelf > 0):
             x, y, shelf = pad, y + shelf + pad * 2, 0
         assert y + t.h + pad <= SIZE, f"atlas full at {name}"
         size = (t.w, t.h)
