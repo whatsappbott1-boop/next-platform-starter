@@ -54,13 +54,17 @@ async function reminders() {
   await sh('input keyevent 4'); await wait(800)
   // A connected Playwright makes the page believe that it is always in front, so this part runs without one.
   const planned = async () => new Set((await sh('dumpsys alarm')).match(/remind\.\d/g)).size
+  await wait(8000) // the browser inside the app writes its storage to disk every five seconds
   await sh('am force-stop ' + APP); await sh(`am start -W -n ${APP}/.MainActivity`); await wait(20000)
   await sh('input keyevent 3'); await wait(5000)
   const n = await planned()
   expect(n > 0 && n <= 3, `leaving the game plans ${n} reminders`)
+  if (!n) console.log('the app said:', await sh('logcat -d -s PawnShopPreview chromium | tail -12'), '\nalarms:', await sh(`dumpsys alarm | grep -A3 ${APP} | head -40`))
   await sh(`am start -n ${APP}/.MainActivity`); await wait(5000)
   expect(await planned() === 0, 'opening the game takes the plan back')
-  await open(false); await sh('input keyevent 3'); await wait(2000)
+  await open(false)
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pse.settings')).reminders), 'the setting survives a restart')
+  await sh('input keyevent 3'); await wait(2000)
   // The planned ones are a day away, so one more that is due at once shows the rest of the way.
   await page.evaluate(() => pseShell.plan(JSON.stringify([{ id: 1, at: Math.floor(Date.now() / 1000) + 8, title: 'Reminder test', body: 'The shop is open.' }])))
   await wait(14000)
