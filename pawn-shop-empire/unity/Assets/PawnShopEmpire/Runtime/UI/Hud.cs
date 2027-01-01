@@ -60,7 +60,8 @@ namespace PawnShopEmpire.UI
 
         private VisualElement Navigation()
         {
-            bool claim = Game.DailyAvailable || Game.Missions.Exists(m => !Game.MissionClaimed(m) && Game.MissionProgress(m) >= m.Target);
+            bool claim = Game.DailyAvailable || Game.Missions.Exists(m => !Game.MissionClaimed(m) && Game.MissionProgress(m) >= m.Target)
+                || Array.Exists(Game.Event.Tiers, t => Game.EventProgress >= t.Target && !Game.EventClaimed(Array.IndexOf(Game.Event.Tiers, t)));
             bool medal = Array.Exists(Game.Cfg.Achievements, a => !Game.Ledger.Achievements.Contains(a.Id) && Game.Ledger.Stat(a.Stat) >= a.Target);
             return El.Box("nav",
                 Item("stock", "inventory", () => new StockPage(), false),

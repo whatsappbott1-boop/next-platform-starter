@@ -31,11 +31,23 @@ function run(g) { if (!g.next().done) tasks.add(g) }
 class Rig {
   shots = new Map(); frame = [0, 0, 1, 1]; frameNow = [0, 0, 1, 1]; blend = 1; portrait = null; zoomNow = 1; shot = null
   pos = new THREE.Vector3(); rot = new THREE.Quaternion(); fov = 40
+  calm = false
+  /** See CameraRig.Shelves. */
+  shelves(id, middle, halfWidth, halfHeight) {
+    const s = this.shots.get(id)
+    for (const [pose, aspect] of [[s.landscape, 2], [s.portrait, 0.47]]) {
+      const need = Math.max(halfWidth / aspect, halfHeight), away = clamp(need / 0.45, 1.9, 6.5)
+      pose.position = [middle[0] - Math.sign(middle[0]) * away, middle[1] + 0.28, middle[2]]
+      pose.look = [middle[0], middle[1] - 0.1 * need, middle[2]]
+      pose.fov = THREE.MathUtils.radToDeg(2 * Math.atan(need / away))
+    }
+    if (this.shot === s) this.aim(false)
+  }
   show(id, cut = false) {
     const s = this.shots.get(id)
     if (!s || (this.shot === s && !cut)) return
     const split = w => (this.shot?.id === w) !== (id === w)
-    cut ||= !this.shot || split('street') || split('storage')
+    cut ||= this.calm || !this.shot || split('street') || split('storage')
     this.shot = s; this.zoomNow = 1
     this.aim(cut)
     look.show(id, cut)
@@ -59,7 +71,8 @@ class Rig {
       this.pos.lerpVectors(this.fromPos, this.toPos, k); this.rot.slerpQuaternions(this.fromRot, this.toRot, k); this.fov = this.fromFov + (this.toFov - this.fromFov) * k
     }
     const far = Math.hypot(...this.frame.map((f, i) => f - this.frameNow[i]))
-    if (far > 1e-4) { const s = Math.min(1, dt * Math.max(0.4, 5 * far) / far); this.frameNow = this.frameNow.map((f, i) => f + (this.frame[i] - f) * s) }
+    if (this.calm) this.frameNow = [...this.frame]
+    else if (far > 1e-4) { const s = Math.min(1, dt * Math.max(0.4, 5 * far) / far); this.frameNow = this.frameNow.map((f, i) => f + (this.frame[i] - f) * s) }
     this.apply(w / h)
   }
   apply(aspect) {
@@ -119,7 +132,7 @@ async function product(id, lod) {
 }
 
 const shown = new Map(), boxes = []
-let counterUid = null, counterItem = null, counterProduct = null, counterTicket = 0, state = { upgrades: {}, tools: [], shown: [], stored: 0 }
+let framed = -1, counterUid = null, counterItem = null, counterTicket = 0, state = { upgrades: {}, tools: [], shown: [], stored: 0 }
 
 function refresh() {
   state = JSON.parse(bridge.State())
@@ -130,6 +143,8 @@ function refresh() {
   const wanted = state.shown.filter(d => d.uid !== counterUid), uids = new Set(wanted.map(d => d.uid))
   for (const [uid, s] of shown) if (!uids.has(uid)) { s.gone = true; stock.remove(s.root); shown.delete(uid) }
   for (const d of wanted) if (!shown.has(d.uid)) place(d.uid, products.get(d.product))
+  const cabinets = state.upgrades.cabinets ?? 0
+  if (cabinets !== framed) { framed = cabinets; shelves('display_left', -90); shelves('display_right', 90) }
   const stored = clamp(state.stored, 0, layout.storage.length)
   while (boxes.length < stored) {
     const box = props.get('storage_box').clone(true), i = boxes.length
@@ -137,6 +152,13 @@ function refresh() {
     stock.add(box); boxes.push(box)
   }
   boxes.forEach((b, i) => { b.visible = i < stored })
+}
+
+function shelves(view, yaw) {
+  const there = layout.slots.filter(s => s.level <= framed && Math.abs(s.yaw - yaw) <= 1)
+  if (!there.length) return
+  const low = Math.min(...there.map(s => s.position[2] - s.size[0] / 2)), high = Math.max(...there.map(s => s.position[2] + s.size[0] / 2))
+  rig.shelves(view, [there[0].position[0], 1.28, (low + high) / 2], (high - low) / 2 + 0.16, 0.72)
 }
 
 function place(uid, p) {
@@ -295,11 +317,17 @@ function showOnCounter(e, slide) {
   counterUid = e.uid
   const ticket = ++counterTicket, p = products.get(e.product)
   if (!e.sells) refresh()
-  product(p.id, 0).then(o => {
+  product(p.id, 0).then(model => {
     if (ticket !== counterTicket) return
-    counterItem = o; counterProduct = p
-    o.scale.setScalar(Math.min(p.shelf_scale, 0.8 / Math.max(p.size[0], p.size[1])))
-    o.quaternion.copy(euler(0, 180 - p.yaw + (p.size[1] > 0.45 ? 82 : 0)))
+    // Long things lie across; small ones come in their box or on their stand and a little larger, so that they can be made out.
+    const o = new THREE.Group(), longest = Math.max(p.size[0], p.size[1]), across = p.size[1] > 0.45, stand = across ? null : layout.stands[p.stand]
+    const { item, stand: rest } = across ? { item: { at: new THREE.Vector3(), turn: euler(0, -p.yaw), scale: p.shelf_scale } } : arrange(p, stand, [0.6, 0.6, 0.6])
+    put(model, item)
+    o.add(model)
+    if (stand) { const s = props.get(stand.prop).clone(true); put(s, rest); o.add(s) }
+    counterItem = o
+    o.scale.setScalar(across ? Math.min(1, 0.8 / longest) : clamp(0.17 / (longest * item.scale), 1, 1.8))
+    o.quaternion.copy(euler(0, 180 + (across ? 82 : 0)))
     o.visible = !inspected
     const to = point('item')
     o.position.copy(to)
@@ -349,14 +377,15 @@ function* depart(e, view, gone) {
     money.quaternion.copy(euler(0, 24))
     scene.add(money)
     const item = point('item'), theirs = point('item_customer'), mineCash = item.clone().add(V([0.26, 0, -0.1])), theirCash = theirs.clone().add(V([0.2, -0.06, 0]))
-    const goal = e.sells ? item.clone().add(V([0, 0.02, -0.3])) : theirs
+    const stays = e.sells || e.stays // a pledge that is extended stays although the customer pays
+    const goal = stays ? item.clone().add(V([0, 0.02, -0.3])) : theirs
     for (let t = 0; t < 1; t += dt / 0.55) {
       const k = smooth(t)
       money.position.lerpVectors(e.sells ? mineCash : theirCash, e.sells ? theirCash : mineCash, k)
       counterItem?.position.lerpVectors(item, goal, k)
       yield
     }
-    if (!e.sells) view.once('take')
+    if (!stays) view.once('take')
     yield* wait(0.55)
     scene.remove(money)
     drawerTarget = 0
@@ -495,6 +524,7 @@ export function order(what, data) {
     case 'orbit': drag(d); break
     case 'zoom': rig.zoom *= d; break
     case 'focus': focus(d); break
+    case 'calm': rig.calm = d; break
   }
 }
 

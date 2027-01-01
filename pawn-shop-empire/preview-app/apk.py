@@ -25,6 +25,7 @@ JARS = {
     "android.jar": f"{CENTRAL}/org/robolectric/android-all/16-robolectric-13921718-2/android-all-16-robolectric-13921718-2.jar",
 }
 ART = ROOT.parent / "unity/Assets/PawnShopEmpire/Art/AppIcon"
+REMINDERS = ROOT.parent / "unity/Assets/PawnShopEmpire/Plugins/Android/Reminders.androidlib/src/main"  # the same file as in the real game
 JAVA = Path(shutil.which("javac") or sys.exit("needs a JDK")).resolve().parents[1]  # the Android classes come without java.*
 STORED = {".jpg", ".png", ".ogg"}
 
@@ -58,10 +59,12 @@ def main():
     (work / "res/drawable-nodpi").mkdir(exist_ok=True)
     for part in ("background", "foreground"):
         shutil.copy(ART / f"adaptive_{part}.png", work / f"res/drawable-nodpi/icon_{part}.png")
+    (work / "res/drawable").mkdir(exist_ok=True)
+    shutil.copy(REMINDERS / "res/drawable/pse_bell.xml", work / "res/drawable/pse_bell.xml")
     android = TOOLS / "android.jar"
     run(TOOLS / "aapt2", "compile", "--dir", work / "res", "-o", work / "res.zip")
     run(TOOLS / "aapt2", "link", "-I", android, "--manifest", ROOT / "android/AndroidManifest.xml", "--version-code", build, "--version-name", "1.0.0-preview", "-o", work / "base.apk", work / "res.zip")
-    run("javac", "-nowarn", "--release", "8", "-cp", android, "-d", work / "classes", ROOT / "android/MainActivity.java")
+    run("javac", "-nowarn", "--release", "8", "-cp", android, "-d", work / "classes", ROOT / "android/MainActivity.java", *REMINDERS.rglob("*.java"))
     run("java", "-cp", TOOLS / "r8.jar", "com.android.tools.r8.D8", "--release", "--min-api", "26", "--lib", android, "--lib", JAVA, "--output", work, *(work / "classes").rglob("*.class"))
     with zipfile.ZipFile(work / "base.apk", "a", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         z.write(work / "classes.dex", "classes.dex")

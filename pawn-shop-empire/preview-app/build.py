@@ -22,10 +22,8 @@ body{position:fixed;inset:0}
 .pass{pointer-events:none}.pick{pointer-events:auto}
 .ve-scroll{overflow-y:auto;overflow-x:hidden;touch-action:pan-y;scrollbar-width:none}
 .ve-scroll::-webkit-scrollbar{display:none}
-.icon{background-color:var(--tint);-webkit-mask:var(--img) center/contain no-repeat;mask:var(--img) center/contain no-repeat}
+.icon,.unknown{background-color:var(--tint);-webkit-mask:var(--img) center/contain no-repeat;mask:var(--img) center/contain no-repeat}
 input.ve{outline:none;font:inherit;user-select:text;-webkit-user-select:text}
-#note{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 6px);text-align:center;font:11px Inter-Medium,sans-serif;color:#f6ecd9;opacity:0;pointer-events:none;text-shadow:0 1px 3px #000}
-.street #note{opacity:.75}
 #loading{position:fixed;inset:0;background:#0f1d19;color:#f6ecd9;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:InterDisplay-ExtraBold,sans-serif;transition:opacity .5s}
 #loading.gone{opacity:0;pointer-events:none}
 #loading b{font-size:34px;letter-spacing:2px}#loading i{font-style:normal;font-size:18px;letter-spacing:9px;color:#e3ad4c;margin:4px 0 26px 9px}

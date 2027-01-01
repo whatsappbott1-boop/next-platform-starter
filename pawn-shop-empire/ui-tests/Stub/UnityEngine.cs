@@ -129,6 +129,7 @@ namespace UnityEngine.UIElements
         public IEnumerable<VisualElement> Children() { return _children; }
         public IEnumerable<string> GetClasses() { return _classes; }
         public void Add(VisualElement e) { e.RemoveFromHierarchy(); e.parent = this; _children.Add(e); Display.Changes++; }
+        public void Insert(int i, VisualElement e) { e.RemoveFromHierarchy(); e.parent = this; _children.Insert(i, e); Display.Changes++; }
         public void RemoveAt(int i) { _children[i].parent = null; _children.RemoveAt(i); Display.Changes++; }
         public void Clear() { foreach (VisualElement c in _children) c.parent = null; _children.Clear(); Display.Changes++; }
         public void RemoveFromHierarchy() { if (parent != null) { parent._children.Remove(this); parent = null; Display.Changes++; } }

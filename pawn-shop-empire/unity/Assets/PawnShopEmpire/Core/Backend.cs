@@ -33,6 +33,13 @@ namespace PawnShopEmpire.Core
     public sealed class RedeemRequest { public string Code; public string DeviceSecret; public string Platform; }
 
     /// <summary>Typed API client: guest accounts, token refresh, and one retry after a refresh. Never throws for network failures.</summary>
+    public sealed class SignInStatus { public List<string> Available = new List<string>(); public List<string> Linked = new List<string>(); }
+    public sealed class SignInStart { public string Provider; }
+    public sealed class SignInStarted { public string Url; public string Ticket; }
+    public sealed class SignInFinish { public string Ticket; public string Code; public string DeviceSecret; public string Platform; public bool TakeOver; }
+    /// <summary>Status: linked, found (another shop belongs to this account) or restored.</summary>
+    public sealed class SignInResult { public string Status; public int Level; public int Day; public TokenResponse Tokens; }
+
     public sealed class ApiClient
     {
         private readonly IHttp _http;
@@ -116,6 +123,42 @@ namespace PawnShopEmpire.Core
             Adopt(Json.Read<TokenResponse>(r.Body));
             return true;
         }
+
+        // Sign-in with Google or Apple. The page in the browser shows a code; only with it does the ticket in here open anything.
+        private string _ticket;
+
+        public async Task<SignInStatus> SignInState()
+        {
+            HttpReply r = await Call("GET", "/v1/auth/sign-in", null);
+            return r.Ok ? Json.Read<SignInStatus>(r.Body) : null;
+        }
+
+        /// <summary>Returns the address to open in the browser, or null.</summary>
+        public async Task<string> StartSignIn(string provider)
+        {
+            HttpReply r = await Call("POST", "/v1/auth/sign-in/start", new SignInStart { Provider = provider });
+            if (!r.Ok) return null;
+            SignInStarted s = Json.Read<SignInStarted>(r.Body);
+            _ticket = s.Ticket;
+            return s.Url;
+        }
+
+        /// <summary>With takeOver this device moves to the account that was found. The caller must then restore the cloud save.</summary>
+        public async Task<SignInResult> FinishSignIn(string code, bool takeOver)
+        {
+            if (_ticket == null) return null;
+            string secret = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N");
+            HttpReply r = await Call("POST", "/v1/auth/sign-in/finish", new SignInFinish { Ticket = _ticket, Code = code, DeviceSecret = secret, Platform = _platform, TakeOver = takeOver });
+            if (!r.Ok) return null;
+            SignInResult s = Json.Read<SignInResult>(r.Body);
+            if (s.Status != "restored") return s;
+            _ticket = null;
+            _c = new Credentials { DeviceSecret = secret };
+            Adopt(s.Tokens);
+            return s;
+        }
+
+        public async Task<bool> RemoveSignIn(string provider) { return (await Call("DELETE", "/v1/auth/sign-in/" + provider, null)).Ok; }
 
         public async Task<bool> DeleteAccount()
         {

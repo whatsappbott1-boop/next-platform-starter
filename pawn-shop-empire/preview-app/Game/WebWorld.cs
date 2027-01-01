@@ -18,6 +18,7 @@ namespace PawnShopEmpire.Preview
         public void Done(int id) { if (_waiting.Remove(id, out Action a)) a(); }
         private static void Send(string what, object data = null) { Js.World(what, data == null ? "null" : Json.Write(data)); }
 
+        public bool Calm { set { Send("calm", value); } }
         public void ShowStreet() { Send("camera", "street"); }
         public void SetCamera(string id) { Send("camera", id); }
 
@@ -39,7 +40,7 @@ namespace PawnShopEmpire.Preview
 
         public void Refresh() { Send("refresh"); }
 
-        private static object Visit(Encounter e, int done) { return new { Customer = e.CustomerId, e.Uid, Product = e.Item.ProductId, Sells = e.Kind == EncounterKind.CustomerSells, Result = e.Result ?? "", Done = done }; }
+        private static object Visit(Encounter e, int done) { return new { Customer = e.CustomerId, e.Uid, Product = e.Item.ProductId, Sells = e.PlayerPays, Stays = e.WantsTime, Result = e.Result ?? "", Done = done }; }
         public void Enter(Encounter e, Action arrived) { Send("enter", Visit(e, Wait(arrived))); }
         public void Leave(Encounter e, Action gone) { Send("leave", Visit(e, Wait(gone))); }
         public void React(Encounter e, Reply reply) { Send("react", new { Kind = reply.Kind.ToString(), reply.Variant, Mood = e.Negotiation.Mood, Final = e.Negotiation.State == NegotiationState.FinalOffer }); }

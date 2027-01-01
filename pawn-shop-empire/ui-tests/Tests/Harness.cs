@@ -58,6 +58,10 @@ namespace PawnShopEmpire.UiTests
         public void ApplySettings() { }
         public void OpenUrl(string url) { }
         public string Version { get { return "1.0.0"; } }
+        public bool Demo { get; set; }
+        public bool CanRemind { get; set; }
+        public bool PhoneAllows = true; public int Asked;
+        public void AllowReminders(Action<bool> done) { Asked++; done(PhoneAllows); }
         public bool RewardedReady { get { return AdsWork; } }
         public void ShowRewarded(string placement, Action<string> earned) { earned(H.EarnReward ? Guid.NewGuid().ToString("N") : null); }
         public void ShowInterstitial(Action closed) { Interstitials++; AdPolicy.RecordInterstitial(H.Game); closed(); }
@@ -74,6 +78,18 @@ namespace PawnShopEmpire.UiTests
         public Task<List<PurchaseRecord>> PurchaseHistory() { return Task.FromResult(Net ? new List<PurchaseRecord> { new PurchaseRecord { ProductId = "value_pack", Store = "google", At = 1767225600 } } : null); }
         public Task<string> CreateTransferCode() { return Task.FromResult(Net ? "K7QM2XPD" : null); }
         public Task<bool> RedeemTransferCode(string code) { return Task.FromResult(Net); }
+        public SignInStatus SignIn = new SignInStatus { Available = { "google", "apple" } };
+        public string Found; public string OpenedPage;
+        public Task<SignInStatus> SignInState() { return Task.FromResult(Net ? SignIn : null); }
+        public Task<bool> StartSignIn(string provider) { OpenedPage = provider; return Task.FromResult(Net); }
+        public Task<SignInResult> FinishSignIn(string code, bool takeOver)
+        {
+            if (!Net || code != "GOOD22") return Task.FromResult<SignInResult>(null);
+            if (Found != null) return Task.FromResult(new SignInResult { Status = takeOver ? "restored" : "found", Day = 31, Level = 12 });
+            SignIn.Linked.Add(OpenedPage);
+            return Task.FromResult(new SignInResult { Status = "linked" });
+        }
+        public Task<bool> RemoveSignIn(string provider) { SignIn.Linked.Remove(provider); return Task.FromResult(Net); }
         public Task<bool> ExportData() { return Task.FromResult(Net); }
         public Task<bool> DeleteAccount() { return Task.FromResult(Net); }
     }

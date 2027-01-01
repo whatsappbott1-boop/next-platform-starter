@@ -33,7 +33,7 @@ namespace PawnShopEmpire.World
 
         private CustomerView _customer;
         private string _counterUid;
-        private GameObject _counterItem;
+        private GameObject _counterItem, _counterModel;
         private int _counterTicket;
 
         private Transform _stage;
@@ -84,6 +84,7 @@ namespace PawnShopEmpire.World
 
         // ---------------------------------------------------------------- views
 
+        public bool Calm { set { _rig.Calm = value; } }
         public void ShowStreet() { _rig.Show("street"); }
         public void SetCamera(string id) { _rig.Show(id); }
         public void SetFrame(float left, float top, float right, float bottom) { _rig.SetFrame(new Vector4(left, top, right, bottom)); }
@@ -111,6 +112,9 @@ namespace PawnShopEmpire.World
             foreach (string uid in gone) { Remove(_shown[uid]); _shown.Remove(uid); }
             foreach (DisplaySlot d in g.Local.Displayed) if (wanted.Contains(d.Uid) && !_shown.ContainsKey(d.Uid)) Place(d.Uid, g.Ledger.Items[d.Uid].ProductId, Level(g, "cabinets"));
 
+            int cabinets = Level(g, "cabinets");
+            if (cabinets != _framed) { _framed = cabinets; Shelves("display_left", -90f, cabinets); Shelves("display_right", 90f, cabinets); }
+
             int stored = Mathf.Clamp(g.Ledger.Items.Count - g.Local.Displayed.Count, 0, _layout.Storage.Count);
             while (_boxes.Count < stored)
             {
@@ -121,6 +125,19 @@ namespace PawnShopEmpire.World
             }
             for (int i = 0; i < _boxes.Count; i++) Show(_boxes[i], i < stored);
             _pool.Trim(90f);
+        }
+
+        private int _framed = -1;
+
+        private void Shelves(string view, float yaw, int cabinets)
+        {
+            float low = float.MaxValue, high = float.MinValue, x = 0f;
+            foreach (DisplaySpot s in _layout.Slots)
+            {
+                if (s.Level > cabinets || Mathf.Abs(s.Yaw - yaw) > 1f) continue;
+                low = Mathf.Min(low, s.Position[2] - s.Size[0] / 2f); high = Mathf.Max(high, s.Position[2] + s.Size[0] / 2f); x = s.Position[0];
+            }
+            if (high > low) _rig.Shelves(view, new Vector3(x, 1.28f, (low + high) / 2f), (high - low) / 2f + 0.16f, 0.72f);
         }
 
         private static int Level(GameSession g, string upgrade) { return g.Ledger.Upgrades.TryGetValue(upgrade, out int l) ? l : 0; }
@@ -230,7 +247,7 @@ namespace PawnShopEmpire.World
             CapsuleCollider body = view.gameObject.AddComponent<CapsuleCollider>();
             body.center = new Vector3(0f, 0.95f, 0f); body.height = 1.9f; body.radius = 0.32f;
             yield return view.Turn(facing, view.Hurry ? 0.15f : 0.35f);
-            if (e.Kind == EncounterKind.CustomerSells)
+            if (e.PlayerPays)
             {
                 view.Once("present");
                 yield return new WaitForSeconds(view.Hurry ? 0.4f : 0.75f);
@@ -258,24 +275,35 @@ namespace PawnShopEmpire.World
             ClearCounter();
             _counterUid = e.Uid;
             int ticket = ++_counterTicket;
-            if (e.Kind == EncounterKind.CustomerBuys) Refresh();
+            if (!e.PlayerPays) Refresh();
             ProductShape p = _shapes[e.Item.ProductId];
-            _pool.Get("product/" + p.Id, transform, go =>
+            var root = new GameObject("Counter item");
+            root.transform.SetParent(transform, false);
+            _counterItem = root;
+            // Long things lie across; small ones come in their box or on their stand and a little larger, so that they can be made out.
+            float longest = Mathf.Max(p.Size[0], p.Size[1]);
+            bool across = p.Size[1] > 0.45f;
+            StandSpec stand = across ? null : Stand(p);
+            Arrange.InSlot(p, stand, CounterSpace, out Placement item, out Placement rest);
+            root.transform.localRotation = Quaternion.Euler(0f, 180f + (across ? 82f : 0f), 0f);
+            root.transform.localScale = Vector3.one * (across ? Mathf.Min(1f, 0.8f / longest) : Mathf.Clamp(0.17f / (longest * item.Scale), 1f, 1.8f));
+            if (stand != null) Put(Instantiate(_prop[stand.Prop], root.transform).transform, rest);
+            if (across) item = new Placement { Position = Vector3.zero, Rotation = Quaternion.Euler(0f, -p.Yaw, 0f), Scale = p.ShelfScale };
+            Vector3 to = _layout.Point("item");
+            if (from == null) root.transform.localPosition = to;
+            else StartCoroutine(Slide(root, _layout.Point("item_customer"), to, 0.32f, ticket));
+            _pool.Get("product/" + p.Id, root.transform, go =>
             {
                 if (go == null) return;
                 if (ticket != _counterTicket) { _pool.Put(go); return; }
-                _counterItem = go;
+                _counterModel = go;
                 Colliders(go, true);
                 Pickable.Mark(go, "item:" + e.Uid);
-                float longest = Mathf.Max(p.Size[0], p.Size[1]);
-                bool across = p.Size[1] > 0.45f;
-                go.transform.localScale = Vector3.one * Mathf.Min(p.ShelfScale, 0.8f / longest);
-                go.transform.localRotation = Quaternion.Euler(0f, 180f - p.Yaw + (across ? 82f : 0f), 0f);
-                Vector3 to = _layout.Point("item");
-                if (from == null) go.transform.localPosition = to;
-                else StartCoroutine(Slide(go, _layout.Point("item_customer"), to, 0.32f, ticket));
+                Put(go.transform, item);
             });
         }
+
+        private static readonly float[] CounterSpace = { 0.6f, 0.6f, 0.6f };
 
         private IEnumerator Slide(GameObject go, Vector3 a, Vector3 b, float seconds, int ticket)
         {
@@ -292,7 +320,8 @@ namespace PawnShopEmpire.World
         {
             _counterTicket++;
             _counterUid = null;
-            if (_counterItem != null) { _pool.Put(_counterItem); _counterItem = null; }
+            if (_counterModel != null) { _pool.Put(_counterModel); _counterModel = null; }
+            if (_counterItem != null) { Destroy(_counterItem); _counterItem = null; }
         }
 
         public void React(Encounter e, Reply reply)
@@ -344,15 +373,16 @@ namespace PawnShopEmpire.World
                 GameObject money = Instantiate(_prop["cash_bundle"], transform);
                 money.transform.localRotation = Quaternion.Euler(0f, 24f, 0f);
                 Vector3 mine = _layout.Point("item") + new Vector3(0.26f, 0f, -0.1f), theirs = _layout.Point("item_customer") + new Vector3(0.2f, -0.06f, 0f);
-                bool sells = e.Kind == EncounterKind.CustomerSells;
+                // A pledge that is extended stays with the player although the customer pays.
+                bool sells = e.PlayerPays, stays = sells || e.WantsTime;
                 for (float t = 0f; t < 1f; t += Time.deltaTime / 0.55f)
                 {
                     float k = Mathf.SmoothStep(0f, 1f, t);
                     money.transform.localPosition = Vector3.Lerp(sells ? mine : theirs, sells ? theirs : mine, k);
-                    if (_counterItem != null) _counterItem.transform.localPosition = Vector3.Lerp(_layout.Point("item"), sells ? _layout.Point("item") + new Vector3(0f, 0.02f, -0.3f) : _layout.Point("item_customer"), k);
+                    if (_counterItem != null) _counterItem.transform.localPosition = Vector3.Lerp(_layout.Point("item"), stays ? _layout.Point("item") + new Vector3(0f, 0.02f, -0.3f) : _layout.Point("item_customer"), k);
                     yield return null;
                 }
-                if (!sells) view.Once("take");
+                if (!stays) view.Once("take");
                 yield return new WaitForSeconds(0.55f);
                 Destroy(money);
                 _drawerTarget = 0f;

@@ -34,6 +34,15 @@ namespace PawnShopEmpire.UI
             _ui.Hint(null, null);
         }
 
+        /// <summary>The first check that the player can really do now. Without one the lesson goes on instead of pointing at locked rows.</summary>
+        private static string OpenCheck(GameSession g, Encounter e) { return System.Array.Find(g.Cfg.Product(e.Item.ProductId).Checks, c => g.CheckBlocked(e.Uid, c) == null); }
+
+        private bool Sellable(GameSession g)
+        {
+            foreach (string uid in g.Ledger.Items.Keys) if (_flow.CanDisplay(uid)) return true;
+            return false;
+        }
+
         public void Update()
         {
             if (Local.TutorialDone || _flow.Phase == Phase.Menu || Local.TutorialStep == 0) { _ui.Hint(null, null); return; }
@@ -52,23 +61,26 @@ namespace PawnShopEmpire.UI
             if (_ui.DialogOpen) { _ui.Hint(null, null); return; }
             if (_ui.Sheet is InspectionPage)
             {
-                if (e != null && e.Inspections == 0) { key = "inspect"; target = "checks"; }
+                string open = e == null || e.Inspections > 0 ? null : OpenCheck(g, e);
+                if (open != null) { key = "inspect"; target = "check_" + open; }
                 else { key = "inspect_done"; target = "back"; }
             }
             else if (_ui.Current is StockPage || _ui.Current is ItemPage)
             {
-                if (g.Local.Displayed.Count == 0 && g.Ledger.Items.Count > 0) { key = "display"; target = "display"; }
+                if (g.Local.Displayed.Count == 0 && Sellable(g)) { key = "display"; target = "display"; }
             }
             else if (_ui.Current != null) { }
             else if (_flow.Phase == Phase.Talking)
             {
-                if (e.Kind == EncounterKind.CustomerBuys) { key = "sell"; target = "offer"; }
-                else if (e.Inspections == 0) { key = "look"; target = "inspect"; }
+                if (e.Kind == EncounterKind.CustomerReturns) { }
+                else if (e.Kind == EncounterKind.CustomerBuys) { key = e.AtTag ? null : "sell"; target = "offer"; }
+                else if (e.Inspections == 0 && OpenCheck(g, e) != null) { key = "look"; target = "inspect"; }
+                else if (e.Kind == EncounterKind.CustomerPawns) { key = "loan"; target = "offer"; }
                 else { key = "offer"; target = "offer"; }
             }
             else if (_flow.Phase == Phase.Idle)
             {
-                if (g.Ledger.Items.Count > 0 && g.Local.Displayed.Count == 0) { key = "stock"; target = "nav_stock"; }
+                if (Sellable(g) && g.Local.Displayed.Count == 0) { key = "stock"; target = "nav_stock"; }
                 else if (_flow.CanCallCustomer) { key = g.Ledger.Items.Count == 0 ? "call" : "wait_buyer"; target = "next_customer"; }
                 else if (_flow.CanEndDay && g.Local.CustomersLeft == 0) { key = "end_day"; target = "end_day"; }
             }

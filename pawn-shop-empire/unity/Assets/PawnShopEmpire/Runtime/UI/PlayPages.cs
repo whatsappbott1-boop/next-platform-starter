@@ -16,7 +16,8 @@ namespace PawnShopEmpire.UI
                     U.Button(Game.Ledger.Stat("encounters") > 0 ? L.T("menu.continue", Game.Ledger.Day) : L.T("menu.play"), "primary btn-main", Flow.EnterShop, "shop").Named("play"),
                     El.Row("menu-row",
                         U.Button(L.T("nav.settings"), "ghost grow", () => U.Open(new SettingsPage()), "settings").Named("menu_settings"),
-                        U.Button(L.T("nav.store"), "ghost grow", () => U.Open(new StorePage()), "store").Named("menu_store"))));
+                        U.Button(L.T("nav.store"), "ghost grow", () => U.Open(new StorePage()), "store").Named("menu_store")),
+                    U.Platform.Demo ? El.Text(L.T("menu.demo"), "tiny muted centre demo-note") : null));
             v.pickingMode = PickingMode.Ignore;
             foreach (VisualElement c in v.Children()) c.pickingMode = PickingMode.Ignore;
             return v;
@@ -30,15 +31,16 @@ namespace PawnShopEmpire.UI
     {
         private float _position = -1f;
         private bool _arguing;
-        private TextElement _offerText, _offerLabel;
+        private TextElement _offerText, _offerLabel, _back, _chance;
+        private string _offerKey;
 
         protected override VisualElement Build()
         {
             Encounter e = Flow.Customer;
             Negotiation n = e.Negotiation;
             CustomerConfig who = Game.Cfg.Customer(e.CustomerId);
-            bool buying = e.Kind == EncounterKind.CustomerSells;
-            if (_position < 0f) _position = buying ? 0.62f : 0.35f;
+            bool buying = e.PlayerPays, returns = e.Kind == EncounterKind.CustomerReturns, loan = e.Kind == EncounterKind.CustomerPawns;
+            if (_position < 0f) _position = loan ? 0.8f : buying ? 0.62f : 0.35f;
 
             VisualElement bubble = El.Box("bubble", El.Text(Flow.Line, "speech"));
             bubble.name = "speech";
@@ -47,7 +49,7 @@ namespace PawnShopEmpire.UI
             Game.Estimate(e.Uid, out long low, out long high);
             VisualElement person = El.Row("person",
                 El.Box("grow", El.Text(who.Name, "h3"), El.Text(L.T("personality." + who.Personality), "small muted")),
-                El.Box("meters",
+                returns ? null : El.Box("meters",
                     El.Row("meter", U.Icon("mood", "mini"), El.Bar(n.Mood / 100f, n.Mood >= 55 ? "good" : n.Mood >= 30 ? "warn" : "bad")),
                     El.Row("meter", U.Icon("patience", "mini"), El.Pips(n.Patience, Math.Max(n.MaxPatience, n.Patience)))));
 
@@ -56,9 +58,23 @@ namespace PawnShopEmpire.UI
                 El.Box("grow", El.Text(L.T("product." + e.Item.ProductId), "strong"),
                     El.Row("wrap", U.Rarity(e.Item.Rarity), El.Text(L.T("item.condition", e.Item.Condition), "small muted")),
                     El.Text(L.T("item.estimate", L.Money(low), L.Money(high)), "small accent")),
-                U.Button(L.T("deal.inspect"), "ghost btn-small", () => Flow.Inspect(e.Uid), "tool_loupe").Named("inspect"));
+                returns ? null : U.Button(L.T("deal.inspect"), "ghost btn-small", () => Flow.Inspect(e.Uid), "tool_loupe").Named("inspect"));
 
-            return El.Box("negotiation", bubble, El.Box("sheet-body", person, item, _arguing ? Defects() : Price(e, n, buying), Tactics(e, n, buying)));
+            if (returns) return El.Box("negotiation", bubble, El.Box("sheet-body", person, item, Return(e, n)));
+            return El.Box("negotiation" + (loan ? " lending" : ""), bubble, El.Box("sheet-body", person, item, _arguing ? Defects() : Price(e, n, buying), Tactics(e, n, buying)));
+        }
+
+        /// <summary>Somebody has come for their pledge. There is nothing to haggle about, only a decision.</summary>
+        private VisualElement Return(Encounter e, Negotiation n)
+        {
+            Loan loan = Game.Ledger.Loans[e.Uid];
+            return El.Box("price-area",
+                El.Row("price-row",
+                    El.Box("grow", El.Text(L.T(e.WantsTime ? "return.interest" : "return.pays"), "small muted"), El.Text(L.Money(n.CustomerPrice), "price").Named("their_price")),
+                    El.Text(L.T("return.sum", L.Money(loan.Principal), L.Money(loan.Fee)), "small muted")),
+                e.WantsTime ? U.Button(L.T("return.extend", L.Money(n.CustomerPrice), Game.Cfg.Loans.TermDays), "good btn-main", Flow.Accept, "calendar").Named("accept")
+                    : U.Button(L.T("return.hand_over", L.Money(n.CustomerPrice)), "good btn-main", Flow.Accept, "deal").Named("accept"),
+                e.WantsTime ? U.Button(L.T("return.keep"), "ghost", Flow.Decline, "up_vault").Named("keep_pledge") : null);
         }
 
         private long Amount(Negotiation n, bool buying)
@@ -70,32 +86,60 @@ namespace PawnShopEmpire.UI
 
         private VisualElement Price(Encounter e, Negotiation n, bool buying)
         {
-            bool final = n.State == NegotiationState.FinalOffer;
+            bool final = n.State == NegotiationState.FinalOffer, loan = e.Kind == EncounterKind.CustomerPawns;
             long offer = Amount(n, buying);
             _offerText = El.Text(L.Money(offer), "price");
             var slider = new PriceSlider(_position);
-            slider.Changed += v => { _position = v; Show(n, buying); };
-            Tap send = U.Button(L.T(buying ? "deal.offer" : "deal.ask", L.Money(offer)), "primary grow", () => Flow.Offer(Amount(n, buying)), "offer").Named("offer").Block(final);
+            slider.Changed += v => { _position = v; Show(e, n, buying); };
+            _offerKey = loan ? "loan.offer" : buying ? "deal.offer" : "deal.ask";
+            Tap send = U.Button(L.T(_offerKey, L.Money(offer)), "primary grow", () => Flow.Offer(Amount(n, buying)), "offer").Named("offer").Block(final);
             _offerLabel = send.Q<TextElement>(null, "btn-label");
             bool poor = buying && n.CustomerPrice > Game.Ledger.Cash;
             return El.Box("price-area",
                 El.Row("price-row",
-                    El.Box("grow", El.Text(L.T(buying ? "deal.they_want" : "deal.they_offer"), "small muted"), El.Text(L.Money(n.CustomerPrice), "price-theirs").Named("their_price")),
-                    El.Box("right", El.Text(L.T(buying ? "deal.your_offer" : "deal.your_price"), "small muted"), _offerText)),
+                    El.Box("grow", El.Text(L.T(loan ? "loan.they_want" : buying ? "deal.they_want" : "deal.they_offer"), "small muted"), El.Text(L.Money(n.CustomerPrice), "price-theirs").Named("their_price")),
+                    El.Box("right", El.Text(L.T(loan ? "loan.yours" : buying ? "deal.your_offer" : "deal.your_price"), "small muted"), _offerText)),
                 El.Row("slider-row",
-                    U.IconButton("minus", () => { slider.Set(_position - 0.04f); _position = slider.Value; Show(n, buying); }, "step"),
+                    U.IconButton("minus", () => { slider.Set(_position - 0.04f); _position = slider.Value; Show(e, n, buying); }, "step"),
                     slider,
-                    U.IconButton("plus", () => { slider.Set(_position + 0.04f); _position = slider.Value; Show(n, buying); }, "step")),
+                    U.IconButton("plus", () => { slider.Set(_position + 0.04f); _position = slider.Value; Show(e, n, buying); }, "step")),
+                loan ? Terms(e, final) : null,
                 El.Row("actions",
                     send,
-                    U.Button(L.T("deal.accept", L.Money(n.CustomerPrice)), final ? "primary grow" : "good grow", Flow.Accept, "deal").Named("accept").Block(poor)));
+                    U.Button(L.T(loan ? "loan.accept" : "deal.accept", L.Money(n.CustomerPrice)), final ? "primary grow" : "good grow", Flow.Accept, "deal").Named("accept").Block(poor)));
         }
 
-        private void Show(Negotiation n, bool buying)
+        private void Show(Encounter e, Negotiation n, bool buying)
         {
             string money = L.Money(Amount(n, buying));
             _offerText.text = money;
-            _offerLabel.text = L.T(buying ? "deal.offer" : "deal.ask", money);
+            _offerLabel.text = L.T(_offerKey, money);
+            if (e.Kind == EncounterKind.CustomerPawns) ShowTerms(e);
+        }
+
+        /// <summary>Interest to choose from, what comes back and how likely that is.</summary>
+        private VisualElement Terms(Encounter e, bool final)
+        {
+            VisualElement rates = El.Row("segment");
+            foreach (LoanRateConfig r in Game.Cfg.Loans.Rates)
+            {
+                int bp = r.Bp;
+                rates.Add(new Tap(() => { U.Platform.Play("ui_tap"); Flow.SetRate(bp); }, "segment-item rate" + (e.RateBp == bp ? " segment-on" : ""), El.Text(L.T("inspect.percent", bp / 100), "small strong")).Named("rate_" + bp).Block(final && e.RateBp != bp));
+            }
+            _back = El.Text("", "small strong");
+            _chance = El.Text("", "tiny");
+            VisualElement row = El.Row("terms", rates, El.Box("grow terms-text", _back, _chance));
+            ShowTerms(e);
+            return row;
+        }
+
+        private void ShowTerms(Encounter e)
+        {
+            long principal = Amount(e.Negotiation, true), chance = Game.ExpectedReturn(principal);
+            string word = chance >= 7000 ? "high" : chance >= 4500 ? "medium" : "low";
+            _back.text = L.T("loan.back", L.Money(principal + Math.Max(1, MathUtil.MulBp(principal, e.RateBp))), Game.Ledger.Day + Game.Cfg.Loans.TermDays);
+            _chance.text = L.T("loan.chance." + word);
+            foreach (string c in new[] { "good", "warn", "bad" }) _chance.EnableInClassList(c, c == (word == "high" ? "good" : word == "medium" ? "warn" : "bad"));
         }
 
         private VisualElement Defects()
@@ -128,7 +172,11 @@ namespace PawnShopEmpire.UI
             return new Tap(() => { U.Platform.Play("ui_tap"); action(); }, "tactic", U.Icon(icon), El.Text(L.T("tactic." + id), "tiny")).Named("tactic_" + id).Block(!on);
         }
 
-        public override void Back() { U.Confirm(L.T("deal.leave.title"), L.T("deal.leave.body"), L.T("tactic.decline"), Flow.Decline); }
+        public override void Back()
+        {
+            if (Flow.Customer.Kind == EncounterKind.CustomerReturns) return; // the two buttons are the decision
+            U.Confirm(L.T("deal.leave.title"), L.T("deal.leave.body"), L.T("tactic.decline"), Flow.Decline);
+        }
     }
 
     /// <summary>Turn the item in the hand, tap a spot to examine it, read the clues, or pay an expert.</summary>
@@ -275,12 +323,28 @@ namespace PawnShopEmpire.UI
                         Line("day.change", Signed(_d.CashChange), _d.CashChange >= 0 ? "good" : "bad"),
                         _d.Bailout ? El.Text(L.T("day.bailout"), "small muted centre") : null), El.Box("rule"), El.Box("day-column",
                         El.Text(L.T("day.trends"), "small muted"),
-                        Trends()))),
+                        Trends())),
+                        News()),
                     El.Row("actions", U.Button(L.T("day.next"), "primary grow", Flow.StartNextDay, "day").Named("next_day"))));
         }
 
         private string Signed(long v) { return (v > 0 ? "+" : v < 0 ? "-" : "") + L.Money(Math.Abs(v)); }
         private VisualElement Line(string key, string value, string cls) { return El.Row("line", El.Text(L.T(key), "grow"), El.Text(value, "strong " + cls)); }
+
+        /// <summary>What the night has changed: pledges nobody came for, who is due tomorrow, and a new order.</summary>
+        private VisualElement News()
+        {
+            VisualElement news = El.Box("news");
+            if (_d.Kept.Count > 0)
+            {
+                VisualElement row = El.Row("wrap");
+                foreach (string p in _d.Kept) row.Add(U.Product(p, "thumb"));
+                news.With(El.Box("entry", El.Text(L.T("day.kept"), "small muted"), row));
+            }
+            if (Game.Local.Returns.Count > 0) news.Add(El.Row("entry", U.Icon("up_vault", "accent"), El.Text(L.T("day.returns", Game.Local.Returns.Count), "small grow")));
+            if (_d.NewOrder != null) news.Add(El.Row("entry", U.Product(_d.NewOrder.ProductId, "thumb"), El.Text(L.T("day.order", Game.Cfg.Customer(_d.NewOrder.Customer).Name, L.T("product." + _d.NewOrder.ProductId)), "small grow")));
+            return news.childCount > 0 ? news : null;
+        }
 
         private VisualElement Trends()
         {
@@ -289,7 +353,7 @@ namespace PawnShopEmpire.UI
             {
                 int bp = Game.Trend(c) - 10000;
                 string dir = bp > 300 ? "up" : bp < -300 ? "down" : "flat";
-                row.Add(El.Box("trend", U.Icon("cat_" + c), U.Icon("arrow_" + dir, "mini " + (dir == "up" ? "good" : dir == "down" ? "bad" : "muted")), El.Text((bp >= 0 ? "+" : "-") + L.T("inspect.percent", Math.Abs(bp) / 100), "tiny")));
+                row.Add(El.Box("trend", U.Icon("cat_" + c), U.Icon("arrow_" + dir, "mini " + (dir == "up" ? "good" : dir == "down" ? "bad" : "muted")), El.Text((bp >= 100 ? "+" : bp <= -100 ? "-" : "") + L.T("inspect.percent", Math.Abs(bp) / 100), "tiny")));
             }
             return row;
         }
@@ -310,8 +374,10 @@ namespace PawnShopEmpire.UI
             {
                 VisualElement v = El.Box("result", u.Product(e.Item.ProductId, "result-image"));
                 bool bought = r.Result == "deal" && e.Kind == EncounterKind.CustomerSells;
-                bool sold = r.Result == "deal" && !bought;
-                v.With(El.Text(l.T("result." + (bought ? "bought" : sold ? "sold" : r.Result) + ".title"), "h1 centre"));
+                bool sold = r.Result == "deal" && e.Kind == EncounterKind.CustomerBuys, lent = r.Result == "deal" && e.Kind == EncounterKind.CustomerPawns;
+                bool back = r.Result == "deal" && e.Kind == EncounterKind.CustomerReturns, kept = r.Result == "kept";
+                string what = bought ? "bought" : sold ? "sold" : lent ? "lent" : back ? (e.WantsTime ? "extended" : "repaid") : r.Result;
+                v.With(El.Text(l.T("result." + what + ".title"), "h1 centre"));
                 if (bought)
                 {
                     g.Estimate(e.Uid, out long low, out long high);
@@ -319,16 +385,20 @@ namespace PawnShopEmpire.UI
                 }
                 else if (sold)
                     v.With(El.Text(l.T("result.sold.body", name, l.Money(r.Price)), "body centre"), El.Text(l.T(r.Profit >= 0 ? "result.profit" : "result.loss", l.Money(Math.Abs(r.Profit))), "price centre " + (r.Profit >= 0 ? "good" : "bad")));
-                else v.With(El.Text(l.T("result." + r.Result + ".body", name), "body centre"));
+                else if (lent && g.Ledger.Loans.TryGetValue(e.Uid, out Loan given))
+                    v.With(El.Text(l.T("result.lent.body", name, l.Money(given.Principal + given.Fee), given.DueDay), "body centre"));
+                else if (back)
+                    v.With(El.Text(l.T("result." + what + ".body", name, g.Ledger.Loans.TryGetValue(e.Uid, out Loan longer) ? longer.DueDay : g.Ledger.Day), "body centre"), El.Text(l.T("result.interest", l.Money(r.Profit)), "price centre good"));
+                else v.With(El.Text(l.T("result." + what + ".body", name), "body centre"));
                 VisualElement gains = El.Row("gains");
                 if (r.Xp > 0) gains.Add(El.Row("chip", u.Icon("arrow_up", "mini accent"), El.Text(l.T("result.xp", r.Xp), "small strong")));
                 if (r.Reputation != 0) gains.Add(El.Row("chip", u.Icon("star", "mini accent"), El.Text((r.Reputation > 0 ? "+" : "-") + l.Number(Math.Abs(r.Reputation)), "small strong " + (r.Reputation > 0 ? "good" : "bad"))));
                 v.Add(gains);
                 VisualElement actions = El.Row("actions");
-                if (bought)
+                if (bought || kept)
                 {
                     actions.Add(u.Button(l.T("result.keep"), "ghost grow", close).Named("keep"));
-                    if (g.Local.Displayed.Count < g.DisplayCapacity && !g.Knowledge(e.Uid).KnownFake)
+                    if (g.Ledger.Items.ContainsKey(e.Uid) && g.Local.Displayed.Count < g.DisplayCapacity && flow.CanDisplay(e.Uid))
                         actions.Add(u.Button(l.T("result.display"), "primary grow", () => { close(); flow.Do(g.Display(e.Uid), "item_place"); }, "cabinet").Named("display_now"));
                 }
                 else

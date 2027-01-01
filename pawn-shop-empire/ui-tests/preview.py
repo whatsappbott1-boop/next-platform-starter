@@ -84,8 +84,9 @@ if __name__ == "__main__":
         if f.name.startswith("_") or not re.search(pat, f.stem):
             continue
         body = f.read_text()
-        portrait = "_p_" in f.stem
-        body = re.sub(r"url\('file://([^']+/Icons/[^']+)'\)", lambda m: "url('" + data_uri(m[1]) + "')", body)
+        kind = re.search(r"_([pl])(\d*)_", f.stem)
+        portrait, text = kind[1] == "p", int(kind[2] or 100)
+        body = re.sub(r"url\('file://([^']+/(?:Icons|Products)/[^']+)'\)", lambda m: "url('" + data_uri(m[1]) + "')", body)
         cam = re.match(r"<!--camera:(\w*)(?: item:(\w+))?-->", body)
         bg = SHOP / f"{'counter' if cam[1] == 'negotiation' and not portrait else cam[1]}_{'portrait' if portrait else 'landscape'}.png"
         if cam[2]:
@@ -93,7 +94,9 @@ if __name__ == "__main__":
         style = f"body{{background-image:url('file://{bg}'){';background-size:' + ('78% auto' if portrait else '36% auto') + ';background-position:' + ('50% 12%' if portrait else '14% 55%') + ';background-repeat:no-repeat' if cam[2] else ''}}}" if bg.exists() else ""
         page = OUT / f"_{f.stem}.html"
         page.write_text(f"<!DOCTYPE html><meta charset=utf-8><style>{BASE}{css}{style}</style><body>{body}<script>document.body.firstElementChild.style.height='100%';{TINT}</script>")
-        w, h = (400, 867) if portrait else (867, 400)
+        # as in Ui.ShortSide
+        k = max(0 if portrait else 360, 40000 / text) / 400
+        w, h = (round(400 * k), round(867 * k)) if portrait else (round(867 * k), round(400 * k))
         jobs.append(dict(name=f.stem, page=str(page), png=str(OUT / f"{f.stem}.png"), w=w, h=h))
     (OUT / "_jobs.json").write_text(json.dumps(jobs))
     (OUT / "_shots.cjs").write_text(SHOTS)

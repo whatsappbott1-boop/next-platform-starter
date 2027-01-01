@@ -558,6 +558,17 @@ namespace PawnShopEmpire.Core
             return null;
         }
 
+        /// <summary>What cleaning or a repair adds to the value, as far as the player can know it.</summary>
+        public long RestoreGain(string uid, string what)
+        {
+            OwnedItem i = Item(uid);
+            ProductConfig p = Cfg.Product(i.ProductId);
+            List<string> known = Knowledge(uid).KnownDefects(), left = new List<string>(known);
+            left.Remove(what);
+            int condition = what == "clean" ? Math.Min(Cfg.Restore.CleanCap, i.Condition + Cfg.Restore.CleanPoints) : i.Condition;
+            return MathUtil.MulBp(Core.Ledger.ItemValue(Cfg, p, condition, i.Rarity, left) - Core.Ledger.ItemValue(Cfg, p, i.Condition, i.Rarity, known), Trend(p.Category));
+        }
+
         public string Scrap(string uid)
         {
             if (Current != null && !Current.Finished && Current.Uid == uid) return "in_negotiation";

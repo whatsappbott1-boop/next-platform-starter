@@ -54,6 +54,7 @@ namespace PawnShopEmpire
         private float _nextSync, _slowTick;
         private bool _syncing, _saveSoon;
         private Vector2Int _screen;
+        private int _textSize;
         private Rect _safe;
         private long _pausedAt;
 
@@ -94,6 +95,7 @@ namespace PawnShopEmpire
             _flow.Start();
             _game.Analytics.Log("session_start", "day", _game.Ledger.Day, "level", _game.Ledger.Level, "language", _loc.Language);
             _nextSync = Time.unscaledTime + 1.5f;
+            Notifications.Clear();
         }
 
         private static ulong Seed() { return BitConverter.ToUInt64(Guid.NewGuid().ToByteArray(), 0); }
@@ -165,13 +167,13 @@ namespace PawnShopEmpire
         /// <summary>No customer in the shop and no page open, so the session may be replaced.</summary>
         private bool Quiet { get { return _game.Current == null && _ui.Current == null && !_ui.DialogOpen && (_flow.Phase == Phase.Idle || _flow.Phase == Phase.Menu); } }
 
-        /// <summary>One interface unit is 1/400 of a phone's short side (1/600 on tablets), so buttons keep their size on every screen.</summary>
+        /// <summary>Buttons keep their physical size on every screen; the unit is worked out in <see cref="Ui.ShortSide"/>.</summary>
         private void FitScreen()
         {
             _screen = new Vector2Int(Screen.width, Screen.height);
             _safe = Screen.safeArea;
             float w = Mathf.Max(1, Screen.width), h = Mathf.Max(1, Screen.height), min = Mathf.Min(w, h);
-            float scale = min / (Mathf.Max(w, h) / min < 1.6f ? 600f : 400f);
+            float scale = min / Ui.ShortSide(w, h, _player.TextSize);
             _document.panelSettings.scaleMode = PanelScaleMode.ConstantPixelSize;
             _document.panelSettings.scale = scale;
             _ui.Resize(w / scale, h / scale, _safe.xMin / scale, (h - _safe.yMax) / scale, (w - _safe.xMax) / scale, _safe.yMin / scale);
@@ -185,6 +187,7 @@ namespace PawnShopEmpire
                 _pausedAt = _clock.UnixNow;
                 _game.Analytics.Log("session_end", "seconds", (long)Time.realtimeSinceStartup);
                 Write();
+                if (_player.Reminders) Notifications.Plan(ReminderPlan.For(_game, _loc, (int)TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow).TotalSeconds));
                 if (!_syncing) Sync();
                 return;
             }
@@ -194,6 +197,7 @@ namespace PawnShopEmpire
                 _game.Analytics.Log("session_start", "day", _game.Ledger.Day, "level", _game.Ledger.Level, "language", _loc.Language);
             }
             _pausedAt = 0;
+            Notifications.Clear();
             _nextSync = Time.unscaledTime + 1f;
         }
 
@@ -287,6 +291,8 @@ namespace PawnShopEmpire
         {
             PlayerPrefs.SetString(SettingsKey, Json.Write(_player));
             PlayerPrefs.Save();
+            _world.Calm = _player.Calm;
+            if (_textSize != _player.TextSize) { _textSize = _player.TextSize; _screen = default; } // fitted again with the next frame
             _audio.Configure(_player.Music, _player.Sound);
             _quality.Apply(_player.Quality, _player.HighFrameRate, _camera, _effects);
             _game.Analytics.Enabled = _player.PrivacyAnswered && _player.Analytics;
@@ -308,6 +314,9 @@ namespace PawnShopEmpire
         }
 
         string IPlatform.Version { get { return Application.version; } }
+        bool IPlatform.Demo { get { return false; } }
+        bool IPlatform.CanRemind { get { return Notifications.Supported; } }
+        void IPlatform.AllowReminders(Action<bool> done) { Notifications.Ask(done); }
 
         // ---------------------------------------------------------------- IPlatform: ads and store
 
@@ -371,13 +380,44 @@ namespace PawnShopEmpire
             try
             {
                 if (!await _api.RedeemTransferCode(code)) return false;
-                PlayerPrefs.SetInt(RestoreKey, 1);
-                PlayerPrefs.Save();
-                for (int i = 0; i < 3; i++) if (await RestoreCloud()) return true;
-                return true; // the account has moved; the save follows as soon as the server answers
+                await Moved();
+                return true;
             }
             finally { _syncing = false; }
         }
+
+        /// <summary>This phone has changed to another account: its save follows now, or as soon as the server answers.</summary>
+        private async Task Moved()
+        {
+            PlayerPrefs.SetInt(RestoreKey, 1);
+            PlayerPrefs.Save();
+            for (int i = 0; i < 3; i++) if (await RestoreCloud()) return;
+        }
+
+        Task<SignInStatus> IPlatform.SignInState() { return _api.SignInState(); }
+
+        async Task<bool> IPlatform.StartSignIn(string provider)
+        {
+            string url = await _api.StartSignIn(provider);
+            if (url == null || !url.StartsWith("https://", StringComparison.Ordinal)) return false;
+            Application.OpenURL(url);
+            return true;
+        }
+
+        async Task<SignInResult> IPlatform.FinishSignIn(string code, bool takeOver)
+        {
+            if (_syncing) return null;
+            _syncing = true;
+            try
+            {
+                SignInResult r = await _api.FinishSignIn(code, takeOver);
+                if (r != null && r.Status == "restored") await Moved();
+                return r;
+            }
+            finally { _syncing = false; }
+        }
+
+        Task<bool> IPlatform.RemoveSignIn(string provider) { return _api.RemoveSignIn(provider); }
 
         async Task<bool> IPlatform.ExportData()
         {

@@ -17,14 +17,36 @@ namespace PawnShopEmpire.UI
             if (_filter == "storage") uids.RemoveAll(u => Game.IsDisplayed(u));
             uids.Reverse();
 
-            VisualElement strip = El.Row("strip", Tab("all", Game.Ledger.Items.Count, Game.StorageCapacity), Tab("display", Game.Local.Displayed.Count, Game.DisplayCapacity), Tab("storage", Game.Ledger.Items.Count - Game.Local.Displayed.Count, -1));
+            if (_filter == "vault") uids.Clear();
+
+            VisualElement strip = El.Row("strip tabs", Tab("all", Game.Ledger.Items.Count, Game.StorageCapacity), Tab("display", Game.Local.Displayed.Count, Game.DisplayCapacity), Tab("storage", Game.Ledger.Items.Count - Game.Local.Displayed.Count, -1), Tab("vault", Game.Ledger.Loans.Count, Game.VaultCapacity));
+            if (_filter == "vault") return U.Frame(L.T("nav.stock"), "inventory", this, strip, Pledges());
             VisualElement grid = El.Box("grid");
             foreach (string uid in uids) grid.Add(Card(uid));
             if (uids.Count == 0) grid.Add(El.Box("empty", U.Icon("inventory", "big-icon muted"), El.Text(L.T("stock.empty"), "body muted centre")));
 
-            bool canFill = Game.Local.Displayed.Count < Game.DisplayCapacity && uids.Exists(u => !Game.IsDisplayed(u) && !Game.Knowledge(u).KnownFake);
+            bool canFill = Game.Local.Displayed.Count < Game.DisplayCapacity && uids.Exists(Flow.CanDisplay);
             Tap fill = canFill ? U.Button(L.T("stock.fill"), "primary", () => Flow.FillDisplay(), "cabinet").Named("display") : null;
             return U.Frame(L.T("nav.stock"), "inventory", this, strip, fill, grid);
+        }
+
+        private VisualElement Pledges()
+        {
+            VisualElement list = El.Box("list two");
+            var uids = new List<string>(Game.Ledger.Loans.Keys);
+            uids.Sort((a, b) => Game.Ledger.Loans[a].DueDay.CompareTo(Game.Ledger.Loans[b].DueDay));
+            foreach (string uid in uids)
+            {
+                Loan loan = Game.Ledger.Loans[uid];
+                CustomerConfig who = Game.Cfg.Customer(loan.Customer);
+                bool today = Game.Local.Returns.Exists(r => r.Uid == uid);
+                list.Add(El.Row("entry pledge", U.Product(loan.Item.ProductId, "thumb"),
+                    El.Box("grow", El.Text(L.T("product." + loan.Item.ProductId), "strong"), El.Text(L.T(today ? "stock.pledge_today" : "stock.pledge", who == null ? "-" : who.Name, loan.DueDay), "small " + (today ? "accent" : "muted")),
+                        El.Text(L.T("stock.pledge_sum", L.Money(loan.Principal), L.Money(loan.Fee)), "small muted")),
+                    El.Text(L.Money(loan.Principal + loan.Fee), "strong good")));
+            }
+            if (uids.Count == 0) return El.Box("empty", U.Icon("up_vault", "big-icon muted"), El.Text(L.T("stock.vault_empty"), "body muted centre"));
+            return list;
         }
 
         private Tap Tab(string id, int n, int cap)
@@ -38,10 +60,12 @@ namespace PawnShopEmpire.UI
             OwnedItem i = Game.Item(uid);
             ItemKnowledge k = Game.Knowledge(uid);
             Game.Estimate(uid, out long low, out long high);
-            VisualElement tag = k.KnownFake ? U.Icon("warning", "corner bad") : Game.IsDisplayed(uid) ? U.Icon("cabinet", "corner accent") : null;
+            VisualElement tag = k.KnownFake ? U.Icon("warning", "corner bad") : Game.AtBench(uid) ? U.Icon("up_bench", "corner accent") : Game.Tag(uid) > 0 ? U.Icon("tag", "corner accent") : Game.IsDisplayed(uid) ? U.Icon("cabinet", "corner accent") : null;
+            int rank = Array.IndexOf(Ledger.RarityOrder, i.Rarity);
             return new Tap(() => { U.Platform.Play("item_pick"); U.Open(new ItemPage(uid)); }, "card rarity-edge-" + i.Rarity,
                 U.Product(i.ProductId, "card-image"), tag,
                 El.Text(L.T("product." + i.ProductId), "small strong centre"),
+                rank > 0 ? El.Pips(rank + 1, Ledger.RarityOrder.Length, "card-rank") : null, // rarity without relying on colour
                 El.Text(k.KnownFake ? L.T("item.fake") : L.T("inspect.range", L.MoneyShort(low), L.MoneyShort(high)), "tiny centre " + (k.KnownFake ? "bad" : "accent")));
         }
     }
@@ -71,15 +95,70 @@ namespace PawnShopEmpire.UI
 
             Tap place = shown
                 ? U.Button(L.T("item.undisplay"), "ghost grow", () => { if (Flow.Do(Game.Undisplay(_uid), "item_pick")) Refresh(); }, "warehouse").Named("undisplay")
-                : U.Button(L.T("item.display"), "primary grow", () => { if (Flow.Do(Game.Display(_uid), "item_place")) U.Close(); }, "cabinet").Named("display").Block(k.KnownFake);
+                : U.Button(L.T("item.display"), "primary grow", () => { if (Flow.Do(Game.Display(_uid), "item_place")) U.Close(); }, "cabinet").Named("display").Block(!Flow.CanDisplay(_uid));
             long scrap = Ledger.ScrapValue(Game.Cfg, i);
             return U.Frame(L.T("product." + i.ProductId), "tag", this, null,
                 El.Box("item-page",
                     El.Box("item-hero", U.Product(i.ProductId, "hero"), El.Row("wrap", U.Rarity(i.Rarity), El.Row("chip", U.Icon("cat_" + p.Category, "mini"), El.Text(L.T("category." + p.Category), "small strong")))),
                     El.Box("item-side", facts,
+                        shown ? PriceTag(low, high) : null,
+                        k.KnownFake ? null : Workshop(i, k),
                         El.Row("actions", U.Button(L.T("deal.inspect"), "ghost grow", () => Flow.Inspect(_uid), "tool_loupe").Named("inspect"), place),
                         El.Row("actions", U.Button(L.T(i.Authentic || !k.KnownFake ? "item.scrap" : "item.scrap_fake", L.Money(scrap)), "danger grow", () =>
                             U.Confirm(L.T("item.scrap.title"), L.T("item.scrap.body", L.T("product." + i.ProductId), L.Money(scrap)), L.T("item.scrap.yes"), () => { U.Close(); Flow.Do(Game.Scrap(_uid), "coins"); }, true), "trash").Named("scrap")))));
+        }
+
+        private static readonly string[] TagNames = { "open", "quick", "fair", "high" };
+        private static readonly int[] TagShare = { 0, 9000, 11200, 13000 };
+
+        /// <summary>The player's own asking price, as a share of the estimate. Without one the buyers make an offer.</summary>
+        private VisualElement PriceTag(long low, long high)
+        {
+            long middle = Math.Max(1, (low + high) / 2), tag = Game.Tag(_uid), share = tag * MathUtil.Bp / middle;
+            int near = tag == 0 ? 0 : share <= 9700 ? 1 : share <= 12000 ? 2 : 3;
+            VisualElement choices = El.Row("segment");
+            for (int n = 0; n < TagNames.Length; n++)
+            {
+                long price = n == 0 ? 0 : MathUtil.NicePrice(MathUtil.MulBp(middle, TagShare[n]));
+                choices.Add(new Tap(() => SetTag(price), "segment-item grow" + (n == near ? " segment-on" : ""), El.Text(L.T("item.tag." + TagNames[n]), "small strong centre")).Named("tag_" + TagNames[n]));
+            }
+            long step = Math.Max(1, middle / 20);
+            VisualElement amount = tag == 0 ? null : El.Row("tag-row",
+                U.IconButton("minus", () => SetTag(Math.Max(MathUtil.MulBp(middle, Game.Cfg.Tags.MinBp), tag - step)), "step").Named("tag_minus"),
+                El.Text(L.Money(tag), "price grow centre").Named("tag_price"),
+                U.IconButton("plus", () => SetTag(Math.Min(MathUtil.MulBp(middle, Game.Cfg.Tags.MaxBp), tag + step)), "step").Named("tag_plus"));
+            return El.Box("facts tag-box", El.Row("line", U.Icon("tag", "mini accent"), El.Text(L.T("item.tag"), "strong grow")), choices, amount, El.Text(L.T("item.tag.hint." + TagNames[near]), "small muted tag-hint"));
+        }
+
+        private void SetTag(long price) { Flow.Do(Game.SetTag(_uid, price <= 0 ? 0 : Math.Max(1, MathUtil.NicePrice(price))), "ui_tap"); }
+
+        /// <summary>Cleaning and repairs. Everything takes until the next shop day.</summary>
+        private VisualElement Workshop(OwnedItem i, ItemKnowledge k)
+        {
+            if (Game.AtBench(_uid)) return El.Row("entry bench-busy", U.Icon("up_bench", "accent"), El.Text(L.T("item.at_bench"), "strong grow"));
+            VisualElement list = El.Box("workshop");
+            string error = Ledger.Restoration(Game.Cfg, Game.Ledger, i, "clean", out long cost, out _);
+            int cap = Math.Min(Game.Cfg.Restore.CleanCap, i.Condition + Game.Cfg.Restore.CleanPoints);
+            if (error == null) list.Add(Job("clean", "clean", L.T("item.clean"), L.T("item.clean_text", i.Condition, cap, L.Money(Game.RestoreGain(_uid, "clean"))), cost, null));
+            foreach (string d in k.KnownDefects())
+            {
+                error = Ledger.Restoration(Game.Cfg, Game.Ledger, i, d, out cost, out _);
+                string blocked = error == "not_repairable" ? L.T("item.no_repair") : error == "bench_too_low" ? L.T("item.needs_bench", Game.Cfg.Defects[d].RepairBench) : null;
+                list.Add(Job(d, "repair", L.T("item.repair", L.T("defect." + d)), blocked ?? L.T("item.repair_text", L.Money(Game.RestoreGain(_uid, d))), cost, blocked));
+            }
+            if (list.childCount == 0) return null;
+            int busy = Ledger.AtBench(Game.Ledger);
+            return El.Box("", El.Text(L.T("item.workshop_use", busy, Game.BenchSlots), "section"), list);
+        }
+
+        private VisualElement Job(string what, string icon, string title, string text, long cost, string blocked)
+        {
+            return El.Row("entry", U.Icon(icon, blocked == null ? "accent" : "muted"), El.Box("grow", El.Text(title, "strong"), El.Text(text, "small muted")),
+                blocked != null ? null : U.Button(L.Money(cost), "primary btn-small", () =>
+                {
+                    string name = L.T("product." + Game.Item(_uid).ProductId);
+                    if (Flow.Do(Game.RestoreItem(_uid, what), "upgrade")) U.Toast(L.T("item.restored", name), "toast-good");
+                }).Named("restore_" + what).Block(Game.Ledger.Cash < cost || Ledger.AtBench(Game.Ledger) >= Game.BenchSlots));
         }
 
         private VisualElement Fact(string key, string value, string cls) { return El.Row("line", El.Text(L.T(key), "grow muted"), El.Text(value, "strong " + cls)); }
@@ -98,7 +177,9 @@ namespace PawnShopEmpire.UI
                 int lvl = s.UpgradeLevel(u.Id);
                 bool max = lvl >= u.Costs.Length;
                 bool locked = !max && s.Level < u.MinLevels[lvl];
-                string effect = max ? L.T("upgrade." + u.Id + ".effect", u.Values[lvl]) : L.T("upgrade." + u.Id + ".effect", u.Values[lvl] + " > " + u.Values[lvl + 1]);
+                int[] slots = Game.Cfg.Restore.Slots;
+                string effect = max ? L.T("upgrade." + u.Id + ".effect", u.Values[lvl], slots[Math.Min(lvl, slots.Length - 1)])
+                    : L.T("upgrade." + u.Id + ".effect", u.Values[lvl] + " > " + u.Values[lvl + 1], slots[Math.Min(lvl, slots.Length - 1)] + " > " + slots[Math.Min(lvl + 1, slots.Length - 1)]);
                 list.Add(Entry("up_" + u.Id, L.T("upgrade." + u.Id), effect, El.Pips(lvl, u.Costs.Length),
                     max ? Done(L.T("upgrade.max")) : locked ? Locked(u.MinLevels[lvl]) :
                     U.Button(L.MoneyShort(u.Costs[lvl]), "primary btn-small", () => { if (Flow.Do(Game.BuyUpgrade(up.Id), "upgrade")) U.Toast(L.T("upgrade.done", L.T("upgrade." + up.Id)), "toast-good"); }).Named("buy_" + u.Id).Block(s.Cash < u.Costs[lvl])));
@@ -112,7 +193,20 @@ namespace PawnShopEmpire.UI
                     owned ? Done(L.T("upgrade.owned")) : s.Level < t.MinLevel ? Locked(t.MinLevel) :
                     U.Button(L.MoneyShort(t.Cost), "primary btn-small", () => { if (Flow.Do(Game.BuyTool(tool.Id), "upgrade")) U.Toast(L.T("upgrade.done", L.T("tool." + tool.Id)), "toast-good"); }).Named("buy_" + t.Id).Block(s.Cash < t.Cost)));
             }
-            return U.Frame(L.T("nav.upgrades"), "upgrade", this, null, El.Text(L.T("upgrade.shop"), "section"), list, El.Text(L.T("upgrade.tools"), "section"), tools);
+            return U.Frame(L.T("nav.upgrades"), "upgrade", this, null, El.Text(L.T("upgrade.shop"), "section"), list, El.Text(L.T("upgrade.tools"), "section"), tools, El.Text(L.T("upgrade.town"), "section"), Town(s));
+        }
+
+        /// <summary>The goal after the last level: a new start in a bigger town, with a clear list of what stays behind.</summary>
+        private VisualElement Town(LedgerState s)
+        {
+            BranchConfig b = Game.Cfg.Branch;
+            string here = L.T("town.yours", L.T("town." + s.Branch));
+            if (s.Branch >= b.Max) return Entry("town", here, L.T("town.last"), El.Pips(s.Branch, b.Max), Done(L.T("upgrade.max")));
+            string next = L.T("town." + (s.Branch + 1));
+            long cash = MathUtil.MulBp(Game.Cfg.Start.Cash, MathUtil.Bp + (long)b.CashBp * (s.Branch + 1));
+            return Entry("town", L.T("town.next", next), L.T("town.text", b.XpBp / 100) + "\n" + here, El.Pips(s.Branch, b.Max),
+                s.Level < b.MinLevel ? Locked(b.MinLevel) : U.Button(L.T("town.open"), "primary btn-small", () =>
+                    U.Confirm(L.T("town.confirm", next), L.T("town.confirm_text", L.Money(cash), b.Gems), L.T("town.open"), Flow.OpenBranch, true)).Named("open_town"));
         }
 
         private VisualElement Entry(string icon, string title, string text, VisualElement extra, VisualElement side)
@@ -161,15 +255,55 @@ namespace PawnShopEmpire.UI
                 El.Box("entry-icon", U.Icon("profit")),
                 El.Box("grow", El.Text(L.T("missions.boost"), "strong"), El.Text(boosted ? L.T("missions.boost_on", (s.BoostUntil - Game.Now + 59) / 60) : L.T("missions.boost_text", (Game.Cfg.Xp.BoostBp - 10000) / 100, Game.Cfg.Xp.BoostMinutes), "small muted")),
                 U.Button(L.T("ads.watch"), "ad btn-small", () => Flow.Watch("xp_boost"), "ad").Named("xp_boost").Block(boosted || !Flow.CanWatch("xp_boost")));
-            return U.Frame(L.T("nav.missions"), "missions", this, null, El.Text(L.T("missions.daily"), "section"), week, claim, El.Text(L.T("missions.today"), "section"), list, boost);
+            return U.Frame(L.T("nav.missions"), "missions", this, null,
+                El.Text(L.T("missions.daily"), "section"), week, claim,
+                El.Text(L.T("event.title"), "section"), Weekly(s),
+                Game.Local.Orders.Count > 0 ? El.Text(L.T("orders.title"), "section") : null, Orders(),
+                El.Text(L.T("missions.today"), "section"), list, U.Platform.Demo ? null : boost);
+        }
+
+        private VisualElement Weekly(LedgerState s)
+        {
+            EventConfig e = Game.Event;
+            long have = Game.EventProgress, left = Math.Max(0, Game.EventSecondsLeft);
+            string icon = e.Category != null ? "cat_" + e.Category : e.Stat == "loans" ? "up_vault" : "up_bench";
+            VisualElement steps = El.Row("event-steps");
+            for (int i = 0; i < e.Tiers.Length; i++)
+            {
+                int tier = i;
+                EventTierConfig t = e.Tiers[i];
+                bool claimed = Game.EventClaimed(i), ready = have >= t.Target;
+                steps.Add(El.Box("event-step" + (ready ? " event-ready" : ""),
+                    El.Text(L.T("event.step", Math.Min(have, t.Target), t.Target), "small strong centre"), El.Bar(have / (float)t.Target, "accent-bar event-bar"),
+                    U.Cash("+" + L.MoneyShort(Ledger.LevelCash(Game.Cfg, s, t.Cash)), "small-money"), U.Gems("+" + L.Number(t.Gems), "small-money"),
+                    claimed ? El.Row("chip chip-good event-done", U.Icon("check", "mini")) : U.Button(L.T("missions.claim"), "primary btn-small event-claim", () => Flow.Do(Game.ClaimEvent(tier), "reward")).Named("claim_event_" + i).Block(!ready)));
+            }
+            return El.Box("entry event", El.Row("", El.Box("entry-icon", U.Icon(icon)),
+                El.Box("grow", El.Text(L.T("event." + e.Id), "strong"), El.Text(L.T("event." + e.Id + ".text"), "small muted")),
+                El.Text(left >= 172800 ? L.T("event.ends", left / 86400) : L.T("event.ends_hours", Math.Max(1, left / 3600)), "tiny accent event-left")), steps);
+        }
+
+        private VisualElement Orders()
+        {
+            if (Game.Local.Orders.Count == 0) return null;
+            VisualElement list = El.Box("list two");
+            foreach (WantedOrder o in Game.Local.Orders)
+                list.Add(El.Row("entry", U.Product(o.ProductId, "thumb"),
+                    El.Box("grow", El.Text(L.T("product." + o.ProductId), "strong"), El.Text(L.T("orders.text", Game.Cfg.Customer(o.Customer).Name, Game.Cfg.Orders.BonusBp / 100, o.DueDay), "small muted")),
+                    Game.InStock(o.ProductId) != null ? El.Row("chip chip-good", U.Icon("check", "mini"), El.Text(L.T("orders.have"), "small strong")) : null));
+            return list;
         }
     }
 
     public sealed class AchievementsPage : Page
     {
+        private bool _collection;
+
         protected override VisualElement Build()
         {
             LedgerState s = Game.Ledger;
+            VisualElement tabs = El.Row("strip tabs", Tab("goals", L.T("achievements.goals"), false), Tab("collection", L.T("achievements.collection", s.Collection.Count, Game.Cfg.Products.Length), true));
+            if (_collection) return U.Frame(L.T("nav.achievements"), "achievements", this, tabs, El.Text(L.T("collection.text"), "small muted"), Collection(s));
             long[] t = Game.Cfg.Xp.Thresholds;
             bool max = s.Level >= Game.Cfg.MaxLevel;
             VisualElement strip = El.Row("strip level-strip",
@@ -191,7 +325,27 @@ namespace PawnShopEmpire.UI
                     El.Box("grow", El.Text(L.T("achievement." + a.Id), "strong"), El.Text(L.T("achievement." + a.Id + ".text", L.Number(a.Target)), "small muted"), claimed ? null : El.Row("progress", El.Bar(have / (float)a.Target, "accent-bar"), El.Text(L.T("missions.progress", L.Number(have), L.Number(a.Target)), "tiny"))),
                     side));
             }
-            return U.Frame(L.T("nav.achievements"), "achievements", this, strip, list);
+            return U.Frame(L.T("nav.achievements"), "achievements", this, El.Box("", tabs, strip), list);
+        }
+
+        private Tap Tab(string id, string label, bool collection)
+        {
+            return new Tap(() => { U.Platform.Play("ui_tap"); _collection = collection; View.Q<ScrollView>().scrollOffset = UnityEngine.Vector2.zero; Refresh(); }, "tab" + (_collection == collection ? " tab-on" : ""), El.Text(label, "small strong")).Named("tab_" + id);
+        }
+
+        /// <summary>Goods that were never in the shop are shown as dark shapes: something to look forward to.</summary>
+        private VisualElement Collection(LedgerState s)
+        {
+            VisualElement grid = El.Box("grid");
+            foreach (ProductConfig p in Game.Cfg.Products)
+            {
+                bool known = s.Collection.TryGetValue(p.Id, out int rank);
+                string rarity = Ledger.RarityOrder[rank];
+                grid.Add(El.Box("card" + (known ? " rarity-edge-" + rarity : " card-unknown"), U.Product(p.Id, "card-image" + (known ? "" : " unknown")),
+                    El.Text(known ? L.T("product." + p.Id) : p.MinLevel > s.Level ? L.T("upgrade.level", p.MinLevel) : L.T("collection.unknown"), "small centre " + (known ? "strong" : "muted")),
+                    known ? El.Text(L.T("rarity." + rarity), "tiny centre accent") : null));
+            }
+            return grid;
         }
 
         private static string IconFor(string stat)
@@ -205,6 +359,10 @@ namespace PawnShopEmpire.UI
                 case "inspections": return "tool_loupe";
                 case "bought_rare": case "bought_legendary": return "gem";
                 case "days": return "calendar";
+                case "loans": case "interest": return "up_vault";
+                case "restored": return "repair";
+                case "collected": return "collection";
+                case "branches": return "town";
                 default: return "upgrade";
             }
         }
@@ -222,7 +380,7 @@ namespace PawnShopEmpire.UI
                 bool owned = p.Entitlement != null ? s.Has(p.Entitlement) : p.Once && s.Purchases.Contains(p.Id);
                 if (owned && p.Entitlement == null) continue;
                 VisualElement contents = El.Row("wrap centre-row", p.Cash > 0 ? U.Cash(L.Money(p.Cash), "small-money") : null, p.Gems > 0 ? U.Gems(L.Number(p.Gems), "small-money") : null);
-                Tap buy = U.Button(owned ? L.T("upgrade.owned") : U.Platform.Price(p.Id) ?? L.T("store.loading"), owned ? "good" : "primary", () => Buy(pack), owned ? "check" : null).Named("buy_" + p.Id).Block(owned || !U.Platform.StoreReady);
+                Tap buy = U.Button(owned ? L.T("upgrade.owned") : U.Platform.Price(p.Id) ?? L.T("store.closed"), owned ? "good" : "primary", () => Buy(pack), owned ? "check" : null).Named("buy_" + p.Id).Block(owned || !U.Platform.StoreReady);
                 packs.Add(El.Box("pack" + (p.Id == "ultimate_pack" ? " pack-best" : ""),
                     p.Entitlement != null ? U.Icon("ad", "pack-image accent") : U.Picture("UI/Art/" + p.Id, "pack-image"),
                     El.Text(L.T("iap." + p.Id), "strong centre"), El.Text(L.T("iap." + p.Id + ".text"), "tiny muted centre"), contents, El.Gap(), buy));
@@ -238,11 +396,11 @@ namespace PawnShopEmpire.UI
             VisualElement ad = El.Row("entry", U.Picture("UI/Art/gem", "coin-big"), El.Box("grow", El.Text(L.T("store.free_gems", free.Gems), "strong"), El.Text(L.T("store.free_left", Math.Max(0, Game.AdsLeft("gems"))), "small muted")),
                 U.Button(L.T("ads.watch"), "ad btn-small", () => Flow.Watch("gems"), "ad").Named("ad_gems").Block(!Flow.CanWatch("gems")));
             return U.Frame(L.T("nav.store"), "store", this, null,
-                U.Platform.StoreReady ? null : El.Text(L.T("store.offline"), "body muted centre"),
+                U.Platform.StoreReady ? null : El.Text(L.T(U.Platform.Demo ? "store.demo" : "store.offline"), "body muted centre"),
                 El.Text(L.T("store.packs"), "section"), packs,
-                El.Text(L.T("store.free"), "section"), ad,
+                U.Platform.Demo ? null : El.Text(L.T("store.free"), "section"), U.Platform.Demo ? null : ad,
                 El.Text(L.T("store.exchange"), "section"), exchange,
-                El.Row("actions",
+                U.Platform.Demo ? null : El.Row("actions",
                     U.Button(L.T("store.restore"), "ghost grow", () => U.Platform.Restore(ok => U.Toast(L.T(ok ? "store.restored" : "store.restore_failed"), ok ? "toast-good" : "toast-bad")), "restore").Named("restore"),
                     U.Button(L.T("store.history"), "ghost grow", () => U.Open(new HistoryPage()), "receipt").Named("history")),
                 El.Text(L.T("store.note"), "tiny muted centre"));
@@ -320,22 +478,36 @@ namespace PawnShopEmpire.UI
                 string v = q;
                 quality.Add(new Tap(() => { U.Platform.Play("ui_tap"); s.Quality = v; U.Platform.ApplySettings(); Refresh(); }, "segment-item" + (s.Quality == v ? " segment-on" : ""), El.Text(L.T("settings.quality." + v), "small strong")).Named("quality_" + v));
             }
+            VisualElement sizes = El.Row("segment");
+            foreach (int size in new[] { 100, 112, 125 })
+            {
+                int v = size;
+                sizes.Add(new Tap(() => { U.Platform.Play("ui_tap"); s.TextSize = v; U.Platform.ApplySettings(); Refresh(); }, "segment-item" + (s.TextSize == v ? " segment-on" : ""), El.Text(L.T("settings.text_size." + v), "small strong")).Named("text_" + v));
+            }
+            bool demo = U.Platform.Demo;
             string cloud = !U.Platform.Online ? L.T("settings.cloud_offline", U.Platform.PendingOperations) : L.T("settings.cloud_ok");
             return U.Frame(L.T("nav.settings"), "settings", this, null,
                 El.Text(L.T("settings.game"), "section"),
-                El.Row("entry", U.Icon("globe", "accent"), El.Text(L.T("settings.language"), "strong grow"), languages),
+                El.Row("entry choice", U.Icon("globe", "accent"), El.Text(L.T("settings.language"), "strong grow"), languages),
                 Toggle("music", "music", s.Music, v => s.Music = v), Toggle("sound", "sound", s.Sound, v => s.Sound = v), Toggle("vibration", "vibrate", s.Vibration, v => s.Vibration = v),
-                El.Row("entry", U.Icon("star_line", "accent"), El.Text(L.T("settings.quality"), "strong grow"), quality),
+                El.Row("entry choice", U.Icon("star_line", "accent"), El.Text(L.T("settings.quality"), "strong grow"), quality),
                 Toggle("frame_rate", "rotate", s.HighFrameRate, v => s.HighFrameRate = v),
+                U.Platform.CanRemind ? new Tap(() => { U.Platform.Play("ui_tap"); Flow.SetReminders(!s.Reminders); }, "row entry", U.Icon("bell", "accent"), El.Box("grow", El.Text(L.T("settings.reminders"), "strong"), El.Text(L.T("settings.reminders_text"), "small muted")), El.Box("switch" + (s.Reminders ? " switch-on" : ""), El.Box("switch-knob"))).Named("toggle_reminders") : null,
+                El.Text(L.T("settings.access"), "section"),
+                El.Row("entry choice", U.Icon("text_size", "accent"), El.Text(L.T("settings.text_size"), "strong grow"), sizes),
+                Toggle("calm", "motion", s.Calm, v => { s.Calm = v; U.ApplySettings(); }),
                 El.Text(L.T("settings.account"), "section"),
-                El.Row("entry", U.Icon(U.Platform.Online ? "cloud" : "cloud_off", "accent"), El.Box("grow", El.Text(L.T("settings.cloud"), "strong"), El.Text(cloud, "small muted"))),
-                Link("transfer", "transfer", () => U.Open(new TransferPage())),
-                Link("history", "receipt", () => U.Open(new HistoryPage())),
-                Link("privacy", "shield", () => U.Open(new PrivacyPage(false))),
+                demo ? null : Link("sign_in", "shield", () => U.Open(new SignInPage())),
+                demo ? null : El.Row("entry", U.Icon(U.Platform.Online ? "cloud" : "cloud_off", "accent"), El.Box("grow", El.Text(L.T("settings.cloud"), "strong"), El.Text(cloud, "small muted"))),
+                demo ? null : Link("transfer", "transfer", () => U.Open(new TransferPage())),
+                demo ? null : Link("history", "receipt", () => U.Open(new HistoryPage())),
+                demo ? Link("restart", "trash", () => U.Confirm(L.T("settings.restart"), L.T("settings.restart_text"), L.T("settings.restart_yes"), Restart, true)) : Link("privacy", "shield", () => U.Open(new PrivacyPage(false))),
                 Game.Local.TutorialDone ? null : Link("skip_tutorial", "next", () => { Flow.Tutorial.Skip(); Refresh(); }),
                 Flow.Phase == Phase.Idle ? Link("main_menu", "shop", () => { U.Close(); Flow.ShowMenu(); }) : null,
                 El.Text(L.T("settings.version", U.Platform.Version, U.Platform.PlayerId ?? "-"), "tiny muted centre"));
         }
+
+        private async void Restart() { await U.Platform.DeleteAccount(); U.Close(); }
 
         private VisualElement Toggle(string id, string icon, bool on, Action<bool> set)
         {
@@ -393,6 +565,101 @@ namespace PawnShopEmpire.UI
 
         private static async Task<T> Try<T>(Task<T> task) { try { return await task; } catch (Exception) { return default; } }
         public override void Back() { U.Open(new SettingsPage()); }
+    }
+
+    /// <summary>
+    /// Ties the shop to a Google or Apple account. The sign-in itself happens in the browser; the page there shows a code that is typed in
+    /// here, so that a link sent by somebody else can never open this shop.
+    /// </summary>
+    public sealed class SignInPage : Page
+    {
+        private SignInStatus _status;
+        private string _provider, _typed = "";
+        private bool _asked, _busy, _failed;
+
+        protected override VisualElement Build()
+        {
+            if (!_asked) { _asked = true; Load(); }
+            return U.Frame(L.T("settings.sign_in"), "shield", this, null, El.Text(L.T("sign_in.text"), "body muted"), _provider != null ? Code() : Providers());
+        }
+
+        private VisualElement Providers()
+        {
+            if (_failed) return El.Text(L.T("error.offline"), "body centre");
+            if (_status == null) return El.Text(L.T("store.loading"), "body muted centre");
+            VisualElement v = El.Box("sign-in");
+            foreach (string name in _status.Linked)
+            {
+                string p = name;
+                v.Add(El.Row("entry", U.Icon("check", "good"), El.Text(L.T("sign_in.linked." + p), "strong grow"),
+                    U.Button(L.T("sign_in.remove"), "ghost btn-small", () => U.Confirm(L.T("sign_in.remove"), L.T("sign_in.remove_text"), L.T("sign_in.remove"), () => Remove(p), true)).Named("unlink_" + p).Block(_busy)));
+            }
+            foreach (string name in _status.Available)
+            {
+                string p = name;
+                if (!_status.Linked.Contains(p)) v.Add(U.Button(L.T("sign_in.with." + p), "ghost btn-main", () => Open(p), "person").Named("sign_in_" + p).Block(_busy));
+            }
+            if (v.childCount == 0) v.Add(El.Text(L.T("sign_in.none"), "body centre"));
+            return v;
+        }
+
+        private VisualElement Code()
+        {
+            var input = new TextField { maxLength = 8, value = _typed }.Cls("code-input").Named("sign_in_code");
+            input.RegisterValueChangedCallback(e => _typed = e.newValue);
+            return El.Box("sign-in", El.Text(L.T("sign_in.code"), "section"), El.Text(L.T("sign_in.code_text"), "body muted"), input,
+                U.Button(L.T("sign_in.confirm"), "primary", () => Finish(false), "check").Named("sign_in_confirm").Block(_busy),
+                U.Button(L.T("sign_in.again"), "ghost", () => Open(_provider), "globe").Named("sign_in_again").Block(_busy));
+        }
+
+        private async void Load()
+        {
+            SignInStatus s = null;
+            try { s = await U.Platform.SignInState(); } catch (Exception) { }
+            _status = s; _failed = s == null;
+            if (U.Current == this) Refresh();
+        }
+
+        private async void Open(string provider)
+        {
+            _busy = true; Refresh();
+            bool ok = false;
+            try { ok = await U.Platform.StartSignIn(provider); } catch (Exception) { }
+            _busy = false;
+            if (ok) { _provider = provider; _typed = ""; } else U.Error("offline");
+            if (U.Current == this) Refresh();
+        }
+
+        private async void Finish(bool takeOver)
+        {
+            string code = _typed.Trim().ToUpperInvariant();
+            if (code.Length < 6) { U.Error("bad_code"); return; }
+            _busy = true; Refresh();
+            SignInResult r = null;
+            try { r = await U.Platform.FinishSignIn(code, takeOver); } catch (Exception) { }
+            _busy = false;
+            if (r == null) { U.Error("bad_code"); if (U.Current == this) Refresh(); return; }
+            switch (r.Status)
+            {
+                case "linked": _provider = null; _status = null; Load(); U.Message(L.T("sign_in.done"), L.T("sign_in.done_text")); break;
+                case "found": U.Confirm(L.T("sign_in.found"), L.T("sign_in.found_text", r.Day, r.Level), L.T("sign_in.load"), () => Finish(true), true); break;
+                default: U.Close(); U.Message(L.T("transfer.done"), L.T("transfer.done_text")); return;
+            }
+            if (U.Current == this) Refresh();
+        }
+
+        private async void Remove(string provider)
+        {
+            _busy = true; Refresh();
+            bool ok = false;
+            try { ok = await U.Platform.RemoveSignIn(provider); } catch (Exception) { }
+            _busy = false; _status = null;
+            if (!ok) U.Error("offline");
+            Load();
+            if (U.Current == this) Refresh();
+        }
+
+        public override void Back() { if (_provider != null) { _provider = null; Refresh(); } else U.Open(new SettingsPage()); }
     }
 
     /// <summary>First-run privacy choice and, later, the place to change it, export data or delete the account.</summary>

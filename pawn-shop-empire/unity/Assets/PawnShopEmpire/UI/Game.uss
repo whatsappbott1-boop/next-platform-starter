@@ -61,6 +61,8 @@
 /* ---- buttons */
 .tap { transition-property: scale, opacity; transition-duration: 0.09s; }
 .tap:active { scale: 0.96; }
+.calm .tap { transition-duration: 0s; }
+.calm .tap:active { scale: 1; }
 .btn { min-height: 46px; border-radius: 12px; padding: 6px 14px 8px 14px; flex-direction: row; align-items: center; justify-content: center; border-bottom-width: 3px; flex-shrink: 0; }
 .btn-label { -unity-font-definition: url("Fonts/Inter-Bold.otf"); font-size: 14px; -unity-text-align: middle-center; flex-shrink: 1; }
 .btn-icon { width: 20px; height: 20px; margin-right: 8px; }
@@ -181,6 +183,12 @@
 .slider-fill { height: 8px; border-radius: 4px; background-color: var(--brass); }
 .slider-knob { position: absolute; top: 9px; width: 26px; height: 26px; margin-left: -13px; border-radius: 13px; background-color: var(--cream); border-width: 4px; border-color: var(--brass); }
 .price-area .actions { margin-top: 2px; }
+.terms { margin-top: 2px; margin-bottom: 2px; flex-shrink: 0; }
+.terms .rate { min-width: 52px; }
+.rate .text { -unity-text-align: middle-center; }
+.terms-text { margin-left: 11px; }
+.landscape .lending .item-card { padding-top: 5px; padding-bottom: 5px; }
+.landscape .lending .item-card .thumb { width: 46px; height: 46px; }
 .tactics { margin-top: 10px; margin-left: -3px; margin-right: -3px; flex-shrink: 0; }
 .tactic { flex-grow: 1; flex-basis: 0; margin-left: 3px; margin-right: 3px; height: 50px; align-items: center; justify-content: center; background-color: var(--raised); border-radius: 12px; }
 .tactic .tiny { margin-top: 2px; -unity-text-align: upper-center; }
@@ -211,6 +219,8 @@
 .tablet .body-scroll { padding-left: 30px; padding-right: 24px; }
 .strip { padding: 4px 0 8px 6px; flex-shrink: 0; }
 .tab { min-height: 42px; justify-content: center; padding: 4px 14px; border-radius: 11px; background-color: var(--panel); margin-right: 7px; }
+.tabs { flex-wrap: wrap; }
+.portrait .tabs .tab { padding: 4px 10px; margin-right: 5px; }
 .tab-on { background-color: var(--brass); }
 .tab-on .text { color: #2b1c04; }
 .list { flex-shrink: 0; }
@@ -233,6 +243,9 @@
 .landscape .card { width: 14.6%; }
 .tablet .card { width: 18%; }
 .card-image { width: 72px; height: 72px; margin-bottom: 5px; }
+.card-rank { margin-bottom: 4px; height: 8px; }
+.card-rank .pip { width: 6px; height: 6px; }
+.unknown { -unity-background-image-tint-color: #3c5f54; }
 .corner { position: absolute; right: 6px; top: 6px; width: 18px; height: 18px; }
 .rarity-edge-uncommon { border-color: #3a9a64; }
 .rarity-edge-rare { border-color: #3f8bd0; }
@@ -245,6 +258,24 @@
 .hero { width: 200px; height: 200px; margin-bottom: 8px; }
 .facts { background-color: var(--panel); border-radius: 14px; padding: 6px 14px; }
 .line { min-height: 32px; flex-shrink: 0; }
+.tag-box { margin-top: 10px; padding-bottom: 10px; }
+.tag-row { margin-top: 6px; }
+.tag-hint { margin-top: 6px; }
+.item-side .workshop { flex-shrink: 0; }
+.item-side .bench-busy { margin-top: 10px; }
+.event-steps { align-items: stretch; margin-top: 9px; margin-left: -4px; margin-right: -4px; }
+.event-step { flex-grow: 1; flex-basis: 0; background-color: var(--raised); border-radius: 11px; padding: 8px; margin: 0 4px; }
+.event-ready { background-color: #1d4634; }
+.event-bar { flex-grow: 0; margin-bottom: 4px; }
+.event-step .event-claim { margin-left: 0; margin-top: 7px; padding-left: 4px; padding-right: 4px; }
+.event-step .event-done { margin-left: 0; margin-top: 7px; min-height: 42px; justify-content: center; }
+.event-done .icon { margin-right: 0; }
+.event-left { align-self: flex-start; margin-left: 8px; }
+.event .entry-icon { align-self: flex-start; }
+.landscape .event { width: 100%; }
+.news .entry { background-color: var(--raised); margin-top: 8px; margin-bottom: 0; min-height: 44px; }
+.news .thumb { width: 40px; height: 40px; }
+.demo-note { margin-top: 9px; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9); }
 .landscape .item-page { flex-direction: row; }
 .landscape .item-hero { width: 280px; margin-right: 14px; margin-bottom: 0; justify-content: center; }
 .landscape .item-side { flex-grow: 1; flex-basis: 0; }
@@ -321,12 +352,39 @@
 .toast { align-self: center; background-color: var(--raised); border-radius: 13px; padding: 10px 16px; margin-top: 8px; max-width: 340px; border-left-width: 4px; border-color: var(--brass); }
 .toast-good { border-color: var(--green); }
 .toast-bad { border-color: var(--red); }
-#toasts { padding-top: 54px; }
-.landscape.sheet-open #toasts { padding-right: 384px; }
+.toasts { padding-top: 54px; }
+.sheet-open .toasts { padding-top: 0; }
+.inspecting .toasts { padding-left: 58px; }
+.landscape.sheet-open .toasts { padding-right: 384px; }
 .hint { position: absolute; left: 14px; right: 14px; background-color: #fff3c4; border-radius: 14px; padding: 10px 14px; }
 .hint .text { color: #2b1c04; }
 .hint .icon { -unity-background-image-tint-color: #8a5b10; margin-right: 10px; }
 .portrait .hint { bottom: 176px; }
-.portrait .hint-sheet { bottom: auto; top: 150px; }
 .landscape .hint { left: 96px; right: auto; bottom: 16px; width: 330px; }
-.landscape .hint-sheet { left: 14px; }
+.landscape.sheet-open .hint { left: 14px; }
+.root .sheet-body .hint-inside { position: relative; left: 0; right: 0; bottom: 0; width: auto; padding: 7px 12px; margin-bottom: 9px; flex-shrink: 0; }
+.hint-inside .body { font-size: 13px; }
+
+/* ---- larger text: fewer units across (narrow) or down (low) */
+.narrow .header-icon { width: 0; margin-right: 0; }
+.narrow .header .h1 { font-size: 17px; }
+.narrow .header .pill { padding: 0 7px 0 5px; margin-left: 4px; }
+.narrow .header .pill .strong { font-size: 12px; }
+.narrow .header .coin { width: 15px; height: 15px; margin-right: 3px; }
+.narrow .choice { flex-wrap: wrap; }
+.narrow .choice > .grow { flex-basis: auto; }
+.narrow .choice > .segment { width: 100%; margin-top: 7px; justify-content: space-around; }
+.narrow .tactic .tiny { font-size: 10px; }
+.narrow .event-step { padding: 6px 4px; }
+.narrow .event-step .coin { width: 13px; height: 13px; margin-right: 3px; }
+.narrow .event-step .strong { font-size: 12px; }
+.narrow .event-step .small-money { margin-right: 0; }
+.narrow .btn { padding-left: 9px; padding-right: 9px; }
+.narrow .terms-text { margin-left: 8px; }
+.low .lending .person { height: 30px; margin-bottom: 4px; }
+.low .lending .person .small { display: none; }
+.low .lending .meter { height: 15px; }
+.low .lending .item-card { padding-top: 1px; padding-bottom: 1px; margin-bottom: 3px; }
+.low .lending .slider-row { height: 40px; }
+.low .lending .tactics { margin-top: 5px; }
+.low .lending .tactic { height: 44px; }

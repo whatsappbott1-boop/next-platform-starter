@@ -938,7 +938,8 @@ def cam(at, look, fov, p_at=None, p_look=None, p_fov=None):
 
 CAMS = {
     "counter": cam((38, 292, 176), (-14, -40, 112), 46, (14, 316, 182), (0, -30, 104), 62),
-    "negotiation": cam((26, 236, 166), (0, 24, 140), 27),
+    # Head and counter item both have to fit: from 2 degrees above the camera to 21 below.
+    "negotiation": cam((26, 260, 166), (0, 24, 126.5), 28),
     "inspection": cam((0, 214, 152), (0, 92, 142), 31),
     "display_left": cam((120, -62, 158), (-400, -62, 118), 44, (270, -62, 165), (-400, -62, 112), 63),
     "display_right": cam((-150, -20, 158), (400, -20, 112), 44, (-230, -20, 165), (400, -12, 108), 58),

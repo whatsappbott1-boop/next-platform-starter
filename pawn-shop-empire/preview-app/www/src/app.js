@@ -4,7 +4,7 @@ import * as sound from './sound.js'
 
 const panel = document.getElementById('panel'), canvas = document.getElementById('view'), loading = document.getElementById('loading')
 const nodes = new Map()
-let scale = 1, game, rootId = 0, worldId = 0
+let scale = 1, text = 100, game, rootId = 0, worldId = 0
 
 // ---------------------------------------------------------------- elements
 
@@ -47,7 +47,12 @@ const page = {
   scroll: id => nodes.get(id)?.scrollTop ?? 0,
   scrollTo: (id, y) => { const e = nodes.get(id); if (e) e.scrollTop = y },
   store: (key, value) => { try { localStorage.setItem('pse.' + key, value) } catch (e) { console.error(e) } },
-  buzz: () => navigator.vibrate?.(12)
+  buzz: () => navigator.vibrate?.(12),
+  textSize: percent => { if (percent !== text) { text = percent; if (game) fit() } },
+  // The Android shell plans the notifications; a browser has none of this.
+  canRemind: () => !!window.pseShell,
+  askRemind: () => { if (window.pseShell) pseShell.ask(); else setTimeout(() => game.MayRemind(false)) },
+  remind: plan => window.pseShell?.plan(plan)
 }
 
 // ---------------------------------------------------------------- touch
@@ -76,8 +81,8 @@ addEventListener('contextmenu', e => e.preventDefault())
 // ---------------------------------------------------------------- screen
 
 function fit() {
-  const w = innerWidth, h = innerHeight, min = Math.min(w, h)
-  scale = min / (Math.max(w, h) / min < 1.6 ? 600 : 400)
+  const w = innerWidth, h = innerHeight
+  scale = Math.min(w, h) / game.ShortSide(w, h, text)
   panel.style.width = w / scale + 'px'; panel.style.height = h / scale + 'px'; panel.style.transform = `scale(${scale})`
   const s = getComputedStyle(document.documentElement), inset = k => (parseFloat(s.getPropertyValue('padding-' + k)) || 0) / scale
   game.Resize(w / scale, h / scale, inset('left'), inset('top'), inset('right'), inset('bottom'))
@@ -86,9 +91,11 @@ function fit() {
 
 /** The Android back button. False when nothing was open. */
 window.pseBack = () => game ? game.Back() : false
+/** The answer to the question whether the phone may show notifications. */
+window.pseMayRemind = allowed => game?.MayRemind(allowed)
 
 async function start() {
-  const bar = loading.querySelector('span'), text = async p => (await fetch('assets/' + p)).text()
+  const bar = loading.querySelector('span'), read = async p => (await fetch('assets/' + p)).text()
   let shop = 0, code = 0
   const show = () => { bar.style.width = (shop * 0.7 + code * 0.3) * 100 + '%' }
   const runtime = (async () => {
@@ -99,14 +106,15 @@ async function start() {
     api.setModuleImports('world', { order: world.order, quality: world.quality, hotspot: world.hotspot, pick: world.pick })
     return (await api.getAssemblyExports(api.getConfig().mainAssemblyName)).PawnShopEmpire.Preview.Host
   })()
-  const [host, , economy, en, de, tr] = await Promise.all([runtime, world.start(canvas, v => { shop = v; show() }, n => { sound.play(n) }), text('data/economy.json'), text('text/en.json'), text('text/de.json'), text('text/tr.json')])
+  const [host, , economy, en, de, tr] = await Promise.all([runtime, world.start(canvas, v => { shop = v; show() }, n => { sound.play(n) }), read('data/economy.json'), read('text/en.json'), read('text/de.json'), read('text/tr.json')])
   world.connect(host)
   game = host
   const language = (navigator.language || 'en').slice(0, 2)
   host.Start(economy, en, de, tr, language, localStorage.getItem('pse.settings') ?? '', localStorage.getItem('pse.save') ?? '', new URL('assets/', location.href).href)
+  host.Resume()
   fit()
   addEventListener('resize', fit)
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { host.Pause(); sound.pause() } else sound.unlock() })
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { host.Pause(); sound.pause() } else { host.Resume(); sound.unlock() } })
   let last = performance.now()
   const loop = now => {
     requestAnimationFrame(loop)
@@ -116,7 +124,6 @@ async function start() {
     host.Frame(now / 1000)
     world.frame(now, innerWidth, innerHeight)
     sound.tick(dt)
-    document.body.classList.toggle('street', world.info().view === 'street')
   }
   requestAnimationFrame(loop)
   loading.classList.add('gone')

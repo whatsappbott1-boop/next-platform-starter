@@ -19,6 +19,22 @@ hud.next_customer|Next customer ({0} left)|Nächste Kundschaft ({0})|Sıradaki m
 hud.arriving|Someone is coming in…|Jemand kommt herein …|Biri içeri giriyor…
 hud.end_day|Close for the day|Feierabend machen|Günü kapat
 hud.extra_customer|One more customer|Noch eine Kundschaft|Bir müşteri daha
+menu.demo|Test version · no ads, no purchases, no cloud save|Testversion · keine Werbung, keine Käufe, kein Cloud-Spielstand|Test sürümü · reklam, satın alma ve bulut kaydı yok
+town.0|Old Market|Alter Markt|Eski Çarşı
+town.1|Harbour Street|Hafenstraße|Liman Caddesi
+town.2|Station Square|Bahnhofsplatz|İstasyon Meydanı
+town.3|Riverside|Flussufer|Nehir Kıyısı
+town.4|University Quarter|Universitätsviertel|Üniversite Mahallesi
+town.5|Grand Boulevard|Prachtallee|Büyük Bulvar
+town.yours|Your shop: {0}|Dein Laden: {0}|Dükkânın: {0}
+town.next|Open a shop: {0}|Neuer Laden: {0}|Yeni dükkân: {0}
+town.text|Start again in a bigger town. Every new town brings more customers and {0}% more experience.|Fang in einer größeren Stadt neu an. Jede neue Stadt bringt mehr Kundschaft und {0} % mehr Erfahrung.|Daha büyük bir şehirde yeniden başla. Her yeni şehir daha çok müşteri ve %{0} fazla tecrübe getirir.
+town.last|You have a shop in every town. What an empire!|Du hast in jeder Stadt einen Laden. Ein echtes Imperium!|Her şehirde dükkânın var. Tam bir imparatorluk!
+town.open|Move on|Weiterziehen|Taşın
+town.confirm|Open the shop in {0}?|Laden eröffnen: {0}?|{0} dükkânı açılsın mı?
+town.confirm_text|You start there at level 1 with {0} and get {1} gems. Cash, stock, pledges and shop upgrades stay behind. Gems, tools, reputation, collection, awards and everything you bought stay with you.|Du startest dort auf Stufe 1 mit {0} und bekommst {1} Edelsteine. Bargeld, Ware, Pfänder und Ausbauten bleiben zurück. Edelsteine, Werkzeuge, Ruf, Sammlung, Erfolge und alle Käufe behältst du.|Orada 1. seviyeden {0} ile başlarsın ve {1} mücevher alırsın. Nakit, ürünler, rehinler ve dükkân geliştirmeleri geride kalır. Mücevherler, aletler, itibar, koleksiyon, başarılar ve satın aldıkların seninle gelir.
+town.welcome|Welcome to {0}!|Willkommen: {0}!|{0} seni bekliyor!
+town.welcome_text|New street, new faces. They have already heard of you here.|Neue Straße, neue Gesichter. Man hat hier schon von dir gehört.|Yeni sokak, yeni yüzler. Adını burada da duymuşlar.
 camera.counter|Counter|Tresen|Tezgâh
 camera.display_left|Left cabinets|Linke Vitrinen|Sol vitrinler
 camera.display_right|Right cabinets|Rechte Vitrinen|Sağ vitrinler
@@ -139,12 +155,36 @@ item.scrap_fake|Scrap for {0}|Verschrotten für {0}|Hurdaya ver {0}
 item.scrap.title|Let it go?|Weggeben?|Elden çıkarılsın mı?
 item.scrap.body|The dealer takes the {0} for {1}. This cannot be undone.|Der Händler nimmt „{0}“ für {1}. Das lässt sich nicht rückgängig machen.|Toptancı {0} için {1} veriyor. Bu işlem geri alınamaz.
 item.scrap.yes|Sell it|Verkaufen|Sat
+item.tag|Price tag|Preisschild|Fiyat etiketi
+item.tag.open|Offers|Angebote|Teklife açık
+item.tag.quick|Quick|Schnell|Hızlı
+item.tag.fair|Fair|Fair|Dengeli
+item.tag.high|High|Hoch|Yüksek
+item.tag.hint.open|Buyers make you an offer.|Die Kundschaft macht dir ein Angebot.|Alıcılar sana teklif verir.
+item.tag.hint.quick|A bargain brings people in and sells fast.|Ein Schnäppchen lockt Leute an und ist schnell weg.|Uygun fiyat müşteri çeker ve çabuk satılır.
+item.tag.hint.fair|Many pay this at once, others haggle.|Viele zahlen das sofort, andere handeln.|Çoğu hemen öder, bazıları pazarlık eder.
+item.tag.hint.high|Few will pay this. Some do not even ask.|Das zahlen nur wenige. Manche fragen gar nicht erst.|Bunu az kişi öder. Bazıları hiç sormaz bile.
+item.workshop|Workbench|Werkbank|Çalışma tezgâhı
+item.workshop_use|Workbench · {0}/{1} in use|Werkbank · {0}/{1} belegt|Çalışma tezgâhı · {0}/{1} dolu
+item.at_bench|On the workbench until tomorrow|Bis morgen auf der Werkbank|Yarına kadar çalışma tezgâhında
+item.clean|Clean and polish|Reinigen und polieren|Temizle ve parlat
+item.clean_text|Condition {0}% > {1}% · worth about +{2}|Zustand {0} % > {1} % · Wert etwa +{2}|Durum %{0} > %{1} · değeri yaklaşık +{2}
+item.repair|Repair: {0}|Reparieren: {0}|Onar: {0}
+item.repair_text|Worth about +{0}|Wert etwa +{0}|Değeri yaklaşık +{0}
+item.no_repair|This flaw cannot be repaired|Dieser Mangel lässt sich nicht beheben|Bu kusur onarılamaz
+item.needs_bench|Needs workbench level {0}|Braucht Werkbank Stufe {0}|Tezgâh seviyesi {0} gerekli
+item.restored|The {0} is on the workbench. It will be ready tomorrow.|Auf der Werkbank: {0}. Morgen ist es fertig.|{0} çalışma tezgâhında. Yarın hazır olur.
 stock.all|All|Alle|Tümü
 stock.display|Displayed|Vitrine|Vitrinde
 stock.storage|Storage|Lager|Depoda
 stock.of|{0}/{1}|{0}/{1}|{0}/{1}
 stock.empty|Nothing here yet. Buy something from your next customer.|Noch nichts da. Kaufe der nächsten Kundschaft etwas ab.|Burada henüz bir şey yok. Sıradaki müşteriden bir şey al.
 stock.fill|Fill the cabinets|Vitrinen auffüllen|Vitrinleri doldur
+stock.vault|Pledges|Pfänder|Rehinler
+stock.vault_empty|No pledges yet. Some customers want a loan instead of selling.|Noch keine Pfänder. Manche Leute wollen lieber einen Kredit als verkaufen.|Henüz rehin yok. Bazı müşteriler satmak yerine borç ister.
+stock.pledge|{0} · due on day {1}|{0} · fällig an Tag {1}|{0} · {1}. gün geri gelecek
+stock.pledge_today|{0} · due today|{0} · heute fällig|{0} · bugün gelecek
+stock.pledge_sum|Loan {0} + interest {1}|Kredit {0} + Zinsen {1}|Borç {0} + faiz {1}
 deal.inspect|Inspect|Prüfen|İncele
 deal.they_want|They want|Forderung|İstediği
 deal.they_offer|They offer|Angebot|Teklifi
@@ -165,6 +205,23 @@ tactic.defect|Flaw|Mangel|Kusur
 tactic.praise|Praise|Loben|Öv
 tactic.fake|Fake?|Fälschung?|Sahte?
 tactic.decline|Decline|Ablehnen|Reddet
+loan.they_want|They need|Gewünscht|İstediği borç
+loan.yours|Your loan|Dein Kredit|Vereceğin borç
+loan.offer|Lend {0}|{0} leihen|{0} borç ver
+loan.accept|Lend all {0}|Ganze {0} leihen|{0} isteğini ver
+loan.rate|{0}% interest|{0} % Zinsen|%{0} faiz
+loan.back|{0} back on day {1}|{0} zurück an Tag {1}|{1}. gün {0} geri
+loan.chance.high|Will surely come back|Kommt sicher wieder|Mutlaka geri gelir
+loan.chance.medium|May not come back|Kommt vielleicht nicht wieder|Geri gelmeyebilir
+loan.chance.low|Will hardly come back|Kommt kaum wieder|Büyük ihtimalle gelmez
+loan.explain.title|A pawn loan|Ein Pfandkredit|Rehinli borç
+loan.explain.body|This customer does not want to sell. You lend money, keep the item in your vault and get your money back with interest in {0} days. If nobody comes, the item is yours. Lend less than it is worth!|Diese Person will nicht verkaufen. Du leihst Geld, behältst das Stück im Tresor und bekommst dein Geld in {0} Tagen mit Zinsen zurück. Kommt niemand, gehört es dir. Leihe weniger, als es wert ist!|Bu müşteri satmak istemiyor. Borç verirsin, ürün kasanda kalır ve paranı {0} gün sonra faiziyle geri alırsın. Kimse gelmezse ürün senin olur. Değerinden az borç ver!
+return.sum|Loan {0} + interest {1}|Kredit {0} + Zinsen {1}|Borç {0} + faiz {1}
+return.pays|Pays back|Zahlt zurück|Ödediği
+return.interest|Pays the interest|Zahlt die Zinsen|Faizi ödüyor
+return.hand_over|Hand it over · +{0}|Aushändigen · +{0}|Ürünü ver · +{0}
+return.extend|Take {0}, wait {1} more days|{0} nehmen, {1} Tage warten|{0} al, {1} gün daha bekle
+return.keep|Refuse and keep the item|Ablehnen und Stück behalten|Reddet, ürün bende kalsın
 inspect.estimate|Your estimate|Deine Schätzung|Tahminin
 inspect.appraised|Expert value|Expertenwert|Uzman değeri
 inspect.range|{0} – {1}|{0} – {1}|{0} – {1}
@@ -204,6 +261,15 @@ result.fake_exposed.title|You nearly sold a fake|Beinahe eine Fälschung verkauf
 result.fake_exposed.body|The buyer noticed that the {0} is a fake. You paid compensation and lost the item.|Die Kundschaft hat gemerkt, dass „{0}“ gefälscht ist. Du hast Entschädigung gezahlt und das Stück verloren.|Alıcı ürünün sahte olduğunu fark etti: {0}. Tazminat ödedin ve ürünü kaybettin.
 result.declined|You said no politely.|Du hast höflich abgelehnt.|Kibarca reddettin.
 result.voided|Your account was updated, so this deal was cancelled.|Dein Konto wurde aktualisiert, das Geschäft wurde abgebrochen.|Hesabın güncellendi, bu yüzden anlaşma iptal edildi.
+result.lent.title|Loan agreed|Kredit vereinbart|Borç verildi
+result.lent.body|{0} is in your vault. {1} should come back on day {2}.|Im Tresor: {0}. {1} sollten an Tag {2} zurückkommen.|{0} kasanda. {2}. gün {1} geri gelmeli.
+result.repaid.title|Loan repaid|Kredit zurückgezahlt|Borç ödendi
+result.repaid.body|The owner has the {0} back.|Zurück beim Besitzer: {0}.|Sahibi ürününü geri aldı: {0}.
+result.interest|+{0} interest|+{0} Zinsen|+{0} faiz
+result.extended.title|A few more days|Noch ein paar Tage|Birkaç gün daha
+result.extended.body|{0} stays in your vault until day {1}.|Bleibt bis Tag {1} im Tresor: {0}.|{0}, {1}. güne kadar kasanda kalıyor.
+result.kept.title|It is yours now|Jetzt gehört es dir|Artık senin
+result.kept.body|You refused more time. {0} now belongs to your shop.|Du hast keinen Aufschub gegeben. {0} gehört jetzt deinem Laden.|Ek süre vermedin. {0} artık dükkânının malı.
 day.open|Day {0}. The shop is open!|Tag {0}. Der Laden ist offen!|{0}. gün. Dükkân açık!
 day.title|End of day {0}|Ende von Tag {0}|{0}. günün sonu
 day.deals|Deals|Geschäfte|Anlaşma
@@ -213,6 +279,9 @@ day.rent|Rent|Miete|Kira
 day.change|Change in cash|Änderung der Kasse|Kasadaki değişim
 day.bailout|Your landlord helped you out with a small loan.|Dein Vermieter hat dir mit etwas Geld ausgeholfen.|Ev sahibin küçük bir destekle yardım etti.
 day.trends|Prices tomorrow|Preise morgen|Yarınki fiyatlar
+day.kept|Nobody came for these. They belong to you now:|Niemand hat sie abgeholt. Sie gehören jetzt dir:|Bunlar için kimse gelmedi. Artık senin:
+day.returns|Pledges due tomorrow: {0}|Morgen fällige Pfänder: {0}|Yarın rehni için gelecekler: {0}
+day.order|{0} is looking for: {1}|{0} sucht: {1}|{0} şunu arıyor: {1}
 day.next|Next day|Nächster Tag|Ertesi gün
 level.title|Level {0}!|Stufe {0}!|{0}. seviye!
 level.unlocked|New items can now turn up|Neu im Angebot|Artık bunlar da gelebilir
@@ -227,13 +296,16 @@ upgrade.cabinets.effect|Display slots: {0}|Vitrinenplätze: {0}|Vitrin yeri: {0}
 upgrade.storage|Storage room|Lagerraum|Depo
 upgrade.storage.effect|Storage places: {0}|Lagerplätze: {0}|Depo yeri: {0}
 upgrade.bench|Workbench|Werkbank|Çalışma tezgâhı
-upgrade.bench.effect|Inspection accuracy: {0}|Prüfgenauigkeit: {0}|İnceleme isabeti: {0}
+upgrade.bench.effect|Inspection accuracy: {0}. Repairs at once: {1}|Prüfgenauigkeit: {0}. Reparaturen gleichzeitig: {1}|İnceleme isabeti: {0}. Aynı anda tamir: {1}
 upgrade.signage|Shop sign|Ladenschild|Tabela
 upgrade.signage.effect|More and better customers: {0}|Mehr und bessere Kundschaft: {0}|Daha çok ve daha iyi müşteri: {0}
 upgrade.lounge|Waiting area|Wartebereich|Bekleme alanı
 upgrade.lounge.effect|Customer patience: {0}|Geduld der Kundschaft: {0}|Müşteri sabrı: {0}
 upgrade.market_guide|Market guide|Preisführer|Piyasa rehberi
 upgrade.market_guide.effect|Closer price estimates: {0}|Genauere Schätzungen: {0}|Daha isabetli tahmin: {0}
+upgrade.vault|Vault|Tresor|Kasa dairesi
+upgrade.vault.effect|Pledges in the vault: {0}|Pfänder im Tresor: {0}|Kasadaki rehin sayısı: {0}
+upgrade.town|The next town|Die nächste Stadt|Sıradaki şehir
 missions.daily|Daily reward|Tagesbelohnung|Günlük ödül
 missions.today|Today's missions|Aufträge für heute|Bugünün görevleri
 missions.day|Day {0}|Tag {0}|{0}. gün
@@ -254,6 +326,30 @@ mission.buy_jewelry|Buy {0} pieces of jewelry|Kaufe {0} Schmuckstücke|{0} müce
 mission.buy_electronics|Buy {0} electronic items|Kaufe {0} Elektronikartikel|{0} elektronik ürün al
 mission.sell_antiques|Sell {0} antique|Verkaufe {0} Antiquität|{0} antika sat
 mission.find_defects|Find {0} flaws|Finde {0} Mängel|{0} kusur bul
+mission.give_loans|Give {0} loans|Vergib {0} Kredite|{0} kez borç ver
+mission.loans_back|Get {0} loan paid back|Erhalte {0} Kredit zurück|{0} borcu geri al
+mission.restore_items|Clean or repair {0} items|Reinige oder repariere {0} Stücke|{0} ürünü temizle ya da onar
+event.title|This week|Diese Woche|Bu hafta
+event.ends|{0} days left|Noch {0} Tage|{0} gün kaldı
+event.ends_hours|{0} hours left|Noch {0} Stunden|{0} saat kaldı
+event.step|{0} of {1}|{0} von {1}|{0} / {1}
+event.jewelry_week|Jewelry week|Schmuckwoche|Mücevher haftası
+event.jewelry_week.text|Better prices for jewelry. Sell as much as you can!|Bessere Preise für Schmuck. Verkaufe, so viel du kannst!|Mücevher fiyatları yükseldi. Satabildiğin kadar sat!
+event.loan_week|Loan week|Kreditwoche|Borç haftası
+event.loan_week.text|The whole town is short of money. Give loans!|Die ganze Stadt ist knapp bei Kasse. Vergib Kredite!|Şehirde herkes nakit arıyor. Borç ver!
+event.electronics_week|Tech week|Technikwoche|Teknoloji haftası
+event.electronics_week.text|Better prices for electronics. Sell as much as you can!|Bessere Preise für Elektronik. Verkaufe, so viel du kannst!|Elektronik fiyatları yükseldi. Satabildiğin kadar sat!
+event.antiques_week|Antiques week|Antiquitätenwoche|Antika haftası
+event.antiques_week.text|Better prices for antiques. Sell as much as you can!|Bessere Preise für Antiquitäten. Verkaufe, so viel du kannst!|Antika fiyatları yükseldi. Satabildiğin kadar sat!
+event.repair_week|Repair week|Reparaturwoche|Tamir haftası
+event.repair_week.text|Clean and repair items at your workbench.|Reinige und repariere Stücke an deiner Werkbank.|Çalışma tezgâhında ürünleri temizle ve onar.
+event.music_week|Music week|Musikwoche|Müzik haftası
+event.music_week.text|Better prices for instruments. Sell as much as you can!|Bessere Preise für Instrumente. Verkaufe, so viel du kannst!|Enstrüman fiyatları yükseldi. Satabildiğin kadar sat!
+event.collectors_week|Collectors' week|Sammlerwoche|Koleksiyon haftası
+event.collectors_week.text|Better prices for collectibles. Sell as much as you can!|Bessere Preise für Sammlerstücke. Verkaufe, so viel du kannst!|Koleksiyon ürünlerinin fiyatı yükseldi. Satabildiğin kadar sat!
+orders.title|Wanted|Gesucht|Aranıyor
+orders.text|{0} pays about {1}% more. Until day {2}|{0} zahlt etwa {1} % mehr. Bis Tag {2}|{0} yaklaşık %{1} fazla öder. {2}. güne kadar
+orders.have|In stock|Vorrätig|Stokta var
 rank.1|Corner shop|Kiez-Laden|Mahalle dükkânı
 rank.2|Trusted dealer|Verlässlicher Handel|Güvenilir esnaf
 rank.3|Known in town|Stadtbekannt|Şehrin tanıdığı isim
@@ -292,6 +388,26 @@ achievement.days_30|A month in business|Ein Monat im Geschäft|Bir aylık esnaf
 achievement.days_30.text|Finish {0} shop days|Schließe {0} Ladentage ab|{0} iş günü tamamla
 achievement.renovator|Renovator|Baumeister|Yenilikçi
 achievement.renovator.text|Buy {0} shop upgrades|Kaufe {0} Ausbauten|{0} dükkân geliştirmesi al
+achievement.first_loan|Lender|Kreditgeber|Borç veren
+achievement.first_loan.text|Give your first loan|Vergib deinen ersten Kredit|İlk borcunu ver
+achievement.lender_50|The town's bank|Die Bank der Stadt|Şehrin bankası
+achievement.lender_50.text|Give {0} loans|Vergib {0} Kredite|{0} kez borç ver
+achievement.interest_5k|Interesting!|Zinsgewinn|Faiz birikti
+achievement.interest_5k.text|Earn ${0} in interest|Nimm ${0} Zinsen ein|${0} faiz kazan
+achievement.restorer_25|Skilled hands|Geschickte Hände|Maharetli eller
+achievement.restorer_25.text|Clean or repair {0} items|Reinige oder repariere {0} Stücke|{0} ürünü temizle ya da onar
+achievement.collection_12|Collector|Sammler|Koleksiyoncu
+achievement.collection_12.text|Own {0} different goods|Besitze {0} verschiedene Waren|{0} farklı ürüne sahip ol
+achievement.collection_24|Curator|Kurator|Küratör
+achievement.collection_24.text|Own {0} different goods|Besitze {0} verschiedene Waren|{0} farklı ürüne sahip ol
+achievement.collection_all|Complete collection|Vollständige Sammlung|Tam koleksiyon
+achievement.collection_all.text|Own all {0} goods|Besitze alle {0} Waren|{0} ürünün tamamına sahip ol
+achievement.new_town|New horizons|Neue Ufer|Yeni ufuklar
+achievement.new_town.text|Open a shop in the next town|Eröffne einen Laden in der nächsten Stadt|Sıradaki şehirde dükkân aç
+achievements.goals|Goals|Ziele|Hedefler
+achievements.collection|Collection {0}/{1}|Sammlung {0}/{1}|Koleksiyon {0}/{1}
+collection.text|Everything that has ever belonged to your shop, in the best quality you had.|Alles, was deinem Laden je gehört hat, in der besten Qualität.|Dükkânına giren her şey, sahip olduğun en iyi kalitesiyle.
+collection.unknown|Not found yet|Noch nicht gefunden|Henüz bulunmadı
 ads.watch|Watch ad|Werbung ansehen|Reklam izle
 ads.not_earned|The ad was not finished, so there is no reward.|Die Werbung wurde nicht beendet, daher keine Belohnung.|Reklam tamamlanmadığı için ödül verilmedi.
 store.packs|Packs|Pakete|Paketler
@@ -306,6 +422,8 @@ store.history|Purchase history|Kaufverlauf|Satın alma geçmişi
 store.no_purchases|No purchases yet|Noch keine Käufe|Henüz satın alma yok
 store.loading|Loading…|Lädt …|Yükleniyor…
 store.offline|The store is not reachable right now. You can keep playing.|Der Store ist gerade nicht erreichbar. Du kannst weiterspielen.|Mağazaya şu an ulaşılamıyor. Oynamaya devam edebilirsin.
+store.closed|Not available|Nicht verfügbar|Kullanılamıyor
+store.demo|Test version: nothing can be bought here and no ads are shown.|Testversion: Hier kann man nichts kaufen, und es gibt keine Werbung.|Test sürümü: Burada satın alma yapılamaz ve reklam gösterilmez.
 store.note|Purchases are optional. The whole game can be played without paying.|Käufe sind freiwillig. Das ganze Spiel ist ohne Bezahlung spielbar.|Satın alımlar isteğe bağlıdır. Oyunun tamamı ödeme yapmadan oynanabilir.
 store.thanks|Thank you!|Vielen Dank!|Teşekkürler!
 store.credited|{0} has been added to your account.|{0} wurde deinem Konto gutgeschrieben.|{0} hesabına eklendi.
@@ -336,6 +454,42 @@ settings.quality.auto|Auto|Auto|Otomatik
 settings.quality.low|Low|Niedrig|Düşük
 settings.quality.high|High|Hoch|Yüksek
 settings.frame_rate|Smooth 60 fps|Flüssige 60 FPS|Akıcı 60 FPS
+settings.access|Easier to use|Bedienungshilfen|Kolay kullanım
+settings.text_size|Text size|Schriftgröße|Yazı boyutu
+settings.text_size.100|Normal|Normal|Normal
+settings.text_size.112|Large|Groß|Büyük
+settings.text_size.125|Largest|Größte|En büyük
+settings.calm|Less motion|Weniger Bewegung|Daha az hareket
+settings.reminders|Reminders|Erinnerungen|Hatırlatmalar
+settings.reminders_text|At most one a day: daily reward and weekly event|Höchstens eine am Tag: Tagesbelohnung und Wochenereignis|Günde en fazla bir: günlük ödül ve haftalık etkinlik
+settings.reminders_denied|Your phone does not allow notifications for this game. You can change that in the phone's settings.|Dein Handy erlaubt diesem Spiel keine Mitteilungen. Das kannst du in den Handy-Einstellungen ändern.|Telefonun bu oyunun bildirimlerine izin vermiyor. Bunu telefon ayarlarından değiştirebilirsin.
+settings.sign_in|Protect your progress|Fortschritt sichern|İlerlemeni güvenceye al
+reminders.ask|Shall we remind you?|Sollen wir dich erinnern?|Hatırlatalım mı?
+reminders.ask_text|One message a day at most, for your daily reward and the weekly event. You can turn it off in the settings.|Höchstens eine Nachricht am Tag, für die Tagesbelohnung und das Wochenereignis. In den Optionen kannst du das abschalten.|Günlük ödül ve haftalık etkinlik için günde en fazla bir mesaj. Ayarlardan kapatabilirsin.
+reminders.yes|Yes, please|Ja, gern|Evet, lütfen
+reminders.daily.title|Your daily reward is ready|Deine Tagesbelohnung wartet|Günlük ödülün hazır
+reminders.daily.body|Open the shop and pick it up.|Öffne den Laden und hol sie ab.|Dükkânı aç ve ödülünü al.
+reminders.event.title|{0} ends tomorrow|{0} endet morgen|{0} yarın bitiyor
+reminders.event.body|There are still rewards to collect.|Es gibt noch Belohnungen abzuholen.|Hâlâ alabileceğin ödüller var.
+reminders.back.title|{0} is at the door|{0} steht vor der Tür|{0} kapıda bekliyor
+reminders.back.body|Your customers miss you. Shall we open?|Deine Kundschaft vermisst dich. Machen wir auf?|Müşterilerin seni özledi. Açalım mı?
+sign_in.text|Connect your shop with Google or Apple. If you lose this phone, sign in on the new one and everything is back. We only store an anonymous number, no name and no email.|Verbinde deinen Laden mit Google oder Apple. Verlierst du dieses Handy, meldest du dich auf dem neuen an und alles ist wieder da. Wir speichern nur eine anonyme Nummer, keinen Namen und keine E-Mail.|Dükkânını Google ya da Apple ile bağla. Telefonunu kaybedersen yenisinde giriş yaparsın ve her şey geri gelir. Yalnızca anonim bir numara saklarız; ad ve e-posta saklamayız.
+sign_in.with.google|Continue with Google|Weiter mit Google|Google ile devam et
+sign_in.with.apple|Continue with Apple|Weiter mit Apple|Apple ile devam et
+sign_in.linked.google|Connected with Google|Mit Google verbunden|Google'a bağlı
+sign_in.linked.apple|Connected with Apple|Mit Apple verbunden|Apple'a bağlı
+sign_in.remove|Disconnect|Trennen|Bağlantıyı kes
+sign_in.remove_text|You can no longer get your shop back with this account. Your progress stays on this phone.|Du kannst deinen Laden dann nicht mehr über dieses Konto zurückholen. Dein Fortschritt bleibt auf diesem Handy.|Dükkânını artık bu hesapla geri alamazsın. İlerlemen bu telefonda kalır.
+sign_in.code|Type the code from the web page|Gib den Code von der Webseite ein|Web sayfasındaki kodu yaz
+sign_in.code_text|Sign in on the page that has just opened. It then shows a code with 6 characters.|Melde dich auf der Seite an, die sich gerade geöffnet hat. Sie zeigt dir danach einen Code mit 6 Zeichen.|Az önce açılan sayfada giriş yap. Ardından sayfa 6 haneli bir kod gösterir.
+sign_in.confirm|Confirm|Bestätigen|Onayla
+sign_in.again|Open the page again|Seite erneut öffnen|Sayfayı yeniden aç
+sign_in.done|Connected!|Verbunden!|Bağlandı!
+sign_in.done_text|Your shop is safe, even if this phone is lost.|Dein Laden ist sicher, auch wenn dieses Handy verloren geht.|Bu telefon kaybolsa bile dükkânın güvende.
+sign_in.found|We found your shop|Wir haben deinen Laden gefunden|Dükkânını bulduk
+sign_in.found_text|Day {0}, level {1}. Load it? It replaces the progress on this phone.|Tag {0}, Stufe {1}. Laden? Der Fortschritt auf diesem Handy wird ersetzt.|{0}. gün, {1}. seviye. Yüklensin mi? Bu telefondaki ilerlemenin yerini alır.
+sign_in.load|Load my shop|Meinen Laden laden|Dükkânımı yükle
+sign_in.none|Sign-in is not available right now. You can still move your shop with a code.|Die Anmeldung ist gerade nicht verfügbar. Mit einem Code kannst du trotzdem umziehen.|Giriş şu an kullanılamıyor. Dükkânını yine de bir kodla taşıyabilirsin.
 settings.cloud|Cloud save|Cloud-Spielstand|Bulut kaydı
 settings.cloud_ok|Your progress is backed up|Dein Fortschritt ist gesichert|İlerlemen yedeklendi
 settings.cloud_offline|Offline. {0} actions will be sent later|Offline. {0} Aktionen werden später gesendet|Çevrimdışı. {0} işlem sonra gönderilecek
@@ -343,6 +497,9 @@ settings.transfer|Move to another phone|Auf anderes Handy umziehen|Başka telefo
 settings.history|Purchase history|Kaufverlauf|Satın alma geçmişi
 settings.privacy|Privacy and data|Datenschutz und Daten|Gizlilik ve veriler
 settings.skip_tutorial|Skip tutorial|Tutorial überspringen|Eğitimi atla
+settings.restart|Start over|Neu anfangen|Baştan başla
+settings.restart_text|This deletes your shop on this phone. It cannot be undone.|Das löscht deinen Laden auf diesem Handy. Es lässt sich nicht rückgängig machen.|Bu telefondaki dükkânın silinir. Bu işlem geri alınamaz.
+settings.restart_yes|Delete and start over|Löschen und neu anfangen|Sil ve baştan başla
 settings.main_menu|Main menu|Hauptmenü|Ana menü
 settings.version|Version {0} · Player {1}|Version {0} · Spieler-ID {1}|Sürüm {0} · Oyuncu {1}
 transfer.old|On the old phone|Auf dem alten Handy|Eski telefonda
@@ -383,6 +540,7 @@ tutorial.stock|You own your first item. Open your stock.|Dein erstes Stück! Öf
 tutorial.display|Put it in the cabinet so buyers can see it.|Stell es in die Vitrine, damit es jemand kauft.|Alıcılar görsün diye vitrine koy.
 tutorial.wait_buyer|Now a buyer may come in. Call the next customer.|Jetzt kann Kaufkundschaft kommen. Ruf die Nächsten herein.|Artık alıcı gelebilir. Sıradaki müşteriyi çağır.
 tutorial.sell|This customer wants to buy. Ask for more than they offer.|Diese Person will kaufen. Verlange mehr, als sie bietet.|Bu müşteri satın almak istiyor. Teklifinden fazlasını iste.
+tutorial.loan|This one wants a loan. Lend clearly less than the item is worth.|Hier geht es um einen Kredit. Leihe deutlich weniger, als das Stück wert ist.|Bu müşteri borç istiyor. Ürünün değerinden epey az ver.
 tutorial.end_day|That was everyone for today. Close the shop.|Das waren alle für heute. Mach Feierabend.|Bugünlük bu kadar. Dükkânı kapat.
 tutorial.done.title|You've got it!|Du hast es drauf!|İşi kaptın!
 tutorial.done.body|Your first sale is done. Reinvest in cabinets, tools and storage, and watch out for fakes.|Dein erster Verkauf ist geschafft. Investiere in Vitrinen, Werkzeuge und Lager, und achte auf Fälschungen.|İlk satışını yaptın. Vitrine, aletlere ve depoya yatırım yap; sahte ürünlere dikkat et.
@@ -407,84 +565,211 @@ error.daily_cap|That was the last one for today|Das war das letzte Mal für heut
 error.ad_unavailable|No ad is available right now|Gerade ist keine Werbung verfügbar|Şu an uygun reklam yok
 error.purchase_failed|The purchase was not completed. You were not charged.|Der Kauf wurde nicht abgeschlossen. Es wurde nichts berechnet.|Satın alma tamamlanmadı. Ücret alınmadı.
 error.bad_code|This code is not valid|Dieser Code ist ungültig|Bu kod geçersiz
+error.at_bench|It is still on the workbench|Es liegt noch auf der Werkbank|Hâlâ çalışma tezgâhında
+error.bench_full|The workbench is full until tomorrow|Die Werkbank ist bis morgen belegt|Çalışma tezgâhı yarına kadar dolu
+error.bench_too_low|Your workbench is not good enough for this|Deine Werkbank ist dafür nicht gut genug|Çalışma tezgâhın bunun için yeterli değil
+error.vault_full|Your vault is full|Dein Tresor ist voll|Kasan dolu
+error.already_cleaned|This is already clean|Das ist schon sauber|Bu zaten temizlendi
+error.nothing_to_clean|It already looks good|Es sieht schon gut aus|Zaten iyi görünüyor
+error.not_repairable|This flaw cannot be repaired|Dieser Mangel lässt sich nicht beheben|Bu kusur onarılamaz
+error.not_displayed|It is not on display|Es steht nicht in der Vitrine|Vitrinde değil
+error.customer_waiting|A customer is still in the shop|Es ist noch jemand im Laden|Dükkânda hâlâ bir müşteri var
 sync.rejected|The server corrected your account ({0} actions).|Der Server hat dein Konto berichtigt ({0} Aktionen).|Sunucu hesabını düzeltti ({0} işlem).
-say.hello.sell.friendly|Hi there! Lovely shop. I'd like to sell this: {0}. Would {1} be all right?|Hallo! Schöner Laden. Ich möchte das hier verkaufen: {0}. Wären {1} in Ordnung?|Merhaba! Dükkânın çok hoş. Şunu satmak istiyorum: {0}. {1} uygun mu?
-say.hello.sell.savvy|I checked the prices before I came: {0}, {1}. That's fair.|Ich habe die Preise vorher geprüft: {0}, {1}. Das ist fair.|Gelmeden önce fiyatlara baktım: {0}, {1}. Bence adil.
-say.hello.sell.desperate|Please, I need money today. {0}… could you do {1}?|Bitte, ich brauche heute Geld. {0} … gingen {1}?|Lütfen, bugün paraya ihtiyacım var. {0}… {1} olur mu?
-say.hello.sell.collector|This comes from my own collection: {0}. I think {1} does it justice.|Das ist aus meiner eigenen Sammlung: {0}. {1} wird dem Stück gerecht.|Bu, kendi koleksiyonumdan: {0}. Bence {1} hakkını verir.
-say.hello.sell.shady|Psst. {0}. Never mind where it's from. {1}, cash.|Psst. {0}. Woher, ist egal. {1}, bar.|Şşt. {0}. Nereden geldiğini boş ver. {1}, nakit.
-say.hello.sell.impatient|Let's be quick. {0}, {1}. Yes or no?|Machen wir es kurz. {0}, {1}. Ja oder nein?|Hızlı olalım. {0}, {1}. Evet mi, hayır mı?
-say.hello.sell.stubborn|{0}. It costs {1}. I don't haggle much.|{0}. Kostet {1}. Ich handle nicht gern.|{0}. Fiyatı {1}. Pazarlığı pek sevmem.
-say.hello.buy.friendly|Oh, this is wonderful: {0}! Would you take {1}?|Oh, das ist wunderbar: {0}! Würdest du {1} nehmen?|Aa, bu harika: {0}! {1} kabul eder misin?
-say.hello.buy.savvy|I'm interested in this: {0}. I've seen it elsewhere for {1}.|Das interessiert mich: {0}. Anderswo gab es das für {1}.|Şununla ilgileniyorum: {0}. Başka yerde {1} fiyatına gördüm.
-say.hello.buy.desperate|I need a gift for tonight. {0} would be perfect. I have {1}.|Ich brauche ein Geschenk für heute Abend. {0} wäre perfekt. Ich habe {1}.|Bu akşama bir hediye lazım. {0} harika olurdu. {1} param var.
-say.hello.buy.collector|I've been looking for this for years: {0}. May I offer {1}?|Danach suche ich seit Jahren: {0}. Darf ich {1} bieten?|Bunu yıllardır arıyorum: {0}. {1} teklif edebilir miyim?
-say.hello.buy.shady|{0}, huh? {1}, and no receipt.|{0}, hm? {1}, und keine Quittung.|{0}, ha? {1}, fiş falan istemem.
-say.hello.buy.impatient|I'll take this: {0}. {1}, right now.|Ich nehme das: {0}. {1}, sofort.|Bunu alıyorum: {0}. {1}, hemen şimdi.
-say.hello.buy.stubborn|{0}. I pay {1}. Not a cent more, normally.|{0}. Ich zahle {1}. Normalerweise keinen Cent mehr.|{0}. {1} veririm. Normalde bir kuruş fazlasını vermem.
+say.hello.sell.friendly.0|Hi there! Lovely shop. I'd like to sell this: {0}. Would {1} be all right?|Hallo! Schöner Laden. Ich möchte das hier verkaufen: {0}. Wären {1} in Ordnung?|Merhaba! Dükkânın çok hoş. Şunu satmak istiyorum: {0}. {1} uygun mu?
+say.hello.sell.friendly.1|Good to see you! I tidied the attic and found this: {0}. Is {1} too much?|Schön, dich zu sehen! Beim Aufräumen auf dem Dachboden habe ich das gefunden: {0}. Sind {1} zu viel?|Seni görmek güzel! Tavan arasını toplarken bunu buldum: {0}. {1} çok mu?
+say.hello.sell.friendly.2|My neighbour says you're honest. So: {0}, for {1}. What do you think?|Meine Nachbarin sagt, du bist ehrlich. Also: {0}, für {1}. Was meinst du?|Komşum dürüst olduğunu söyledi. İşte: {0}, {1}. Ne dersin?
+say.hello.sell.savvy.0|I checked the prices before I came: {0}, {1}. That's fair.|Ich habe die Preise vorher geprüft: {0}, {1}. Das ist fair.|Gelmeden önce fiyatlara baktım: {0}, {1}. Bence adil.
+say.hello.sell.savvy.1|{0}. Similar ones went for {1} last week.|{0}. Ähnliche gingen letzte Woche für {1} weg.|{0}. Benzerleri geçen hafta {1} fiyatına gitti.
+say.hello.sell.savvy.2|Let's skip the theatre. {0}, {1}, and we both know why.|Sparen wir uns das Theater. {0}, {1}, und wir wissen beide, warum.|Tiyatroya gerek yok. {0}, {1}. Nedenini ikimiz de biliyoruz.
+say.hello.sell.desperate.0|Please, I need money today. {0}… could you do {1}?|Bitte, ich brauche heute Geld. {0} … gingen {1}?|Lütfen, bugün paraya ihtiyacım var. {0}… {1} olur mu?
+say.hello.sell.desperate.1|The rent is due tomorrow. This is all I have: {0}. {1}, please?|Morgen ist die Miete fällig. Mehr habe ich nicht: {0}. Bitte {1}?|Yarın kira günü. Elimde yalnızca bu var: {0}. {1} olur mu, lütfen?
+say.hello.sell.desperate.2|I never thought I'd sell this: {0}. But I need {1}.|Ich hätte nie gedacht, dass ich das verkaufe: {0}. Aber ich brauche {1}.|Bunu satacağımı hiç düşünmezdim: {0}. Ama {1} lazım.
+say.hello.sell.collector.0|This comes from my own collection: {0}. I think {1} does it justice.|Das ist aus meiner eigenen Sammlung: {0}. {1} wird dem Stück gerecht.|Bu, kendi koleksiyonumdan: {0}. Bence {1} hakkını verir.
+say.hello.sell.collector.1|I have two of these now: {0}. One may go, for {1}.|Davon habe ich jetzt zwei: {0}. Eines darf gehen, für {1}.|Bundan artık iki tane var: {0}. Biri gidebilir, {1}.
+say.hello.sell.collector.2|Please use both hands! {0}. I had {1} in mind.|Bitte mit beiden Händen! {0}. Ich dachte an {1}.|Lütfen iki elinle tut! {0}. Aklımda {1} vardı.
+say.hello.sell.shady.0|Psst. {0}. Never mind where it's from. {1}, cash.|Psst. {0}. Woher, ist egal. {1}, bar.|Şşt. {0}. Nereden geldiğini boş ver. {1}, nakit.
+say.hello.sell.shady.1|Found it. Honest. {0}. {1} and we never met.|Gefunden. Ehrlich. {0}. {1}, und wir kennen uns nicht.|Buldum. Vallahi. {0}. {1}, birbirimizi hiç görmedik.
+say.hello.sell.shady.2|Nobody's asking questions here, right? {0}. {1}.|Hier stellt doch keiner Fragen, oder? {0}. {1}.|Burada kimse soru sormuyor, değil mi? {0}. {1}.
+say.hello.sell.impatient.0|Let's be quick. {0}, {1}. Yes or no?|Machen wir es kurz. {0}, {1}. Ja oder nein?|Hızlı olalım. {0}, {1}. Evet mi, hayır mı?
+say.hello.sell.impatient.1|My taxi is waiting. {0}. {1} and I'm off.|Mein Taxi wartet. {0}. {1}, dann bin ich weg.|Taksim bekliyor. {0}. {1}, sonra gidiyorum.
+say.hello.sell.impatient.2|Five minutes, no more. {0}, {1}.|Fünf Minuten, mehr nicht. {0}, {1}.|Beş dakikam var, fazlası yok. {0}, {1}.
+say.hello.sell.stubborn.0|{0}. It costs {1}. I don't haggle much.|{0}. Kostet {1}. Ich handle nicht gern.|{0}. Fiyatı {1}. Pazarlığı pek sevmem.
+say.hello.sell.stubborn.1|My father never went below {1} either. {0}.|Mein Vater ging auch nie unter {1}. {0}.|Babam da {1} altına hiç inmezdi. {0}.
+say.hello.sell.stubborn.2|The other shop laughed at me. You won't. {0}, {1}.|Im anderen Laden haben sie gelacht. Du nicht. {0}, {1}.|Öteki dükkânda güldüler. Sen gülmezsin. {0}, {1}.
+say.hello.buy.friendly.0|Oh, this is wonderful: {0}! Would you take {1}?|Oh, das ist wunderbar: {0}! Würdest du {1} nehmen?|Aa, bu harika: {0}! {1} kabul eder misin?
+say.hello.buy.friendly.1|I walk past every day and always look at this: {0}. Is {1} enough?|Ich gehe jeden Tag vorbei und schaue immer darauf: {0}. Reichen {1}?|Her gün önünden geçip buna bakıyorum: {0}. {1} yeter mi?
+say.hello.buy.friendly.2|My daughter would love this: {0}. Could it be {1}?|Meine Tochter würde sich so freuen: {0}. Ginge es für {1}?|Kızım buna bayılır: {0}. {1} olabilir mi?
+say.hello.buy.savvy.0|I'm interested in this: {0}. I've seen it elsewhere for {1}.|Das interessiert mich: {0}. Anderswo gab es das für {1}.|Şununla ilgileniyorum: {0}. Başka yerde {1} fiyatına gördüm.
+say.hello.buy.savvy.1|{0}. Nice, but the market is quiet. {1}.|{0}. Schön, aber der Markt ist ruhig. {1}.|{0}. Güzel ama piyasa durgun. {1}.
+say.hello.buy.savvy.2|I've done the sums on this: {0}. They end at {1}.|Ich habe das durchgerechnet: {0}. Am Ende stehen {1}.|Bunu hesapladım: {0}. Sonuç {1}.
+say.hello.buy.desperate.0|I need a gift for tonight. {0} would be perfect. I have {1}.|Ich brauche ein Geschenk für heute Abend. {0} wäre perfekt. Ich habe {1}.|Bu akşama bir hediye lazım. {0} harika olurdu. {1} param var.
+say.hello.buy.desperate.1|The party is in an hour! {0}, please. {1}?|Die Feier ist in einer Stunde! {0}, bitte. {1}?|Parti bir saat sonra! {0}, lütfen. {1}?
+say.hello.buy.desperate.2|I broke my sister's. I need exactly this: {0}. {1}?|Das von meiner Schwester habe ich kaputt gemacht. Ich brauche genau das: {0}. {1}?|Kız kardeşiminkini kırdım. Tam bundan lazım: {0}. {1}?
+say.hello.buy.collector.0|I've been looking for this for years: {0}. May I offer {1}?|Danach suche ich seit Jahren: {0}. Darf ich {1} bieten?|Bunu yıllardır arıyorum: {0}. {1} teklif edebilir miyim?
+say.hello.buy.collector.1|The last gap on my shelf: {0}! Is {1} acceptable?|Die letzte Lücke in meinem Regal: {0}! Sind {1} annehmbar?|Rafımdaki son boşluk: {0}! {1} makul mü?
+say.hello.buy.collector.2|What a beautiful piece: {0}. I'd give it a good home for {1}.|Was für ein schönes Stück: {0}. Für {1} bekommt es ein gutes Zuhause.|Ne güzel bir parça: {0}. {1} karşılığında ona iyi bakarım.
+say.hello.buy.shady.0|{0}, huh? {1}, and no receipt.|{0}, hm? {1}, und keine Quittung.|{0}, ha? {1}, fiş falan istemem.
+say.hello.buy.shady.1|That one. {0}. {1}, and wrap it in newspaper.|Das da. {0}. {1}, und wickle es in Zeitung.|Şu. {0}. {1}, gazeteye sar.
+say.hello.buy.shady.2|A friend of mine wants this: {0}. He says {1}.|Ein Freund von mir will das: {0}. Er sagt {1}.|Bir arkadaşım bunu istiyor: {0}. {1} diyor.
+say.hello.buy.impatient.0|I'll take this: {0}. {1}, right now.|Ich nehme das: {0}. {1}, sofort.|Bunu alıyorum: {0}. {1}, hemen şimdi.
+say.hello.buy.impatient.1|No bag, no small talk. {0}. {1}.|Keine Tüte, kein Geplauder. {0}. {1}.|Poşet yok, sohbet yok. {0}. {1}.
+say.hello.buy.impatient.2|Parked outside, engine running. {0} for {1}?|Der Wagen steht draußen, Motor läuft. {0} für {1}?|Araba dışarıda, motor çalışıyor. {0}, {1}?
+say.hello.buy.stubborn.0|{0}. I pay {1}. Not a cent more, normally.|{0}. Ich zahle {1}. Normalerweise keinen Cent mehr.|{0}. {1} veririm. Normalde bir kuruş fazlasını vermem.
+say.hello.buy.stubborn.1|I've thought about it for a week. {0}. {1}.|Ich habe eine Woche darüber nachgedacht. {0}. {1}.|Bir hafta düşündüm. {0}. {1}.
+say.hello.buy.stubborn.2|{0} for {1}. I can also come back tomorrow. And the day after.|{0} für {1}. Ich kann auch morgen wiederkommen. Und übermorgen.|{0}, {1}. Yarın da gelebilirim. Öbür gün de.
+say.hello.pawn.friendly.0|I'd like to have it back one day: {0}. Could you lend me {1} on it?|Ich möchte es irgendwann wiederhaben: {0}. Leihst du mir {1} darauf?|Bir gün geri almak istiyorum: {0}. Karşılığında {1} borç verir misin?
+say.hello.pawn.friendly.1|The washing machine broke. Just until payday: {0} for a loan of {1}?|Die Waschmaschine ist hin. Nur bis zum Lohn: {0} gegen {1} Kredit?|Çamaşır makinesi bozuldu. Maaşa kadar: {0} karşılığında {1} borç?
+say.hello.pawn.friendly.2|Please take good care of this: {0}. I only need {1} for a few days.|Pass bitte gut darauf auf: {0}. Ich brauche {1} nur für ein paar Tage.|Buna iyi bak lütfen: {0}. {1} yalnızca birkaç gün için lazım.
+say.hello.pawn.savvy.0|A short loan, {1}. The security: {0}.|Ein kurzer Kredit, {1}. Die Sicherheit: {0}.|Kısa vadeli borç, {1}. Teminat: {0}.
+say.hello.pawn.savvy.1|I have a good deal tomorrow and need {1} today. {0} stays with you.|Ich habe morgen ein gutes Geschäft und brauche heute {1}. {0} bleibt bei dir.|Yarın iyi bir işim var, bugün {1} lazım. {0} sende kalır.
+say.hello.pawn.savvy.2|{0}. Lend me {1}, and let's keep the interest sensible.|{0}. Leih mir {1}, und die Zinsen bleiben bitte vernünftig.|{0}. {1} borç ver, faiz de makul olsun.
+say.hello.pawn.desperate.0|Please don't sell it! {0}. I need {1}, I'll come back.|Bitte nicht verkaufen! {0}. Ich brauche {1}, ich komme wieder.|Lütfen satma! {0}. {1} lazım, geri geleceğim.
+say.hello.pawn.desperate.1|The car won't start and I need it for work. {1} for this: {0}?|Das Auto springt nicht an, und ich brauche es für die Arbeit. {1} dafür: {0}?|Araba çalışmıyor, iş için lazım. Şunun karşılığında {1}: {0}?
+say.hello.pawn.desperate.2|It was my grandmother's: {0}. Only a loan, {1}. Please.|Das war von meiner Oma: {0}. Nur ein Kredit, {1}. Bitte.|Büyükannemden kaldı: {0}. Yalnızca borç, {1}. Lütfen.
+say.hello.pawn.collector.0|I would never sell this: {0}. But there's an auction, and I'm {1} short.|Das würde ich nie verkaufen: {0}. Aber es gibt eine Auktion, und mir fehlen {1}.|Bunu asla satmam: {0}. Ama bir müzayede var ve {1} eksiğim.
+say.hello.pawn.collector.1|Keep it out of the sun! {0}. A loan of {1}, if you please.|Bitte nicht in die Sonne! {0}. Ein Kredit über {1}, wenn es recht ist.|Güneşte bırakma! {0}. {1} borç rica ediyorum.
+say.hello.pawn.collector.2|The pride of my collection: {0}. It stays here a few days for {1}.|Der Stolz meiner Sammlung: {0}. Für {1} bleibt es ein paar Tage hier.|Koleksiyonumun gururu: {0}. {1} karşılığında birkaç gün burada kalır.
+say.hello.pawn.shady.0|I'll be back for it. Probably. {0}, {1}.|Ich hole es wieder ab. Wahrscheinlich. {0}, {1}.|Geri gelip alırım. Herhâlde. {0}, {1}.
+say.hello.pawn.shady.1|Let's call it a loan. {0}. {1}, and no names.|Nennen wir es einen Kredit. {0}. {1}, und keine Namen.|Buna borç diyelim. {0}. {1}, isim yok.
+say.hello.pawn.shady.2|Keep this somewhere quiet: {0}. {1} for my trouble.|Leg das irgendwohin, wo es ruhig ist: {0}. {1} für meine Mühe.|Bunu kuytu bir yerde tut: {0}. Zahmetim için {1}.
+say.hello.pawn.impatient.0|Loan, {1}, now. This stays here: {0}.|Kredit, {1}, jetzt. Das bleibt hier: {0}.|Borç, {1}, hemen. Bu burada kalıyor: {0}.
+say.hello.pawn.impatient.1|The bank takes three weeks. You take three minutes, yes? {0}, {1}.|Die Bank braucht drei Wochen. Du drei Minuten, ja? {0}, {1}.|Banka üç haftada veriyor. Sen üç dakikada, değil mi? {0}, {1}.
+say.hello.pawn.impatient.2|Money today, back on time, done. {0}, {1}.|Heute Geld, pünktlich zurück, fertig. {0}, {1}.|Bugün para, zamanında geri, bu kadar. {0}, {1}.
+say.hello.pawn.stubborn.0|I'm not selling. I'm lending it to you. {0}. {1}.|Ich verkaufe nicht. Ich leihe es dir. {0}. {1}.|Satmıyorum. Emanet bırakıyorum. {0}. {1}.
+say.hello.pawn.stubborn.1|{1}, and I'll count it twice. {0} stays until I'm back.|{1}, und ich zähle zweimal nach. {0} bleibt, bis ich zurück bin.|{1}, iki kez sayarım. Ben dönene kadar {0} burada kalır.
+say.hello.pawn.stubborn.2|I've always paid my debts. {0}, {1}.|Ich habe meine Schulden immer bezahlt. {0}, {1}.|Borcumu hep ödedim. {0}, {1}.
+say.hello.repay.warm.0|I'm back, as promised! Here is {1}. May I have it, please: {0}?|Da bin ich wieder, wie versprochen! Hier sind {1}. Bekomme ich es zurück: {0}?|Söz verdiğim gibi geldim! İşte {1}. Geri alabilir miyim: {0}?
+say.hello.repay.warm.1|You saved my week. {1}, with interest. How is my treasure: {0}?|Du hast meine Woche gerettet. {1}, mit Zinsen. Wie geht es meinem Schatz: {0}?|Haftamı kurtardın. Faiziyle {1}. Kıymetlim nasıl: {0}?
+say.hello.repay.warm.2|I counted the days! {1}, and it comes home with me: {0}.|Ich habe die Tage gezählt! {1}, und es kommt mit nach Hause: {0}.|Gün saydım! {1}. Artık benimle eve geliyor: {0}.
+say.hello.repay.cool.0|Punctual, as agreed. {1}. My {0}, please.|Pünktlich, wie vereinbart. {1}. Bitte zurück: {0}.|Anlaştığımız gibi zamanında. {1}. Lütfen geri ver: {0}.
+say.hello.repay.cool.1|{1}, interest included. That settles it. {0}?|{1}, Zinsen inklusive. Damit sind wir quitt. {0}?|Faiz dahil {1}. Ödeştik. {0}?
+say.hello.repay.cool.2|The deal went well. Here's {1}. I'm here for this: {0}.|Das Geschäft lief gut. Hier sind {1}. Ich hole das ab: {0}.|İşim iyi gitti. İşte {1}. Bunu almaya geldim: {0}.
+say.hello.repay.rough.0|Didn't expect me, did you? {1}. Give it back: {0}.|Mit mir hast du nicht gerechnet, was? {1}. Her damit: {0}.|Beni beklemiyordun, ha? {1}. Geri ver: {0}.
+say.hello.repay.rough.1|{1}. Count it. Then hand it over: {0}.|{1}. Zähl nach. Dann gib es her: {0}.|{1}. Say. Sonra ver: {0}.
+say.hello.repay.rough.2|I said I'd be back. {0}. Here's your {1}.|Ich hab gesagt, ich komme wieder. {0}. Hier sind deine {1}.|Geri gelirim demiştim. {0}. Al, {1}.
+say.hello.time.warm.0|I'm so sorry, I only have the interest: {1}. Could you keep it a little longer: {0}?|Es tut mir so leid, ich habe nur die Zinsen: {1}. Kannst du es noch etwas behalten: {0}?|Çok üzgünüm, yalnızca faizi getirebildim: {1}. Biraz daha saklar mısın: {0}?
+say.hello.time.warm.1|Please don't sell it yet: {0}! {1} today, and the rest soon?|Bitte noch nicht verkaufen: {0}! Heute {1}, und der Rest bald?|Lütfen henüz satma: {0}! Bugün {1}, kalanı yakında olur mu?
+say.hello.time.cool.0|A small delay. {1} interest now, {0} stays here.|Eine kleine Verzögerung. {1} Zinsen jetzt, {0} bleibt hier.|Ufak bir gecikme. Şimdi {1} faiz, {0} burada kalsın.
+say.hello.time.cool.1|My payment is late. I suggest {1} for an extension. {0} is safe with you.|Meine Zahlung verspätet sich. Ich schlage {1} für eine Verlängerung vor. {0} ist bei dir sicher.|Ödemem gecikti. Uzatma için {1} öneriyorum. {0} sende güvende.
+say.hello.time.rough.0|Don't look at me like that. {1} now, the rest later. Hands off: {0}!|Schau nicht so. {1} jetzt, der Rest später. Finger weg: {0}!|Öyle bakma. Şimdi {1}, kalanı sonra. Dokunma: {0}!
+say.hello.time.rough.1|I need more time. {1}, take it. {0} stays mine.|Ich brauche mehr Zeit. {1}, nimm. {0} bleibt meins.|Daha zaman lazım. {1}, al. {0} benim kalıyor.
+say.hello.ordered.warm.0|You found it! {0}! I can pay {1}, will that do?|Du hast es gefunden! {0}! Ich kann {1} zahlen, reicht das?|Bulmuşsun! {0}! {1} verebilirim, yeter mi?
+say.hello.ordered.warm.1|I heard you have my {0}. I came at once! {1}?|Ich habe gehört, du hast es: {0}. Ich bin sofort gekommen! {1}?|Aradığım sendeymiş: {0}. Hemen geldim! {1}?
+say.hello.ordered.cool.0|Word is you have it: {0}. {1}, as I said.|Man sagt, du hast es: {0}. {1}, wie gesagt.|Sende olduğunu duydum: {0}. Dediğim gibi, {1}.
+say.hello.ordered.cool.1|Exactly what I ordered: {0}. I'll start at {1}.|Genau das habe ich gesucht: {0}. Ich fange bei {1} an.|Tam aradığım şey: {0}. {1} ile başlıyorum.
+say.hello.ordered.rough.0|So you got it. {0}. {1}, and don't get greedy.|Du hast es also. {0}. {1}, und werd nicht gierig.|Demek buldun. {0}. {1}, açgözlülük etme.
+say.hello.ordered.rough.1|About time. {0}. {1}.|Wurde auch Zeit. {0}. {1}.|Nihayet. {0}. {1}.
+say.hello.tag.warm.0|{1} on the tag? I'll take it gladly: {0}!|{1} steht dran? Das nehme ich gern: {0}!|Etikette {1} mi yazıyor? Seve seve alırım: {0}!
+say.hello.tag.warm.1|What a fair price: {0} for {1}. Would you wrap it?|Was für ein fairer Preis: {0} für {1}. Packst du es ein?|Ne güzel fiyat: {0}, {1}. Paketler misin?
+say.hello.tag.cool.0|The tag says {1}. That's in order. {0}, please.|Auf dem Schild stehen {1}. Das passt. {0}, bitte.|Etikette {1} yazıyor. Uygun. {0}, lütfen.
+say.hello.tag.cool.1|{0}, {1}. No discussion needed.|{0}, {1}. Da gibt es nichts zu reden.|{0}, {1}. Konuşmaya gerek yok.
+say.hello.tag.rough.0|{1}, like it says. {0}. Before you change your mind.|{1}, wie es dransteht. {0}. Bevor du es dir anders überlegst.|Yazdığı gibi {1}. {0}. Fikrini değiştirmeden ver.
+say.hello.tag.rough.1|Hm. {1} for this: {0}. Fine. I'll take it.|Hm. {1} dafür: {0}. Na gut. Nehm ich.|Hım. Buna {1}: {0}. Tamam. Alıyorum.
 say.greeting.warm.0|Shall we say {0}?|Sagen wir {0}?|{0} diyelim mi?
 say.greeting.warm.1|How about {0}?|Wie wäre es mit {0}?|{0} nasıl olur?
+say.greeting.warm.2|I was hoping for {0}.|Ich hatte auf {0} gehofft.|{0} umuyordum.
 say.greeting.cool.0|{0}.|{0}.|{0}.
 say.greeting.cool.1|My price is {0}.|Mein Preis ist {0}.|Benim fiyatım {0}.
+say.greeting.cool.2|{0} seems right to me.|{0} erscheinen mir angemessen.|Bence {0} uygun.
 say.greeting.rough.0|{0}, that's it.|{0}, fertig.|{0}, o kadar.
 say.greeting.rough.1|{0}. Deal or not?|{0}. Ja oder nein?|{0}. Var mısın, yok musun?
+say.greeting.rough.2|{0}. I said it once.|{0}. Ich hab's schon gesagt.|{0}. Bir kere söyledim.
 say.counter.warm.0|Hmm, could we meet at {0}?|Hm, treffen wir uns bei {0}?|Hmm, {0} noktasında buluşsak?
 say.counter.warm.1|I see your point. {0} would work for me.|Ich verstehe dich. {0} ginge für mich.|Seni anlıyorum. {0} bana uyar.
+say.counter.warm.2|Oh, you drive a hard bargain! {0}?|Oh, du verhandelst hart! {0}?|Oo, sıkı pazarlıkçısın! {0}?
 say.counter.cool.0|Not quite. {0}.|Nicht ganz. {0}.|Tam değil. {0}.
 say.counter.cool.1|Let's be realistic: {0}.|Bleiben wir realistisch: {0}.|Gerçekçi olalım: {0}.
+say.counter.cool.2|We're getting closer. {0}.|Wir kommen uns näher. {0}.|Yaklaşıyoruz. {0}.
 say.counter.rough.0|No way. {0}.|Auf keinen Fall. {0}.|Olmaz öyle şey. {0}.
 say.counter.rough.1|You're testing me. {0}.|Du stellst mich auf die Probe. {0}.|Sabrımı deniyorsun. {0}.
+say.counter.rough.2|Keep dreaming. {0}.|Träum weiter. {0}.|Rüyanda görürsün. {0}.
 say.insulted.warm.0|Oh… that hurts a little. I was thinking of {0}.|Oh … das tut ein bisschen weh. Ich dachte an {0}.|Ay… biraz kırıcı oldu. Ben {0} düşünmüştüm.
 say.insulted.warm.1|You can't mean that. It's still {0}.|Das meinst du nicht ernst. Es bleibt bei {0}.|Ciddi olamazsın. Hâlâ {0}.
+say.insulted.warm.2|Please… it means a lot to me. {0}.|Bitte … es bedeutet mir viel. {0}.|Lütfen… benim için değerli. {0}.
 say.insulted.cool.0|That's not a serious offer. {0}.|Das ist kein ernstes Angebot. {0}.|Bu ciddi bir teklif değil. {0}.
 say.insulted.cool.1|Do you think I don't know the market? {0}.|Glaubst du, ich kenne den Markt nicht? {0}.|Piyasayı bilmediğimi mi sanıyorsun? {0}.
+say.insulted.cool.2|Let's pretend I didn't hear that. {0}.|Tun wir so, als hätte ich das nicht gehört. {0}.|Bunu duymamış olayım. {0}.
 say.insulted.rough.0|Are you kidding me? {0}!|Willst du mich veräppeln? {0}!|Dalga mı geçiyorsun? {0}!
 say.insulted.rough.1|Say that again and I'm gone. {0}.|Noch so ein Spruch und ich bin weg. {0}.|Bir daha böyle dersen giderim. {0}.
+say.insulted.rough.2|That's robbery! {0}!|Das ist Raub! {0}!|Bu soygun! {0}!
 say.final_offer.warm.0|I really can't go further. {0}, last word.|Weiter kann ich wirklich nicht. {0}, letztes Wort.|Gerçekten daha fazlası olmaz. {0}, son sözüm.
 say.final_offer.warm.1|{0} is all I can do, I'm sorry.|{0} ist alles, was geht, tut mir leid.|{0} yapabileceğimin en iyisi, üzgünüm.
+say.final_offer.warm.2|{0}, and then I have to go, truly.|{0}, und dann muss ich wirklich gehen.|{0}, sonra gerçekten gitmem gerek.
 say.final_offer.cool.0|Final offer: {0}.|Letztes Angebot: {0}.|Son teklifim: {0}.
 say.final_offer.cool.1|{0}. Take it or leave it.|{0}. Ja oder nein.|{0}. Al ya da bırak.
+say.final_offer.cool.2|{0}. There is no better offer after this one.|{0}. Ein besseres Angebot kommt nicht mehr.|{0}. Bundan iyisi gelmez.
 say.final_offer.rough.0|{0}, or I walk.|{0}, oder ich gehe.|{0}, yoksa giderim.
 say.final_offer.rough.1|I'm done talking. {0}.|Genug geredet. {0}.|Laf bitti. {0}.
+say.final_offer.rough.2|Last chance. {0}.|Letzte Chance. {0}.|Son şansın. {0}.
 say.accepted.warm.0|Wonderful, {0}. Thank you!|Wunderbar, {0}. Danke!|Harika, {0}. Teşekkürler!
 say.accepted.warm.1|{0}, agreed!|{0}, abgemacht!|{0}, anlaştık!
+say.accepted.warm.2|{0}! You've made my day.|{0}! Du hast mir den Tag gerettet.|{0}! Günümü güzelleştirdin.
 say.accepted.cool.0|{0}. Good.|{0}. Gut.|{0}. İyi.
 say.accepted.cool.1|Agreed: {0}.|Einverstanden: {0}.|Anlaştık: {0}.
+say.accepted.cool.2|{0}. A pleasure doing business.|{0}. Gute Geschäfte, gerne wieder.|{0}. Seninle iş yapmak güzel.
 say.accepted.rough.0|Fine. {0}.|Na gut. {0}.|Peki. {0}.
 say.accepted.rough.1|{0}. Give it here.|{0}. Her damit.|{0}. Ver bakalım.
+say.accepted.rough.2|{0}, before I think about it.|{0}, bevor ich darüber nachdenke.|{0}, düşünmeden olsun bitsin.
 say.walked_out.warm.0|I'm sorry, this isn't working out.|Tut mir leid, das wird nichts.|Üzgünüm, bu iş olmayacak.
 say.walked_out.warm.1|Maybe another time.|Vielleicht ein andermal.|Belki başka zaman.
+say.walked_out.warm.2|I'll keep it a while longer then. Bye!|Dann behalte ich es noch eine Weile. Tschüss!|O zaman biraz daha bende kalsın. Hoşça kal!
 say.walked_out.cool.0|I'll try somewhere else.|Ich versuche es woanders.|Başka yere bakarım.
 say.walked_out.cool.1|This is a waste of time.|Das ist Zeitverschwendung.|Bu zaman kaybı.
+say.walked_out.cool.2|We won't agree today. Good day.|Heute werden wir uns nicht einig. Guten Tag.|Bugün anlaşamayacağız. İyi günler.
 say.walked_out.rough.0|Forget it!|Vergiss es!|Unut gitsin!
 say.walked_out.rough.1|You'll regret this.|Das wirst du bereuen.|Buna pişman olacaksın.
+say.walked_out.rough.2|Waste of shoe leather!|Dafür bin ich hergelaufen!|Buraya boşuna yürümüşüm!
 say.defect_accepted.warm.0|Oh, I didn't know that. Then {0}.|Oh, das wusste ich nicht. Dann {0}.|Aa, bunu bilmiyordum. O zaman {0}.
 say.defect_accepted.warm.1|You're right, sorry. {0} instead?|Du hast recht, entschuldige. Dann lieber {0}?|Haklısın, kusura bakma. {0} olsun mu?
+say.defect_accepted.warm.2|How embarrassing. Of course. {0}?|Wie peinlich. Natürlich. {0}?|Ne kadar utandım. Tabii. {0}?
 say.defect_accepted.cool.0|Fair point. {0}.|Guter Punkt. {0}.|Haklı bir nokta. {0}.
 say.defect_accepted.cool.1|You did look closely. {0}, then.|Du hast genau hingesehen. Also {0}.|Dikkatli bakmışsın. O hâlde {0}.
+say.defect_accepted.cool.2|That does change the price. {0}.|Das ändert den Preis tatsächlich. {0}.|Bu fiyatı gerçekten değiştirir. {0}.
 say.defect_accepted.rough.0|Hmph. You found it. {0}.|Hmpf. Gefunden. {0}.|Hıh. Bulmuşsun. {0}.
 say.defect_accepted.rough.1|That's nothing. All right, {0}.|Das ist doch nichts. Na schön, {0}.|O bir şey değil. Neyse, {0}.
+say.defect_accepted.rough.2|You and your magnifying glass. {0}.|Du und deine Lupe. {0}.|Sen ve büyütecin. {0}.
 say.small_talk.warm.0|You know, I like it here. Take your time.|Weißt du, mir gefällt es hier. Lass dir Zeit.|Biliyor musun, burayı sevdim. Acele etme.
 say.small_talk.warm.1|Yes, the weather's lovely today!|Ja, das Wetter ist heute herrlich!|Evet, bugün hava çok güzel!
+say.small_talk.warm.2|My cat is called Penny. Like the coin!|Meine Katze heißt Taler. Wie die Münze!|Kedimin adı Kuruş. Para gibi!
+say.small_talk.warm.3|Is that a real fireplace clock? How cosy.|Ist das eine echte Kaminuhr? Wie gemütlich.|O gerçek bir şömine saati mi? Ne hoş.
+say.small_talk.warm.4|You remind me of my uncle. He had a shop too.|Du erinnerst mich an meinen Onkel. Der hatte auch einen Laden.|Bana amcamı hatırlattın. Onun da dükkânı vardı.
+say.small_talk.warm.5|I baked this morning. Next time I'll bring you some!|Ich habe heute früh gebacken. Nächstes Mal bringe ich dir was mit!|Bu sabah kek yaptım. Bir dahakine sana da getiririm!
 say.small_talk.cool.0|Ha, true. Back to business?|Ha, stimmt. Zurück zum Geschäft?|Ha, doğru. İşimize dönelim mi?
 say.small_talk.cool.1|Nice of you to ask. Shall we go on?|Nett, dass du fragst. Machen wir weiter?|Sorduğun için sağ ol. Devam edelim mi?
+say.small_talk.cool.2|Business is good, thanks. Yours too, I see.|Die Geschäfte laufen, danke. Deine auch, wie ich sehe.|İşler iyi, sağ ol. Seninki de öyle görünüyor.
+say.small_talk.cool.3|A tidy shop. That says something about the owner.|Ein ordentlicher Laden. Das sagt etwas über den Inhaber.|Düzenli bir dükkân. Sahibi hakkında bir şey söylüyor.
+say.small_talk.cool.4|Gold is up again, did you read that?|Gold steigt wieder, hast du das gelesen?|Altın yine yükselmiş, okudun mu?
+say.small_talk.cool.5|I had a coffee next door. Not recommended.|Ich hatte nebenan einen Kaffee. Keine Empfehlung.|Yandaki yerde kahve içtim. Tavsiye etmem.
 say.small_talk.rough.0|Heh. You're all right.|Heh. Du bist in Ordnung.|Heh. Fena biri değilsin.
 say.small_talk.rough.1|Mhm. If you say so.|Mhm. Wenn du meinst.|Hım. Öyle diyorsan.
+say.small_talk.rough.2|My knee says it'll rain. It's never wrong.|Mein Knie sagt Regen voraus. Es irrt sich nie.|Dizim yağmur yağacak diyor. Hiç yanılmaz.
+say.small_talk.rough.3|You talk a lot. But I don't mind.|Du redest viel. Aber stört mich nicht.|Çok konuşuyorsun. Ama rahatsız olmadım.
+say.small_talk.rough.4|The last shopkeeper here was worse. Much worse.|Der letzte Inhaber hier war schlimmer. Viel schlimmer.|Buranın eski sahibi daha beterdi. Çok daha beter.
+say.small_talk.rough.5|Football? Don't get me started.|Fußball? Fang bloß nicht damit an.|Futbol mu? Hiç açma o konuyu.
 say.bluff_worked.warm.0|Wait, wait! Let's say {0}.|Warte, warte! Sagen wir {0}.|Dur, dur! {0} diyelim.
 say.bluff_worked.warm.1|Please don't go. {0}?|Bitte nicht gehen. {0}?|Lütfen gitme. {0}?
+say.bluff_worked.warm.2|Oh dear, no, let's talk! {0}?|Ach nein, reden wir doch! {0}?|Aman, konuşalım! {0}?
 say.bluff_worked.cool.0|Hold on. {0}.|Moment. {0}.|Bir dakika. {0}.
 say.bluff_worked.cool.1|All right, {0}. You win.|Na gut, {0}. Du hast gewonnen.|Tamam, {0}. Sen kazandın.
+say.bluff_worked.cool.2|Fine, I'd rather finish this today. {0}.|Gut, ich möchte das heute erledigen. {0}.|Peki, bunu bugün bitirmek isterim. {0}.
 say.bluff_worked.rough.0|Tch. Fine, {0}.|Tss. Gut, {0}.|Cık. Peki, {0}.
 say.bluff_worked.rough.1|Stay put. {0}.|Bleib hier. {0}.|Dur bakalım. {0}.
+say.bluff_worked.rough.2|Hey! Where are you going? {0}!|He! Wo willst du hin? {0}!|Hey! Nereye? {0}!
 say.bluff_failed.warm.0|I don't think so. It stays at {0}.|Das glaube ich nicht. Es bleibt bei {0}.|Hiç sanmıyorum. {0} olarak kalıyor.
 say.bluff_failed.warm.1|Hm, that wasn't very nice. {0}.|Hm, das war nicht sehr nett. {0}.|Hmm, bu pek hoş olmadı. {0}.
+say.bluff_failed.warm.2|Then I'll be sad, but it's still {0}.|Dann bin ich traurig, aber es bleibt bei {0}.|O zaman üzülürüm ama hâlâ {0}.
 say.bluff_failed.cool.0|I know that trick. {0}.|Den Trick kenne ich. {0}.|O numarayı bilirim. {0}.
 say.bluff_failed.cool.1|Nice try. {0}.|Netter Versuch. {0}.|Güzel denemeydi. {0}.
+say.bluff_failed.cool.2|You're still here. So: {0}.|Du bist noch da. Also: {0}.|Hâlâ buradasın. O hâlde: {0}.
 say.bluff_failed.rough.0|Ha! Don't try that with me. {0}.|Ha! Nicht mit mir. {0}.|Ha! Bana sökmez. {0}.
 say.bluff_failed.rough.1|Go on then, bluff. {0}.|Bluff ruhig weiter. {0}.|Blöf yap bakalım. {0}.
+say.bluff_failed.rough.2|The door is over there. {0}.|Da ist die Tür. {0}.|Kapı orada. {0}.
 say.quality_accepted.warm.0|You're right, it's in beautiful condition! {0}?|Stimmt, der Zustand ist wunderschön! {0}?|Haklısın, durumu çok güzel! {0}?
 say.quality_accepted.warm.1|It really is special. {0}.|Es ist wirklich etwas Besonderes. {0}.|Gerçekten özel bir parça. {0}.
+say.quality_accepted.warm.2|That's what I thought when I saw it! {0}.|Genau das dachte ich auch! {0}.|Görünce ben de öyle düşündüm! {0}.
 say.quality_accepted.cool.0|Good condition, I admit. {0}.|Guter Zustand, zugegeben. {0}.|Durumu iyi, kabul. {0}.
 say.quality_accepted.cool.1|That's worth a little more. {0}.|Das ist etwas mehr wert. {0}.|Biraz fazlasını hak ediyor. {0}.
+say.quality_accepted.cool.2|I can't argue with that. {0}.|Dagegen kann ich nichts sagen. {0}.|Buna itiraz edemem. {0}.
 say.quality_accepted.rough.0|Yeah, yeah, it's nice. {0}.|Ja, ja, ist ganz schön. {0}.|Tamam tamam, güzelmiş. {0}.
 say.quality_accepted.rough.1|Not bad. {0}.|Nicht schlecht. {0}.|Fena değil. {0}.
+say.quality_accepted.rough.2|Stop singing its praises. {0}.|Hör auf zu schwärmen. {0}.|Övmeyi bırak. {0}.

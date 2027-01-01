@@ -18,6 +18,10 @@ namespace PawnShopEmpire.Preview
         [JSImport("scrollTo", "page")] internal static partial void ScrollTo(int id, double y);
         [JSImport("store", "page")] internal static partial void Store(string key, string value);
         [JSImport("buzz", "page")] internal static partial void Buzz();
+        [JSImport("textSize", "page")] internal static partial void TextSize(int percent);
+        [JSImport("canRemind", "page")] internal static partial bool CanRemind();
+        [JSImport("askRemind", "page")] internal static partial void AskRemind();
+        [JSImport("remind", "page")] internal static partial void Remind(string plan);
         [JSImport("play", "sound")] internal static partial void Play(string name);
         [JSImport("music", "sound")] internal static partial void Music(string name);
         [JSImport("configure", "sound")] internal static partial void Sound(bool music, bool sound);
@@ -48,7 +52,10 @@ namespace PawnShopEmpire.Preview
         [JSExport] public static bool Back() { return _app.Back(); }
         [JSExport] public static void Done(int id) { _app.World.Done(id); }
         [JSExport] public static string State() { return _app.World.State(); }
-        [JSExport] public static void Pause() { _app.Write(); }
+        [JSExport] public static void Pause() { _app.Pause(); }
+        [JSExport] public static void Resume() { Js.Remind("[]"); }
+        [JSExport] public static void MayRemind(bool allowed) { _app.MayRemind(allowed); }
+        [JSExport] public static double ShortSide(double w, double h, int text) { return Ui.ShortSide((float)w, (float)h, text); }
 
         [JSExport] public static void Pointer(int id, string kind, int pointer, double x, double y, double inside)
         {
@@ -164,12 +171,26 @@ namespace PawnShopEmpire.Preview
         public void Save() { _saveSoon = true; }
         public void OpenUrl(string url) { Ui.Error("generic"); }
         public string Version { get { return "1.0.0 preview"; } }
+        public bool Demo { get { return true; } }
+        public bool CanRemind { get { return Js.CanRemind(); } }
+
+        private Action<bool> _asked;
+        public void AllowReminders(Action<bool> done) { _asked = done; Js.AskRemind(); }
+        public void MayRemind(bool allowed) { Action<bool> a = _asked; _asked = null; a?.Invoke(allowed); }
+
+        public void Pause()
+        {
+            Write();
+            if (_player.Reminders) Js.Remind(Json.Write(ReminderPlan.For(_game, Ui.Loc, (int)TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow).TotalSeconds)));
+        }
 
         public void ApplySettings()
         {
             Js.Store("settings", Json.Write(_player));
             Js.Sound(_player.Music, _player.Sound);
             Js.Quality(_player.Quality, _player.HighFrameRate);
+            Js.TextSize(_player.TextSize);
+            World.Calm = _player.Calm;
         }
 
         // ---------------------------------------------------------------- nothing here is pretended
@@ -190,6 +211,10 @@ namespace PawnShopEmpire.Preview
         public Task<List<PurchaseRecord>> PurchaseHistory() { return Task.FromResult<List<PurchaseRecord>>(null); }
         public Task<string> CreateTransferCode() { return Task.FromResult<string>(null); }
         public Task<bool> RedeemTransferCode(string code) { return Task.FromResult(false); }
+        public Task<SignInStatus> SignInState() { return Task.FromResult<SignInStatus>(null); }
+        public Task<bool> StartSignIn(string provider) { return Task.FromResult(false); }
+        public Task<SignInResult> FinishSignIn(string code, bool takeOver) { return Task.FromResult<SignInResult>(null); }
+        public Task<bool> RemoveSignIn(string provider) { return Task.FromResult(false); }
         public Task<bool> ExportData() { return Task.FromResult(false); }
 
         public Task<bool> DeleteAccount()

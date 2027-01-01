@@ -24,6 +24,8 @@ namespace PawnShopEmpire.World
 
         public Camera Camera { get { return _camera != null ? _camera : _camera = GetComponent<Camera>(); } }
         public string Current { get { return _shot?.Id; } }
+        /// <summary>Less motion: every change of view is a cut.</summary>
+        public bool Calm;
         public float Zoom { get { return _zoom; } set { _zoom = Mathf.Clamp(value, 1f, 3.2f); _dirty = true; } }
 
         public void Load(ShopLayout layout) { foreach (CameraShot s in layout.Cameras) _shots[s.Id] = s; }
@@ -33,11 +35,34 @@ namespace PawnShopEmpire.World
             if (!_shots.TryGetValue(id, out CameraShot shot)) { Debug.LogError("No camera " + id); return; }
             if (_shot == shot && !cut) return;
             // From the street into the shop there is a wall in between, so that change is a cut.
-            cut |= _shot == null || (_shot.Id == "street") != (id == "street") || (_shot.Id == "storage") != (id == "storage");
+            cut |= Calm || _shot == null || (_shot.Id == "street") != (id == "street") || (_shot.Id == "storage") != (id == "storage");
             _shot = shot;
             _zoom = 1f;
             Aim(cut);
             _light.Show(id, cut);
+        }
+
+        /// <summary>
+        /// Moves a display view to the shelves that are really there, so that a shop with one cabinet does not show it from across the room.
+        /// Half width and half height are what has to be visible around the middle.
+        /// </summary>
+        public void Shelves(string id, Vector3 middle, float halfWidth, float halfHeight)
+        {
+            CameraShot shot = _shots[id];
+            Closer(shot.Landscape, middle, halfWidth, halfHeight, 2f);
+            Closer(shot.Portrait, middle, halfWidth, halfHeight, 0.47f);
+            if (_shot == shot) Aim(false);
+        }
+
+        private static void Closer(CameraPose pose, Vector3 middle, float halfWidth, float halfHeight, float aspect)
+        {
+            const float comfortable = 0.45f; // tangent of half the view
+            float need = Mathf.Max(halfWidth / aspect, halfHeight), away = Mathf.Clamp(need / comfortable, 1.9f, 6.5f), tan = need / away;
+            float side = Mathf.Sign(middle.x);
+            pose.Position = new[] { middle.x - side * away, middle.y + 0.28f, middle.z };
+            // The buttons at the bottom cover more than those at the top.
+            pose.Look = new[] { middle.x, middle.y - 0.1f * need, middle.z };
+            pose.Fov = 2f * Mathf.Atan(tan) * Mathf.Rad2Deg;
         }
 
         /// <summary>Left, top, right and bottom edge of the uncovered part of the screen, 0..1 from the top left.</summary>
@@ -66,7 +91,7 @@ namespace PawnShopEmpire.World
             }
             if ((_frameNow - _frame).sqrMagnitude > 1e-7f)
             {
-                _frameNow = Vector4.MoveTowards(_frameNow, _frame, Time.unscaledDeltaTime * Mathf.Max(0.4f, 5f * (_frameNow - _frame).magnitude));
+                _frameNow = Calm ? _frame : Vector4.MoveTowards(_frameNow, _frame, Time.unscaledDeltaTime * Mathf.Max(0.4f, 5f * (_frameNow - _frame).magnitude));
                 _dirty = true;
             }
             if (!_dirty && _aspect == Camera.aspect) return;

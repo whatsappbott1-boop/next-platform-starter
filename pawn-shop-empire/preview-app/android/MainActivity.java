@@ -1,6 +1,8 @@
 package com.pawnshopempire.preview;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
@@ -10,6 +12,7 @@ import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.ConsoleMessage;
+import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -17,10 +20,14 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import com.pawnshopempire.reminders.Reminders;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Collections;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 /** One full-screen WebView that reads the game from the app's own files. Any other address is refused. */
 public final class MainActivity extends Activity {
@@ -45,6 +52,7 @@ public final class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setTextZoom(100);
+        view.addJavascriptInterface(new Shell(), "pseShell");
         view.setWebViewClient(new Files());
         view.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onConsoleMessage(ConsoleMessage m) {
@@ -56,6 +64,29 @@ public final class MainActivity extends Activity {
         fullScreen();
         view.loadUrl(HOME + "index.html");
     }
+
+    /** What the page may ask of the phone. Only the app's own page is ever loaded, so nobody else can call it. */
+    private final class Shell {
+        @JavascriptInterface public void ask() {
+            runOnUiThread(() -> {
+                if (Reminders.allowed(MainActivity.this)) answer(true);
+                else if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) requestPermissions(new String[] { Manifest.permission.POST_NOTIFICATIONS }, 1);
+                else answer(false);
+            });
+        }
+
+        @JavascriptInterface public void plan(String json) throws JSONException {
+            Reminders.clear(MainActivity.this);
+            JSONArray all = new JSONArray(json);
+            for (int i = 0; i < all.length(); i++) {
+                JSONObject r = all.getJSONObject(i);
+                Reminders.add(MainActivity.this, r.getInt("id"), r.getLong("at") * 1000, r.getString("title"), r.getString("body"));
+            }
+        }
+    }
+
+    private void answer(boolean allowed) { view.evaluateJavascript("window.pseMayRemind && pseMayRemind(" + allowed + ")", null); }
+    @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) { answer(Reminders.allowed(this)); }
 
     private final class Files extends WebViewClient {
         @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {

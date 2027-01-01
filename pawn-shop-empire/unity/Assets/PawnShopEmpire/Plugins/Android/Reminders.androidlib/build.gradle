@@ -1,0 +1,15 @@
+// The notification plugin. The version numbers are those of the game's own build, which Unity writes into gradle.properties.
+apply plugin: 'com.android.library'
+
+android {
+    namespace "com.pawnshopempire.reminders"
+    compileSdk((findProperty("unity.compileSdkVersion") ?: "36") as int)
+    defaultConfig {
+        minSdk((findProperty("unity.minSdkVersion") ?: "26") as int)
+        consumerProguardFiles "keep.pro"
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}

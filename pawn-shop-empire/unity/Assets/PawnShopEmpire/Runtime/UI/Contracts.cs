@@ -47,6 +47,11 @@ namespace PawnShopEmpire.UI
         void ApplySettings();
         void OpenUrl(string url);
         string Version { get; }
+        /// <summary>A build without server, ads and store. Pages leave those parts out instead of showing dead buttons.</summary>
+        bool Demo { get; }
+        bool CanRemind { get; }
+        /// <summary>Asks the phone for permission when needed. Calls back with what is allowed now.</summary>
+        void AllowReminders(Action<bool> done);
 
         bool RewardedReady { get; }
         /// <summary>Calls back with the ad network's nonce when the reward was earned, or null when it was not.</summary>
@@ -68,6 +73,11 @@ namespace PawnShopEmpire.UI
         Task<List<PurchaseRecord>> PurchaseHistory();
         Task<string> CreateTransferCode();
         Task<bool> RedeemTransferCode(string code);
+        Task<SignInStatus> SignInState();
+        /// <summary>Opens the provider's page in the browser.</summary>
+        Task<bool> StartSignIn(string provider);
+        Task<SignInResult> FinishSignIn(string code, bool takeOver);
+        Task<bool> RemoveSignIn(string provider);
         Task<bool> ExportData();
         Task<bool> DeleteAccount();
     }
@@ -79,5 +89,10 @@ namespace PawnShopEmpire.UI
         /// <summary>auto, low or high.</summary>
         public string Quality = "auto";
         public bool HighFrameRate = true; public bool PrivacyAnswered; public bool Analytics;
+        /// <summary>100, 112 or 125 percent.</summary>
+        public int TextSize = 100;
+        /// <summary>Cuts instead of camera moves, no button animation.</summary>
+        public bool Calm;
+        public bool Reminders; public bool RemindersAsked;
     }
 }

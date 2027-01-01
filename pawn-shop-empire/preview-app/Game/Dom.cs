@@ -51,7 +51,7 @@ namespace PawnShopEmpire.Preview
             string cls = "ve " + string.Join(" ", e.GetClasses()) + (e is ScrollView ? " ve-scroll" : e is TextField ? " unity-text-field" : "") + (e.pickingMode == PickingMode.Ignore ? " pass" : " pick");
             if (cls != n.Class) Op(n.Id, "c", JsonConvert.ToString(n.Class = cls));
             string css = e.style.Css();
-            if (e.ClassListContains("icon")) css = css.Replace("background-image:", "--img:");
+            if (e.ClassListContains("icon") || e.ClassListContains("unknown")) css = css.Replace("background-image:", "--img:");
             if (css != n.Css) Op(n.Id, "s", JsonConvert.ToString(n.Css = css));
             string text = e is TextElement t ? t.text : e is TextField input ? input.value : "";
             if (text != n.Text) Op(n.Id, "t", JsonConvert.ToString(n.Text = text));

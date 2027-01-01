@@ -96,8 +96,8 @@ namespace PawnShopEmpire.UI
                 _ui.Platform.Play("item_pick");
                 _ui.Open(new ItemPage(hit.Substring(5)));
             }
-            else if (hit.StartsWith("item:", StringComparison.Ordinal) && Phase == Phase.Talking) Inspect(Customer.Uid);
-            else if (hit == "customer" && Phase == Phase.Talking && Customer.Negotiation.CanSmallTalk) SmallTalk();
+            else if (hit.StartsWith("item:", StringComparison.Ordinal) && Phase == Phase.Talking) { if (Customer.Kind != EncounterKind.CustomerReturns) Inspect(Customer.Uid); }
+            else if (hit == "customer" && Phase == Phase.Talking && Customer.Kind != EncounterKind.CustomerReturns && Customer.Negotiation.CanSmallTalk) SmallTalk();
             else if (Phase == Phase.Idle)
             {
                 if (hit == "storage") _ui.Open(new StockPage());
@@ -131,6 +131,9 @@ namespace PawnShopEmpire.UI
                 _ui.Platform.Play(Voice(e, "hello"));
                 _ui.World.SetCamera("negotiation");
                 _ui.OpenSheet(new NegotiationPage());
+                if (e.Kind != EncounterKind.CustomerPawns || Game.Local.LoanExplained) return;
+                Game.Local.LoanExplained = true;
+                _ui.Message(_ui.Loc.T("loan.explain.title"), _ui.Loc.T("loan.explain.body", Game.Cfg.Loans.TermDays));
             });
         }
 
@@ -140,6 +143,7 @@ namespace PawnShopEmpire.UI
         public void Accept() { Act(Game.AcceptPrice); }
         public void Argue(string defect) { Act(() => Game.ArgueDefect(defect)); }
         public void SmallTalk() { Act(Game.SmallTalk); }
+        public void SetRate(int bp) { Game.SetRate(bp); _ui.Sheet?.Refresh(); Tutorial.Update(); }
         public void Bluff() { Act(Game.Bluff); }
         public void Praise() { Act(Game.Praise); }
 
@@ -203,6 +207,7 @@ namespace PawnShopEmpire.UI
                 Encounter = e, Result = e.Result, Price = e.Negotiation.AgreedPrice, Xp = Game.Ledger.Xp - _xpBefore, Reputation = Game.Ledger.Reputation - _repBefore,
             };
             if (e.Result == "deal" && e.Kind == EncounterKind.CustomerBuys) result.Profit = e.Negotiation.AgreedPrice - e.Item.Cost;
+            if (e.Result == "deal" && e.Kind == EncounterKind.CustomerReturns) result.Profit = e.WantsTime ? e.Negotiation.AgreedPrice : e.Negotiation.AgreedPrice - e.Item.Cost;
             Customer = null;
             Phase = Phase.Idle;
             Game.ClearEncounter();
@@ -217,6 +222,7 @@ namespace PawnShopEmpire.UI
                 case "fake_called": _ui.Platform.Play("achievement"); break;
                 case "false_accusation": case "fake_exposed": _ui.Platform.Play("fake_alert"); break;
                 case "declined": break;
+                case "kept": _ui.Platform.Play("item_pick"); break;
                 default: _ui.Platform.Play("deal_fail"); break;
             }
             if (e.Result == "declined") _ui.Toast(_ui.Loc.T("result.declined"));
@@ -261,8 +267,42 @@ namespace PawnShopEmpire.UI
                 LookAt("counter");
                 _ui.Toast(_ui.Loc.T("day.open", Game.Ledger.Day));
                 Tutorial.Update();
+                AskForReminders();
             };
             if (AdPolicy.CanShowInterstitial(Game)) _ui.Platform.ShowInterstitial(open); else open();
+        }
+
+        /// <summary>Asked once, after the second day: by then the player knows whether the game is worth a message.</summary>
+        private void AskForReminders()
+        {
+            if (!_ui.Platform.CanRemind || _ui.Settings.RemindersAsked || _ui.Settings.Reminders || Game.Ledger.Day < 3 || _ui.DialogOpen) return;
+            _ui.Settings.RemindersAsked = true;
+            _ui.Platform.ApplySettings();
+            _ui.Confirm(_ui.Loc.T("reminders.ask"), _ui.Loc.T("reminders.ask_text"), _ui.Loc.T("reminders.yes"), () => SetReminders(true));
+        }
+
+        public void SetReminders(bool on)
+        {
+            if (!on) { _ui.Settings.Reminders = false; _ui.Platform.ApplySettings(); _ui.Current?.Refresh(); return; }
+            _ui.Platform.AllowReminders(allowed =>
+            {
+                _ui.Settings.Reminders = allowed;
+                _ui.Platform.ApplySettings();
+                if (!allowed) _ui.Toast(_ui.Loc.T("settings.reminders_denied"), "toast-bad");
+                _ui.Current?.Refresh();
+            });
+        }
+
+        /// <summary>Everything stays behind but what the player has earned for good; the new shop opens at once.</summary>
+        public void OpenBranch()
+        {
+            string error = Game.OpenBranch();
+            if (error != null) { _ui.Error(error); return; }
+            _levelShown = Game.Ledger.Level;
+            _ui.Close();
+            Do(null, "level_up");
+            LookAt("overview");
+            _ui.Message(_ui.Loc.T("town.welcome", _ui.Loc.T("town." + Game.Ledger.Branch)), _ui.Loc.T("town.welcome_text"), () => LookAt("counter"));
         }
 
         // ---------------------------------------------------------------- operations shared by pages
@@ -292,11 +332,13 @@ namespace PawnShopEmpire.UI
             });
         }
 
+        public bool CanDisplay(string uid) { return !Game.IsDisplayed(uid) && !Game.Knowledge(uid).KnownFake && !Game.AtBench(uid); }
+
         /// <summary>Puts the most valuable stored items into the empty cabinet slots.</summary>
         public int FillDisplay()
         {
             var stored = new List<string>();
-            foreach (string uid in Game.Ledger.Items.Keys) if (!Game.IsDisplayed(uid) && !Game.Knowledge(uid).KnownFake) stored.Add(uid);
+            foreach (string uid in Game.Ledger.Items.Keys) if (CanDisplay(uid)) stored.Add(uid);
             stored.Sort((a, b) => Middle(b).CompareTo(Middle(a)));
             int placed = 0;
             foreach (string uid in stored) { if (Game.Display(uid) != null) break; placed++; }
@@ -325,8 +367,17 @@ namespace PawnShopEmpire.UI
         public static string Greeting(Localizer l, GameSession g, Encounter e)
         {
             string who = g.Cfg.Customer(e.CustomerId).Personality;
-            string kind = e.Kind == EncounterKind.CustomerSells ? "sell" : "buy";
-            return l.T("say.hello." + kind + "." + who, l.T("product." + e.Item.ProductId), l.Money(e.Negotiation.CustomerPrice));
+            string kind = e.Kind == EncounterKind.CustomerReturns ? (e.WantsTime ? "time." : "repay.") + Tone(g, e) : e.Ordered ? "ordered." + Tone(g, e) : e.AtTag ? "tag." + Tone(g, e)
+                : (e.Kind == EncounterKind.CustomerSells ? "sell." : e.Kind == EncounterKind.CustomerPawns ? "pawn." : "buy.") + who;
+            // The item picks the wording, so that the same line comes back when the page is rebuilt after a restart.
+            return l.T(Variant(l, "say.hello." + kind, MathUtil.Fnv1a(e.Uid + e.CustomerId)), l.T("product." + e.Item.ProductId), l.Money(e.Negotiation.CustomerPrice));
+        }
+
+        private static string Variant(Localizer l, string stem, uint pick)
+        {
+            uint n = 1;
+            while (l.Has(stem + "." + n)) n++;
+            return stem + "." + pick % n;
         }
 
         public static string Say(Localizer l, GameSession g, Encounter e, Reply r)
@@ -334,7 +385,8 @@ namespace PawnShopEmpire.UI
             // The stem of the enum name in snake case: DefectAccepted -> defect_accepted
             var sb = new System.Text.StringBuilder();
             foreach (char c in r.Kind.ToString()) { if (char.IsUpper(c) && sb.Length > 0) sb.Append('_'); sb.Append(char.ToLowerInvariant(c)); }
-            return l.T("say." + sb + "." + Tone(g, e) + "." + r.Variant, l.Money(r.Price));
+            string stem = "say." + sb + "." + Tone(g, e);
+            return l.T(r.Kind == ReplyKind.SmallTalk ? Variant(l, stem, MathUtil.Fnv1a(e.Uid) + (uint)r.Variant) : stem + "." + r.Variant, l.Money(r.Price));
         }
     }
 }

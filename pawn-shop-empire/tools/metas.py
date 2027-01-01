@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent / "unity"
 missing, stray = [], []
 for p in sorted((ROOT / "Assets").rglob("*")):
-    if p.name.startswith("."):
+    if p.name.startswith(".") or any(q.suffix == ".androidlib" for q in p.parents):  # a plugin folder is one asset to Unity, and Gradle refuses foreign files
         continue
     if p.suffix == ".meta":
         if not p.with_suffix("").exists():

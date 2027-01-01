@@ -31,6 +31,7 @@ namespace PawnShopEmpire.UI
             View.Add(Build());
             ScrollView now = View.Q<ScrollView>();
             if (now != null && scroll != Vector2.zero) now.schedule.Execute(() => now.scrollOffset = scroll);
+            U.PlaceHint();
         }
     }
 
@@ -54,7 +55,7 @@ namespace PawnShopEmpire.UI
         private readonly Queue<Action> _dialogs = new Queue<Action>();
         private float _moved, _pinch;
         private Page _sheetPage;
-        private string _hintTarget;
+        private string _hintTarget, _hintText;
 
         public Page Current { get; private set; }
         public Hud Hud { get; private set; }
@@ -70,7 +71,7 @@ namespace PawnShopEmpire.UI
             Root = new VisualElement { name = "root" }.Cls("root portrait");
             _world = new VisualElement { name = "world" }.Cls("layer");
             _safe = new VisualElement { name = "safe", pickingMode = PickingMode.Ignore }.Cls("layer");
-            _hud = Layer("hud"); _sheet = Layer("sheet"); _page = Layer("pages"); _dialog = Layer("dialogs"); _hint = Layer("hint"); _toasts = Layer("toasts");
+            _hud = Layer("hud"); _sheet = Layer("sheet"); _page = Layer("pages"); _dialog = Layer("dialogs"); _hint = Layer("hint"); _toasts = Layer("toasts").Cls("toasts");
             Root.With(_world, _safe);
             _safe.With(_hud, _sheet, _page, _hint, _dialog, _toasts);
             _world.RegisterCallback<PointerDownEvent>(e => { _pointers[e.pointerId] = e.position; _moved = _pointers.Count > 1 ? 1f : 0f; _pinch = 0f; });
@@ -79,6 +80,7 @@ namespace PawnShopEmpire.UI
             _world.RegisterCallback<PointerCancelEvent>(e => _pointers.Remove(e.pointerId));
             _world.RegisterCallback<PointerLeaveEvent>(e => _pointers.Remove(e.pointerId));
             loc.Changed += RefreshAll;
+            ApplySettings();
         }
 
         private static VisualElement Layer(string name) { return new VisualElement { name = name, pickingMode = PickingMode.Ignore }.Cls("layer"); }
@@ -98,7 +100,23 @@ namespace PawnShopEmpire.UI
             Root.EnableInClassList("portrait", portrait);
             Root.EnableInClassList("landscape", !portrait);
             Root.EnableInClassList("tablet", tablet);
+            // Large text leaves less room: some parts then stand below each other or closer together.
+            Root.EnableInClassList("narrow", width < 375f);
+            Root.EnableInClassList("low", height < 385f);
             if (changed) RefreshAll();
+        }
+
+        /// <summary>Classes for the accessibility settings. The text size itself is a matter of the panel's scale.</summary>
+        public void ApplySettings() { Root.EnableInClassList("calm", Settings.Calm); }
+
+        /// <summary>
+        /// How many units the short side of a screen has: 400 on phones, 600 on tablets, fewer for larger text. A phone that lies on its
+        /// side has no height to spare, so there the largest step stays a little smaller.
+        /// </summary>
+        public static float ShortSide(float width, float height, int textSize)
+        {
+            float min = Mathf.Min(width, height), units = Mathf.Max(width, height) / min < 1.6f ? 600f : 400f;
+            return Mathf.Max(width > height && units < 500f ? 360f : 0f, units * 100f / Mathf.Max(100, textSize));
         }
 
         public void RefreshAll() { Hud?.Refresh(); _sheetPage?.Refresh(); Current?.Refresh(); Flow?.Tutorial.Update(); }
@@ -120,6 +138,8 @@ namespace PawnShopEmpire.UI
                 VisualElement above = _sheetPage.View.Q(null, "bubble") ?? _sheetPage.View.Q(null, "header-clear");
                 // A fixed allowance, so that a longer sentence does not move the camera.
                 if (above != null) top = Mathf.Clamp01((above.worldBound.y + (above.ClassListContains("bubble") ? 66f : 46f)) / h);
+                VisualElement hint = _hint.Q(null, "hint");
+                if (!Portrait && hint != null && hint.worldBound.y > 1f) bottom = Mathf.Clamp01((hint.worldBound.y - 4f) / h);
                 if (bottom - top < 0.2f) top = Mathf.Max(0f, bottom - 0.2f);
             }
             World.SetFrame(left, top, right, bottom);
@@ -157,6 +177,7 @@ namespace PawnShopEmpire.UI
             page.View.pickingMode = PickingMode.Ignore;
             _sheet.Add(page.View);
             Root.AddToClassList("sheet-open");
+            Root.EnableInClassList("inspecting", page is InspectionPage);
             Hud?.Refresh();
             Flow?.Tutorial.Update();
         }
@@ -167,6 +188,7 @@ namespace PawnShopEmpire.UI
             _sheetPage.View.RemoveFromHierarchy();
             _sheetPage = null;
             Root.RemoveFromClassList("sheet-open");
+            Root.RemoveFromClassList("inspecting");
             OnDrag = null; OnPinch = null;
             Hud?.Refresh();
         }
@@ -233,15 +255,26 @@ namespace PawnShopEmpire.UI
         /// <summary>Tutorial bubble. The named target gets a glow as long as the hint is up.</summary>
         internal void Hint(string text, string target)
         {
-            if (_hintTarget != null) Root.Query(null, "hinted").ForEach(e => e.RemoveFromClassList("hinted"));
-            _hint.Clear();
+            _hintText = text;
             _hintTarget = target;
-            if (text == null) return;
-            VisualElement bubble = El.Row("hint", Icon("info", "accent"), El.Text(text, "body grow"));
+            PlaceHint();
+        }
+
+        /// <summary>
+        /// A side sheet carries the hint inside itself, so that it never covers the customer or the item. Everywhere else it floats.
+        /// Called after every rebuild of a page, because that also removes the hint.
+        /// </summary>
+        internal void PlaceHint()
+        {
+            Root.Query(null, "hinted").ForEach(e => e.RemoveFromClassList("hinted"));
+            Root.Query(null, "hint").ForEach(e => e.RemoveFromHierarchy());
+            if (_hintText == null) return;
+            VisualElement bubble = El.Row("hint", Icon("info", "accent"), El.Text(_hintText, "body grow"));
             bubble.pickingMode = PickingMode.Ignore;
-            _hint.Add(bubble);
-            bubble.EnableInClassList("hint-sheet", _sheetPage != null);
-            if (target != null) Root.Q(target)?.AddToClassList("hinted");
+            // Lying down, the talk needs its full height; there the hint keeps to the free corner below the customer.
+            VisualElement body = Current == null && (Portrait || _sheetPage is InspectionPage) ? _sheetPage?.View.Q(null, "sheet-body") : null;
+            if (body != null) { bubble.AddToClassList("hint-inside"); body.Insert(0, bubble); } else _hint.Add(bubble);
+            if (_hintTarget != null) Root.Q(_hintTarget)?.AddToClassList("hinted");
         }
 
         // ---------------------------------------------------------------- shared parts
