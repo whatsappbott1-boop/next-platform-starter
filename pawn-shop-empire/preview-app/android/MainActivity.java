@@ -144,9 +144,8 @@ public final class MainActivity extends Activity {
     }
 
     @Override public void onWindowFocusChanged(boolean focus) { super.onWindowFocusChanged(focus); if (focus) fullScreen(); }
-    /** The page saves, falls silent and plans its reminders. It must be told before the view goes to sleep. */
-    @Override protected void onPause() { view.evaluateJavascript("window.pseLeave && pseLeave()", null); view.onPause(); super.onPause(); }
-    @Override protected void onResume() { super.onResume(); view.onResume(); view.evaluateJavascript("window.pseReturn && pseReturn()", null); }
+    @Override protected void onPause() { view.onPause(); super.onPause(); }
+    @Override protected void onResume() { super.onResume(); view.onResume(); }
     @Override protected void onDestroy() { view.destroy(); super.onDestroy(); }
 
     @SuppressWarnings("deprecation")

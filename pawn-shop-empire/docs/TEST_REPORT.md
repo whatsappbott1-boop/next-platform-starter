@@ -34,8 +34,8 @@ tested without them was tested thoroughly. What could not is listed below under 
 
 ## Found and fixed on the way
 
-- The preview app never planned a reminder on a phone: Android's WebView does not tell the page that the game was left. The Android shell now does.
-  Only the preview was affected; the Unity app gets this from Unity itself.
+- The preview app began every start with the best picture quality, even on a phone that had proved too slow for it before. In the emulator it did not
+  react for over a minute after each start, so leaving it then planned no reminder. It now begins with the quality the phone could keep up with.
 - The page check sometimes measured before the typeface was loaded and missed German words that were too long for narrow screens. It waits now;
   nine pages were corrected.
 - Two settings had no effect because their names were spelled differently in the file and in the code: better prices for friends, and rarer goods

@@ -6,12 +6,12 @@ const problems = [], wait = ms => new Promise(ok => setTimeout(ok, ms))
 let device, page
 const sh = async c => (await device.shell(c)).toString().trim()
 async function open(coldest) {
+  const t = Date.now()
   if (coldest) await sh('am force-stop ' + APP)
   await sh(`am start -W -n ${APP}/.MainActivity`)
   page = await (await device.webView({ pkg: APP }, { timeout: 60000 })).page()
   page.on('console', m => { if (m.type() === 'error') problems.push(m.text().slice(0, 400)) })
   page.on('pageerror', e => problems.push(e.message.slice(0, 400)))
-  const t = Date.now()
   await page.waitForFunction(() => window.pse, null, { timeout: 120000 })
   return Date.now() - t
 }
@@ -119,7 +119,7 @@ async function main() {
   expect(await state() === before && await find(page, 'nav_stock'), 'leaving and coming back keeps the game open')
   console.log('drawing', JSON.stringify(await page.evaluate(() => new Promise(ok => { let k = 0; const t = performance.now(); const f = () => { k++; performance.now() - t > 3000 ? ok({ frames: Math.round(k / 3), ...window.pse.info() }) : requestAnimationFrame(f) }; f() }))))
   await reminders()
-  await open(true)
+  console.log('restart: answers after', await open(true), 'ms')
   expect(await state() === before, 'the save is there after a full restart')
   expect(!await sh(`logcat -d -b crash | grep ${APP} | head -5`), 'no crash in the system log')
   await device.close()

@@ -581,15 +581,29 @@ function watch(ms) {
   if (!auto || level === 0 || document.hidden) { stalls = 0; return }
   if (ms > 500) {
     if (++stalls < 3) return
-    use(level - 1)
+    lower()
     stalls = slow = frames = 0
     return
   }
   stalls = 0
   slow += ms; frames++
   if (slow < 3000) return
-  if (frames / slow * 1000 < 28) use(level - 1)
+  if (frames / slow * 1000 < 28) lower()
   slow = frames = 0
+}
+/** What this phone could keep up with is where the next start begins. Otherwise a slow phone would go through its slowest pictures every time. */
+function lower() {
+  use(level - 1)
+  remember(level, 0)
+}
+const remember = (l, starts) => { try { localStorage.setItem('pse.level', `${l} ${starts}`) } catch { /* then it is found out again */ } }
+/** Every fifth start tries one step more: the phone may only have been hot or short of battery. */
+function remembered() {
+  const [l, starts] = (localStorage.getItem('pse.level') ?? '2 0').split(' ').map(Number)
+  if (!(l >= 0 && l < 2)) return 2
+  const next = starts < 4 ? [l, starts + 1] : [l + 1, 0]
+  remember(...next)
+  return next[0]
 }
 /** Tests without a graphics card draw fewer pixels. */
 let coarse = null
@@ -643,7 +657,7 @@ export async function start(canvas, progress, play) {
   camera.add(veil); scene.add(camera)
   rig = new Rig()
   layout.cameras.forEach(s => rig.shots.set(s.id, s))
-  use(2)
+  use(remembered())
   await look.waiting()
   progress(1)
 }
