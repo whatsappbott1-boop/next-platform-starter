@@ -14,9 +14,14 @@ Oyun hiçbir zaman adını, e-posta adresini, telefon numaranı, kişilerini, fo
 
 - **Oyuncu numarası ve cihaz anahtarı.** İlk açılışta oyun senin için rastgele bir numara oluşturur. Bunu, telefonundaki anahtarın geri döndürülemez özetiyle (hash), platformunla (Android ya da iOS) ve ilk ile son giriş tarihinle birlikte saklarız. İlerlemeni koruyabilmek için gereklidir (KVKK m. 5/2-c, GDPR m. 6/1-b).
 - **İlerleme.** Para, mücevher, seviye, dükkân, eşyalar, görevler ve ticaretlerinin listesi. Oyunun çalışması, yeni telefonda geri yükleme ve hilenin tespiti için gereklidir (KVKK m. 5/2-c ve f, GDPR m. 6/1-b ve f).
+- **Google ya da Apple ile giriş.** Yalnızca sen seçersen; dükkânını yeni telefonda bulabilmen içindir. Giriş, Google'ın ya da Apple'ın kendi sayfasında yapılır. Adını da e-posta adresini de istemeyiz; yalnızca Google'ın ya da Apple'ın sana verdiği numaranın geri döndürülemez özetini (hash), tarihi ve Apple için hesabını sildiğinde bağlantıyı sonlandırmamızı sağlayan bir anahtarı saklarız (KVKK m. 5/2-c, GDPR m. 6/1-b).
 - **Satın almalar.** Mağazanın işlem ve sipariş numarası, ürün, liste fiyatı ve tarih. Ödemeyi Google ya da Apple yürütür; ödeme bilgilerini hiçbir zaman görmeyiz. Teslimat, iade ve muhasebe için gereklidir (KVKK m. 5/2-c ve ç, GDPR m. 6/1-b ve c).
 - **Oyun istatistikleri ve çökme raporları.** Yalnızca sen açarsan. Oyunun hangi bölümlerinin kullanıldığını ve nerede hata verdiğini, oyuncu numaranla bağlantılı olarak gösterir (KVKK m. 5/1, GDPR m. 6/1-a). Ayarlardan istediğin zaman kapatabilirsin.
 - **IP adresi.** Her sunucu gibi bizim sunucumuz da oyun bağlandığında IP adresini görür. Kötüye kullanımı sınırlamak için birkaç dakika kullanırız; kısa ömürlü teknik kayıtlarda yer alabilir (KVKK m. 5/2-f, GDPR m. 6/1-f).
+
+## Telefonunda kalanlar
+
+Hatırlatmaları telefonun kendisi planlar, o da yalnızca sen açarsan. Sunucumuz mesaj göndermez ve bunun için adres saklamaz. İnternetsiz oynayabilmen için kaydının bir kopyası telefonda kalır; telefonunu yedekliyorsan (Google ya da iCloud) yedekte bu kopya da bulunabilir.
 
 ## Veriler nerede
 
@@ -32,7 +37,7 @@ Bazı ödüllü videolarda Google, ödülün izlemeden alınamaması için sunuc
 
 ## Ne kadar süre saklıyoruz
 
-- İlerleme ve oyuncu numarası: hesabını silene kadar.
+- İlerleme, oyuncu numarası ve giriş bilgisi: hesabını silene kadar.
 - Oyun istatistikleri ve çökme raporları: en fazla {analytics_days} gün.
 - Yedekler: yaklaşık {backup_days} gün, sonra üzerlerine yazılır.
 - Satın alma kayıtları: vergi ve ticaret hukukunun gerektirdiği süre boyunca. Hesabını sildikten sonra seninle bağlantıları kalmaz.

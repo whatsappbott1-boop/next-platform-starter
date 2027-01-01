@@ -4,7 +4,7 @@ Bu sayfa, {operator} tarafından yayımlanan Pawn Shop Empire adlı mobil oyunla
 
 ## Oyunda
 
-Ayarlar > Gizlilik > Verilerin > Hesabı sil yolunu aç ve onayla. Oyuncu numaran, ilerlemen, ticaretlerin ve oyun istatistiklerin sunucumuzdan hemen silinir.
+Ayarlar > Gizlilik > Verilerin > Hesabı sil yolunu aç ve onayla. Oyuncu numaran, ilerlemen, ticaretlerin, oyun istatistiklerin ve Google ya da Apple bağlantın sunucumuzdan hemen silinir.
 
 ## Oyun olmadan
 

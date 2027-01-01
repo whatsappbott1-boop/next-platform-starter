@@ -33,6 +33,40 @@ const shot = async name => {
 }
 const must = async (name, patience = 15000) => { if (!await tap(name, patience)) { await shot('stuck'); throw new Error('cannot touch ' + name) } }
 const state = () => page.evaluate(() => { const s = window.pse.state(); return JSON.stringify([s.upgrades, s.stored, s.shown.length]) })
+/** Middle of the first thing on the phone's own screen that matches, outside the game's page too. */
+async function onScreen(pattern, patience = 15000) {
+  for (const end = Date.now() + patience; Date.now() < end; await wait(500)) {
+    await sh('uiautomator dump /sdcard/screen.xml')
+    for (const node of (await sh('cat /sdcard/screen.xml')).match(/<node [^>]*>/g) || []) {
+      const b = pattern.test(node) && node.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/)
+      if (b) return [(+b[1] + +b[3]) / 2, (+b[2] + +b[4]) / 2].map(Math.round)
+    }
+  }
+  return null
+}
+async function reminders() {
+  await must('nav_settings'); await must('toggle_reminders')
+  const yes = await onScreen(/permission_allow_button/)
+  expect(yes, 'Android asks whether the game may notify'); await shot('permission')
+  if (!yes) return
+  await sh('input tap ' + yes.join(' ')); await wait(1500)
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pse.settings')).reminders), 'reminders are on after the yes'); await shot('settings')
+  await sh('input keyevent 4'); await wait(800)
+  await sh('input keyevent 3'); await wait(2500)
+  const planned = new Set((await sh('dumpsys alarm')).match(/remind\.\d/g))
+  expect(planned.size > 0, `leaving the game plans ${planned.size} reminders`)
+  // The planned ones are a day away, so one more that is due at once shows the rest of the way.
+  await page.evaluate(() => pseShell.plan(JSON.stringify([{ id: 1, at: Math.floor(Date.now() / 1000) + 8, title: 'Reminder test', body: 'The shop is open.' }])))
+  await wait(14000)
+  await sh('cmd statusbar expand-notifications'); await wait(1500)
+  const at = await onScreen(/text="Reminder test"/)
+  await shot('notification'); expect(at, 'the notification arrives while the game is closed')
+  if (at) {
+    await sh('input tap ' + at.join(' ')); await wait(3000)
+    expect((await sh('dumpsys activity activities | grep -i resumed')).includes(APP), 'touching it opens the game')
+  } else { await sh('cmd statusbar collapse'); await sh(`am start -n ${APP}/.MainActivity`); await wait(3000) }
+  expect(!(await sh('dumpsys alarm')).match(/Alarm\{[^}]*pawnshopempire/), 'opening the game takes the plan back')
+}
 const expect = (ok, what) => { console.log(ok ? 'ok  ' : 'FAIL', what); if (!ok) problems.push(what) }
 async function main() {
   fs.mkdirSync(OUT, { recursive: true })
@@ -75,6 +109,7 @@ async function main() {
   await sh('input keyevent 3'); await wait(2000); await sh(`am start -n ${APP}/.MainActivity`); await wait(3000)
   expect(await state() === before && await find(page, 'nav_stock'), 'leaving and coming back keeps the game open')
   console.log('drawing', JSON.stringify(await page.evaluate(() => new Promise(ok => { let k = 0; const t = performance.now(); const f = () => { k++; performance.now() - t > 3000 ? ok({ frames: Math.round(k / 3), ...window.pse.info() }) : requestAnimationFrame(f) }; f() }))))
+  await reminders()
   await open(true)
   expect(await state() === before, 'the save is there after a full restart')
   expect(!await sh(`logcat -d -b crash | grep ${APP} | head -5`), 'no crash in the system log')

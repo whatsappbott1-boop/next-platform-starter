@@ -4,7 +4,7 @@ This page is about the mobile game Pawn Shop Empire by {operator}.
 
 ## In the game
 
-Open Settings > Privacy > Your data > Delete account and confirm. Your player number, progress, trades and play statistics are deleted from our server at once.
+Open Settings > Privacy > Your data > Delete account and confirm. Your player number, progress, trades, play statistics and the link to Google or Apple are deleted from our server at once.
 
 ## Without the game
 
